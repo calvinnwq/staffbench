@@ -15,8 +15,16 @@ from pathlib import Path
 from typing import Any, Iterable
 
 try:
+    from hermes_no_tools import (
+        CLAUDE_DIRECTSDK, CLAUDE_EXTRA_USAGE_FLAG, CLAUDE_EXTRA_USAGE_MODES, DEFAULT_CLAUDE_EXTRA_USAGE,
+        add_claude_extra_usage_argument,
+    )
     from validate_benchmark import validate_schema_instance
 except ImportError:  # pragma: no cover - package-style import
+    from scripts.hermes_no_tools import (
+        CLAUDE_DIRECTSDK, CLAUDE_EXTRA_USAGE_FLAG, CLAUDE_EXTRA_USAGE_MODES, DEFAULT_CLAUDE_EXTRA_USAGE,
+        add_claude_extra_usage_argument,
+    )
     from scripts.validate_benchmark import validate_schema_instance
 
 
@@ -318,6 +326,7 @@ def cell_command(
     *,
     reasoning: str,
     timeout_seconds: int,
+    claude_extra_usage: str = DEFAULT_CLAUDE_EXTRA_USAGE,
     hermes_home: Path | None = None,
     agent_command: str | None = None,
 ) -> list[str]:
@@ -350,6 +359,8 @@ def cell_command(
         return command + ["--agent-command", agent_command]
     if hermes_home is None:
         raise MatrixInputError("a Hermes home is required for the benchmark adapter")
+    if cell["provider"] == CLAUDE_DIRECTSDK:
+        command.extend((CLAUDE_EXTRA_USAGE_FLAG, claude_extra_usage))
     return command + ["--hermes-home", str(hermes_home)]
 
 
@@ -411,6 +422,7 @@ def run_matrix(
     output_root: Path,
     snapshot_id: str,
     reasoning: str = "medium",
+    claude_extra_usage: str = DEFAULT_CLAUDE_EXTRA_USAGE,
     timeout_seconds: int = 600,
     dry_run: bool = False,
     replicate_id: str | None = None,
@@ -419,6 +431,8 @@ def run_matrix(
     """Run all eligible cells sequentially and emit a self-contained input manifest."""
     if timeout_seconds <= 0:
         raise MatrixInputError("timeout must be positive")
+    if claude_extra_usage not in CLAUDE_EXTRA_USAGE_MODES:
+        raise MatrixInputError("Claude extra usage must be stop or notify")
     resolved_home = None if dry_run else resolve_hermes_home(hermes_home)
     root = root.resolve()
     roster_path = _relative_path(root, roster_path, "roster path")
@@ -467,6 +481,7 @@ def run_matrix(
             cell,
             output_root,
             reasoning=reasoning,
+            claude_extra_usage=claude_extra_usage,
             timeout_seconds=timeout_seconds,
             hermes_home=resolved_home,
         )
@@ -535,6 +550,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-root", type=Path, required=True, help="new evidence root")
     parser.add_argument("--snapshot-id", required=True)
     parser.add_argument("--reasoning", default="medium")
+    add_claude_extra_usage_argument(parser)
     parser.add_argument("--timeout-seconds", type=int, default=600)
     parser.add_argument("--replicate-id", help="stable label included in every run ID for repeated matrices")
     parser.add_argument("--hermes-home", type=Path, help=f"Hermes home with provider credentials (default: ${HERMES_HOME_ENV})")
@@ -547,6 +563,7 @@ def main(argv: list[str] | None = None) -> int:
             output_root=args.output_root,
             snapshot_id=args.snapshot_id,
             reasoning=args.reasoning,
+            claude_extra_usage=args.claude_extra_usage,
             timeout_seconds=args.timeout_seconds,
             dry_run=args.dry_run,
             replicate_id=args.replicate_id,

@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any, Callable, TextIO
 
 try:
+    from hermes_no_tools import CLAUDE_EXTRA_USAGE_MODES, DEFAULT_CLAUDE_EXTRA_USAGE, add_claude_extra_usage_argument
     from run_leaderboard_matrix import (
         INPUT_SCHEMA,
         ROSTER_SCHEMA,
@@ -48,6 +49,7 @@ try:
         resolve_hermes_home,
     )
 except ImportError:  # pragma: no cover - package-style import
+    from scripts.hermes_no_tools import CLAUDE_EXTRA_USAGE_MODES, DEFAULT_CLAUDE_EXTRA_USAGE, add_claude_extra_usage_argument
     from scripts.run_leaderboard_matrix import (
         INPUT_SCHEMA,
         ROSTER_SCHEMA,
@@ -125,6 +127,7 @@ def run_paced(
     snapshot_id: str,
     replicates: list[str] | tuple[str, ...] = ("r1", "r2", "r3"),
     reasoning: str = "medium",
+    claude_extra_usage: str = DEFAULT_CLAUDE_EXTRA_USAGE,
     timeout_seconds: int = 600,
     gap_seconds: float = 20,
     max_retries: int = 2,
@@ -142,6 +145,8 @@ def run_paced(
     """Run every planned cell with pacing and bounded recovery; return the driver summary."""
     if timeout_seconds <= 0 or gap_seconds < 0 or max_retries < 0:
         raise MatrixInputError("timeout must be positive; gap and retries must not be negative")
+    if claude_extra_usage not in CLAUDE_EXTRA_USAGE_MODES:
+        raise MatrixInputError("Claude extra usage must be stop or notify")
     root = root.resolve()
     prefix = _relative_path(root, output_prefix, "output prefix")
     ledger = _load_json(root / "data" / "task-ledger.json", "benchmark ledger")
@@ -218,6 +223,7 @@ def run_paced(
             cell,
             output_root,
             reasoning=reasoning,
+            claude_extra_usage=claude_extra_usage,
             timeout_seconds=timeout_seconds,
             hermes_home=home,
             agent_command=agent_command,
@@ -312,6 +318,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="repository-relative; roots are <prefix>-<replicate>[-recovery]")
     parser.add_argument("--replicates", nargs="+", default=["r1", "r2", "r3"])
     parser.add_argument("--reasoning", default="medium")
+    add_claude_extra_usage_argument(parser)
     parser.add_argument("--timeout-seconds", type=int, default=600)
     parser.add_argument("--gap-seconds", type=float, default=20)
     parser.add_argument("--max-retries", type=int, default=2)
@@ -330,6 +337,7 @@ def main(argv: list[str] | None = None) -> int:
             snapshot_id=args.snapshot_id,
             replicates=args.replicates,
             reasoning=args.reasoning,
+            claude_extra_usage=args.claude_extra_usage,
             timeout_seconds=args.timeout_seconds,
             gap_seconds=args.gap_seconds,
             max_retries=args.max_retries,

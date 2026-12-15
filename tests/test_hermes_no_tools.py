@@ -33,6 +33,7 @@ class HermesAdapterTests(unittest.TestCase):
         self.config = {}
         self.profiles = {}
         self.failure = None
+        self.native_admission = None
 
         modules = {}
 
@@ -64,6 +65,8 @@ class HermesAdapterTests(unittest.TestCase):
 
         module("agent")
         module("agent.safe_worker_policy", _bind_worker_config=bind_config)
+        module("agent.runtime_scope", bind_state=lambda *_args, **_kwargs: contextlib.nullcontext(),
+               scope_for_profile=lambda home: home)
         module("agent.auxiliary_client", _prepare_aux_request=self.prepare, call_llm=forbidden)
         module("hermes_cli")
         module("hermes_cli.oneshot")  # the removed CLI hooks deliberately don't exist
@@ -110,14 +113,16 @@ class HermesAdapterTests(unittest.TestCase):
             raise self.failure
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="ok", tool_calls=None),
                                                         finish_reason="stop")],
-                               usage=SimpleNamespace(prompt_tokens=7, completion_tokens=1, total_tokens=8))
+                               usage=SimpleNamespace(prompt_tokens=7, completion_tokens=1, total_tokens=8,
+                                                     native_admission=self.native_admission))
 
-    def run_adapter(self, provider="openai-codex", reasoning="high"):
+    def run_adapter(self, provider="openai-codex", reasoning="high", *, extra_args=()):
         stdout, stderr = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
             status = adapter.main([
                 "--hermes-home", str(self.home), "--provider", provider, "--model", "example-model",
                 "--reasoning", reasoning, "--query-file", str(self.prompt), "--usage-file", str(self.usage),
+                *extra_args,
             ])
         return status, stdout.getvalue(), stderr.getvalue()
 
@@ -216,6 +221,47 @@ class HermesAdapterTests(unittest.TestCase):
         self.assertNotIn(token_key, os.environ)
         self.assertIsNone(scope)
         self.assertEqual(self.config["plugins"]["entries"][provider]["settings"]["extra_usage"], "stop")
+        self.assertEqual(json.loads(self.usage.read_text())["claude_extra_usage"], "stop")
+
+    def test_claude_notify_reaches_frozen_settings_and_usage(self):
+        provider = "claude-subscription-directsdk-experimental"
+        self.add_plugin(provider)
+        status, _, error = self.run_adapter(provider, extra_args=("--claude-extra-usage", "notify"))
+        self.assertEqual(status, 0, error)
+        self.assertEqual(self.config["plugins"]["entries"][provider]["settings"], {"extra_usage": "notify"})
+        self.assertEqual(json.loads(self.usage.read_text())["claude_extra_usage"], "notify")
+
+    def test_claude_extra_usage_rejects_unapproved_values_before_dispatch(self):
+        for mode in ("allow", "ask", "NOTIFY", ""):
+            with self.subTest(mode=mode):
+                with self.assertRaises(SystemExit) as rejected:
+                    self.run_adapter(extra_args=("--claude-extra-usage", mode))
+                self.assertEqual(rejected.exception.code, 2)
+                self.assertEqual(self.dispatches, [])
+                self.assertFalse(self.usage.exists())
+
+    def test_non_claude_adapter_ignores_notify(self):
+        self.native_admission = SimpleNamespace(rate_limit=SimpleNamespace(window="seven_day"))
+        status, _, error = self.run_adapter(extra_args=("--claude-extra-usage", "notify"))
+        self.assertEqual(status, 0, error)
+        self.assertNotIn("plugins", self.config)
+        self.assertNotIn("claude_extra_usage", json.loads(self.usage.read_text()))
+        self.assertNotIn("claude_rate_limit", json.loads(self.usage.read_text()))
+
+    def test_claude_records_only_allowed_fields_of_final_native_rate_limit_summary(self):
+        provider = "claude-subscription-directsdk-experimental"
+        self.add_plugin(provider)
+        self.native_admission = SimpleNamespace(request_id="omit-admission-id", rate_limit=SimpleNamespace(
+            window="seven_day", utilization=0.375, overage_status="allowed", using_overage=False,
+            overage_resets_at=123, account_id="omit-account", headers={"x-example": "omit-header"},
+        ))
+        status, _, error = self.run_adapter(provider)
+        self.assertEqual(status, 0, error)
+        usage = json.loads(self.usage.read_text())
+        self.assertEqual(usage["claude_rate_limit"], {
+            "window": "seven_day", "utilization": 0.375, "overage_status": "allowed", "using_overage": False,
+        })
+        self.assertNotIn("native_admission", usage)
 
     def test_non_provider_plugin_is_never_executed(self):
         self.add_plugin("selected", "memory")

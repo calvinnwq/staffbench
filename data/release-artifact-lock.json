@@ -30,7 +30,7 @@
     },
     "hermes_adapter": {
       "path": "scripts/hermes_no_tools.py",
-      "sha256": "sha256:fdc8225dec4861d6b1728a816e40213943fc9b2ad767a2cc155eded19b320346"
+      "sha256": "sha256:0418aa99ce3e683cc84a05d493c845be98f4a993a8e47aa75370ede97d24fafe"
     },
     "leaderboard_builder": {
       "path": "scripts/build_leaderboard.py",
@@ -58,7 +58,7 @@
     },
     "matrix_runner": {
       "path": "scripts/run_leaderboard_matrix.py",
-      "sha256": "sha256:cc653cc01c3e8188489426cbf778427c8472d5c0be8ae87a01e6e84e73583a1f"
+      "sha256": "sha256:acc8823c6ee73092e71170ea8afc51183c71e8b4976e22aae0001af543376c80"
     },
     "model_roster_schema": {
       "path": "schemas/model-roster.schema.json",
@@ -66,11 +66,11 @@
     },
     "model_runner": {
       "path": "scripts/run_task_model.py",
-      "sha256": "sha256:61a0ad3ecd62e536b462f9f07db99bf27630a7b384282e496be25926f8216efd"
+      "sha256": "sha256:a8320825d687e05491f4ccecf2b87d91cebc0d772b6cc311f13138239092b5f5"
     },
     "paced_matrix_runner": {
       "path": "scripts/run_matrix_paced.py",
-      "sha256": "sha256:277a72335c92a6ff6f82d7b1f9b93b77bd59d7a05980988ca57019ed08b88742"
+      "sha256": "sha256:907a323901926046b04f0584292de172988bc4dc54fc1ec139451b2478ed840a"
     },
     "public_content_check": {
       "path": "scripts/check_public_content.py",

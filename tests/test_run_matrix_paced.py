@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,7 +15,7 @@ import uuid
 from pathlib import Path
 from unittest import mock
 
-from scripts import run_matrix_paced as paced
+from scripts import run_leaderboard_matrix as leaderboard, run_matrix_paced as paced
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -147,6 +150,28 @@ class PacedMatrixTests(unittest.TestCase):
 
     def run_dirs(self, root: Path) -> list[str]:
         return sorted(path.name for path in root.iterdir() if path.is_dir())
+
+    def test_matrix_clis_forward_notify_to_the_claude_cell_runner(self) -> None:
+        roster = _roster()
+        provider = "claude-subscription-directsdk-experimental"
+        roster["models"][0].update(provider_requested=provider, provider_resolved=provider)
+        self.roster.write_text(json.dumps(roster), encoding="utf-8")
+        for matrix, output_args in (
+            (paced, ["--output-prefix", str(self.prefix), "--replicates", "r1", "--max-retries", "0"]),
+            (leaderboard, ["--output-root", str(self.work / "unpaced")]),
+        ):
+            with self.subTest(matrix=matrix.__name__), contextlib.ExitStack() as stack:
+                plan = matrix.build_matrix_plan
+                stack.enter_context(mock.patch.object(matrix, "build_matrix_plan", side_effect=lambda *a, **kw: plan(*a, **kw)[:1]))
+                stack.enter_context(mock.patch.object(matrix, "_run_release_gate"))
+                launch = stack.enter_context(mock.patch.object(matrix.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)))
+                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+                matrix.main(["--root", str(ROOT), "--roster", str(self.roster), "--snapshot-id", "claude-test",
+                             "--hermes-home", str(self.hermes_home), "--claude-extra-usage", "notify", *output_args])
+                launch.assert_called_once()
+                command = launch.call_args.args[0]
+                self.assertEqual(command[command.index("--claude-extra-usage") + 1], "notify")
 
     def test_gap_rate_limit_wait_and_recovery_rerun_keep_the_failed_original(self) -> None:
         probes = [{"status": 429, "retry_after": 120}, {"status": 200}]

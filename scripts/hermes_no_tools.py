@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import math
 import os
 import re
 import sys
@@ -13,10 +14,19 @@ from pathlib import Path
 
 VALID_REASONING_EFFORTS = {"minimal", "low", "medium", "high", "xhigh", "max", "ultra"}
 CLAUDE_DIRECTSDK = "claude-subscription-directsdk-experimental"
+CLAUDE_EXTRA_USAGE_FLAG = "--claude-extra-usage"
+CLAUDE_EXTRA_USAGE_MODES = ("stop", "notify")
+DEFAULT_CLAUDE_EXTRA_USAGE = "stop"
 
 
 class AdapterError(RuntimeError):
     """A failure with a message safe to print."""
+
+
+def add_claude_extra_usage_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(CLAUDE_EXTRA_USAGE_FLAG, choices=CLAUDE_EXTRA_USAGE_MODES,
+                        default=DEFAULT_CLAUDE_EXTRA_USAGE,
+                        help="Claude DirectSDK only: stop on unknown or paid usage (default), or notify")
 
 
 def _parse_reasoning_config(effort: str) -> dict[str, object]:
@@ -28,7 +38,7 @@ def _parse_reasoning_config(effort: str) -> dict[str, object]:
     raise AdapterError("unsupported reasoning effort")
 
 
-def _configure_isolation(home: Path, model: str, provider: str) -> None:
+def _configure_isolation(home: Path, model: str, provider: str, claude_extra_usage: str) -> None:
     if not home.is_dir():
         raise AdapterError("Hermes home does not exist or is not a directory")
     for variable in tuple(os.environ):
@@ -48,9 +58,8 @@ def _configure_isolation(home: Path, model: str, provider: str) -> None:
         "sessions": {"write_json_snapshots": False},
     }
     if provider == CLAUDE_DIRECTSDK:
-        # This route otherwise permits paid overage and can resend a rejected
-        # gzip request. A benchmark turn should do neither.
-        config["plugins"] = {"entries": {CLAUDE_DIRECTSDK: {"settings": {"extra_usage": "stop"}}}}
+        config["plugins"] = {"entries": {provider: {"settings": {"extra_usage": claude_extra_usage}}}}
+        # Never let the plugin resend a rejected gzip request.
         os.environ["CLAUDE_CODE_GZIP_REQUEST_BODIES"] = "0"
     _bind_worker_config(config)
 
@@ -116,6 +125,20 @@ def _provider_secret_scope(home: Path, provider: str):
                       secrets=_dotenv_credentials(home, ("CLAUDE_CODE_OAUTH_TOKEN",)))
 
 
+def _claude_rate_limit(metering: object) -> dict[str, str | int | float | bool]:
+    # DirectSDK returns its last native rate-limit summary on the completion.
+    # Do not persist the containing admission object (which includes request IDs).
+    admission = getattr(metering, "native_admission", None)
+    summary = getattr(admission, "rate_limit", None)
+    fields = {
+        "window": (str,), "utilization": (int, float), "resets_at": (int, float),
+        "overage_status": (str,), "using_overage": (bool,),
+    }
+    return {name: value for name, types in fields.items()
+            if (value := getattr(summary, name, None)) is not None and type(value) in types
+            and (type(value) is not float or math.isfinite(value))}
+
+
 def _run_request(prompt: str, model: str, provider: str, reasoning: dict, usage: dict) -> str:
     from agent.auxiliary_client import _prepare_aux_request
 
@@ -141,6 +164,8 @@ def _run_request(prompt: str, model: str, provider: str, reasoning: dict, usage:
             value = getattr(metering, attribute, None)
             if type(value) is int and value >= 0:
                 usage[field] = value
+        if provider == CLAUDE_DIRECTSDK and (rate_limit := _claude_rate_limit(metering)):
+            usage["claude_rate_limit"] = rate_limit
         choice = response.choices[0]
         finish = choice.finish_reason
         if finish != "stop" or getattr(choice.message, "tool_calls", None):
@@ -162,6 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model", required=True)
     parser.add_argument("--provider", required=True)
     parser.add_argument("--reasoning", default="medium")
+    add_claude_extra_usage_argument(parser)
     parser.add_argument("--query-file", type=Path, required=True)
     parser.add_argument("--usage-file", type=Path, required=True)
     # Kept for existing callers. These isolation guarantees are unconditional.
@@ -169,6 +195,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ignore-user-config", action="store_true")
     args = parser.parse_args(argv)
     usage = {"completed": False, "failed": True, "partial": False}
+    if args.provider == CLAUDE_DIRECTSDK:
+        usage["claude_extra_usage"] = args.claude_extra_usage
     text = None
     try:
         # Hermes/plugin diagnostics must not contaminate the benchmark answer.
@@ -180,7 +208,7 @@ def main(argv: list[str] | None = None) -> int:
             home = args.hermes_home.expanduser().resolve()
             prompt = args.query_file.read_text(encoding="utf-8")
             reasoning = _parse_reasoning_config(args.reasoning)
-            _configure_isolation(home, args.model, args.provider)
+            _configure_isolation(home, args.model, args.provider, args.claude_extra_usage)
             from hermes_cli.plugins_discovery import suppress_plugin_discovery
 
             with suppress_plugin_discovery():
