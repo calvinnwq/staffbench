@@ -33,7 +33,7 @@ The leaderboard builder keeps the existing schema with role naming:
 
 - `profiles` becomes `roles`, `profile_id` becomes `role_id`, `profiles_covered` and `profiles_total` become `roles_covered` and `roles_total`.
 - Run records keep `run_id` and `record_path`, but a published copy under `results/` drops them and the input manifest.
-- Every other field name is unchanged.
+- In a historical scorer-only revision, `benchmark_version` and `release_lock_fingerprint` still describe the original execution. `scorer_provenance` separately gives the scorer benchmark version, evaluator version and release-lock fingerprint. The private builder `input.rescored_records` retains each original record unmodified and adds that scorer binding and its `rescored_evaluation`; it is removed by the publisher with the rest of `input`.
 - `scripts/combine_leaderboard_inputs.py` keeps single-snapshot inputs unchanged by default. Opting in with `--combined-snapshot-id <new-id>` writes a union roster and manifest under that new ID. A sibling `<output-stem>.sources.json` records source snapshot IDs and input paths; provenance stays outside the frozen input and roster schemas. Different models may come from different providers; the union roster's `provider` is then `multiple`, and each model keeps its own provider fields. One model under two providers, conflicting model identities, benchmark identities, duplicate run IDs and duplicate record paths are refused.
 
 ## Reports
@@ -49,7 +49,27 @@ A report compares one pool of models on the fixed tasks.
   release. Report 01 remains byte-identical at v0.5.0. Do not relabel or combine
   old runs with the current release. The site already shows each report's
   version separately from the roles page's current ledger version.
+- A published report may be revised in place only to re-score exactly its own saved answers without model calls. The builder refuses changed prompts, packets, output schemas or tool surfaces. A different scorer-release harness is allowed only when the original execution seal is verified, remains on every run, and the report says which execution the new scores describe. All other changes require a new report.
+- A historical revision uses `report.json`'s `revision` object: `date` (`YYYY-MM-DD`), `summary`, `archives` (SHA-256 fingerprints of previous leaderboards in revision order), `execution_commit`, `execution_lock`, `scorer_lock`, and `cohort_fingerprint`. The current leaderboard stays at the usual path. Store the unchanged prior files at `results/<slug>/revisions/<n>/leaderboard.json`, starting at `1`. The site checks those pins, serves the previous JSON at matching report-relative paths and links the immediately preceding result.
 - Raw run evidence is never committed; it lives in a private store outside the repository.
+
+To build an approved historical revision, check out the pinned scorer release in a
+full clone containing the historical execution commit:
+
+```sh
+python3 -S scripts/build_leaderboard.py --revision "$slug" \
+  --root "$evidence_root" --input "$saved_input" --output "$private_output"
+```
+
+Set the output outside the evidence root. The builder uses the historical seal's
+policy, ledger and schemas, checks each original record and raw answer, and requires
+the pinned cohort fingerprint before computing scores. That fingerprint is SHA-256 of
+the canonical JSON array `[normalized input manifest, roster, original records]`, with
+input references normalized relative to the evidence root and runs and records ordered
+by run ID. The revision verifier uses the scorer files in the checkout only when they
+match the separately pinned scorer release. Do not use `--allow-untrusted-inputs`.
+Publish only the sanitized copy from `scripts/publish_results.py`; never commit the
+private output or the saved evidence.
 
 ## Model input contract
 

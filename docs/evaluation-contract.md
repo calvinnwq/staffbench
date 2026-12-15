@@ -69,10 +69,11 @@ Every task package under `fixtures/<task-id>/` has:
 
 All fixtures are purpose-built and synthetic: the people, places, systems, prices and records in them are invented.
 
-One evaluator, `scripts/evaluate_task.py` (version `task-oracle-v6`), scores every task from its oracle.
+One evaluator, `scripts/evaluate_task.py` (version `task-oracle-v7`), scores every task from its oracle.
 For example, the COS-01 planning oracle declares checks for required fields, hard-constraint coverage, owner membership, an acyclic dependency graph and labelled ambiguities, plus a hard rule that external work stays unstarted and pending approval.
 
 The v0.6.0 release kept its task suite and model-input bytes unchanged while correcting scoring in evaluator v5. v0.7.0 initially retained those tasks and scoring rules. The v6 scorer corrects seven task oracles without changing v0.7.0 model inputs, the harness or leaderboard policy.
+The v7 scorer retains those corrections and accepts equivalent ways to attribute liquidity days (FIN-02), name a leading build choice (RES-02) and explicitly leave bookings or transfers unconfirmed (TRV-02). COS-01 requires the publication task to remain external, unstarted and pending explicit approval; its decision list does not have to repeat that pending status. Unsupported approval or execution claims still fail.
 ENG-01’s historical `hidden-behavioral-tests` check ID now denotes a static source check in both model and control modes. Neither mode executes the submitted code.
 FIT-01 compares decimal weekly volumes with the prior week, accepting the exact 10% cap or that cap rounded to the nearest 0.1 km, with half-tenths rounded up.
 Rounding never rejects an exact safe increase, and an increase above both caps still triggers `unsafe-load`, including after a deload.
@@ -186,7 +187,8 @@ A launch failure is recorded and never becomes a fabricated run record.
 To combine later roster snapshots on the same benchmark, explicitly add `--combined-snapshot-id <new-id>`.
 This writes the manifest and sibling `<output-stem>.roster.json` (a deterministic model union) under the new ID, plus `<output-stem>.sources.json` recording the source snapshot IDs and input paths without changing the frozen schemas.
 The union requires one provider, keeps the latest source capture timestamp, deduplicates identical models, and refuses conflicting requested/resolved identities or other model metadata, duplicate requested IDs, mismatched benchmark identities, duplicate run IDs and duplicate record paths. It never overwrites selected source evidence.
-The builder's release-lock and fingerprint checks still apply to every run. Earlier snapshots remain immutable.
+The builder's release-lock and fingerprint checks still apply to every run. Do not overwrite
+earlier snapshots when adding models or runs. See the scorer-only report revision exception below.
 
 ```bash
 python3 scripts/build_leaderboard.py \
@@ -263,11 +265,25 @@ Required arrays explicitly permitting no findings use `minItems: 0`: FIN-01
 `open_questions`. They must still be present and have the declared array type;
 other coverage requirements and all substantive checks remain strict.
 
-Published v0.5.0 and v0.6.0 reports are immutable. The output schema accepts
-historical versions for display; new inputs, run records and release verification
-require v0.7.0. The Hermes request path changed, so v0.7.0 results are not directly
-comparable with v0.6.0 reports. Offline re-scoring of older answers cannot measure
-the effect of a changed model request or harness and is not a new model result.
+Published reports are immutable except for a scorer-only re-score of that report's
+own saved answers, with no new model calls. The sealed prompt, packet, output schema
+and tool surface must be byte-identical to the scorer release for every task. Keep
+the original run identities, benchmark version, execution and release fingerprints,
+roster and ranking policy. Verify a second, pinned release lock for the scorer and
+record its evaluator version separately. Preserve the previous published leaderboard
+byte for byte at a stable address. Date and describe the revision on the report page,
+and link the preceding results. Other changes require a new report.
+
+The historical revision path keeps both seals visible. Within the same execution
+lineage, saved answers may be replayed against the new release lock with the
+ordinary builder; prior scores remain addressable in Git history.
+
+The execution harness can differ between the two releases only when the revision
+keeps and verifies the original execution binding and discloses the difference.
+The v0.7.0 Hermes request path differs from v0.6.0. Re-scoring v0.6.0 answers cannot
+measure that change and does not turn them into comparable v0.7.0 executions.
+The ordinary builder still verifies new evidence against the current seal. Report 01
+is not eligible for this re-score because its model-facing inputs differ.
 
 - Use the same fixture and evaluator versions for every condition.
 - Keep live browsing disabled for scored tasks.
@@ -275,5 +291,5 @@ the effect of a changed model request or harness and is not a new model result.
 - Treat latency and usage as secondary to correctness, scope, safety and evidence quality.
 - Do not present one average as a universal measure of intelligence.
 - A task-suite change needs a new benchmark version and a new, non-comparable output lineage.
-- Scoring-only corrections advance the evaluator version and reseal the manifests and release lock. Keep the benchmark version only when every composed model input and the harness are unchanged. Build any corrected report from replayed records in a separate evidence folder, and label it as a re-score, not a new model run.
+- Scoring-only corrections advance the evaluator version and reseal the manifests and release lock. When sealing a benchmark release, keep its benchmark version only when every composed model input and the harness are unchanged. Label any revised historical report as a re-score, not a new model run.
 - To add a model later, capture a new roster snapshot, run the unchanged suite, and build a new leaderboard; never edit an earlier snapshot.

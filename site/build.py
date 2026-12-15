@@ -7,7 +7,8 @@ Usage:
 
 Reads the task ledger (default data/task-ledger.json), every <reports-dir>/*/report.json and,
 for each report, results/<slug>/leaderboard.json when present (or the override path).
-Writes index.html, roles/index.html, reports/<slug>/index.html and 404.html.
+Writes index.html, roles/index.html, reports/<slug>/index.html, any pinned
+previous results for each report, and 404.html.
 
 Stdlib only, no scripts or remote assets in the output, and byte-identical across builds.
 The build fails, leaving --out untouched, when a page has an unresolved relative link or
@@ -16,6 +17,7 @@ anchor, references a remote asset, or the public-content check finds a hit.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -51,6 +53,7 @@ REPORT_KEYS = ("slug", "number", "title", "label", "published", "pool", "harness
                "reasoning", "models", "catches", "notes")
 WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
          "fifteen sixteen seventeen eighteen nineteen twenty").split()
+MONTHS: list[str] = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
 class BuildError(Exception):
@@ -134,7 +137,6 @@ def load_reports(reports_dir: Path) -> list[dict]:
         not_free = report.get("not_free_as_of", {})
         if not isinstance(not_free, dict):
             raise BuildError(f"{path}: not_free_as_of must be an object mapping display names to dates")
-        months = tuple("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())
         for name, value in not_free.items():
             if name not in report["models"].values():
                 raise BuildError(f"{path}: not_free_as_of has unknown model display name {name!r}")
@@ -143,7 +145,7 @@ def load_reports(reports_dir: Path) -> list[dict]:
                 if match is None:
                     raise ValueError
                 day, month, year = match.groups()
-                date(int(year), months.index(month) + 1, int(day))
+                date(int(year), MONTHS.index(month) + 1, int(day))
             except ValueError:
                 raise BuildError(f"{path}: not_free_as_of[{name!r}] must be a real date like '21 Oct 2026', got {value!r}") from None
         reports.append(report)
@@ -175,6 +177,49 @@ def parse_overrides(values: list[str]) -> dict[str, Path]:
     return out
 
 
+def attach_revision(report: dict, board: dict, results_dir: Path) -> None:
+    revision = report.get("revision")
+    scorer = board.get("scorer_provenance")
+    if "revision" not in report and "scorer_provenance" not in board:
+        return
+    if (not isinstance(revision, dict) or not isinstance(scorer, dict)
+        or not isinstance(revision.get("summary"), str) or not revision["summary"].strip()):
+        raise BuildError("a scorer revision requires both report revision metadata and a scored leaderboard")
+    if (not board.get("release_lock_fingerprint") or board["release_lock_fingerprint"] != revision.get("execution_lock")
+        or not scorer.get("release_lock_fingerprint") or scorer["release_lock_fingerprint"] != revision.get("scorer_lock")):
+        raise BuildError("results do not match the revision pins")
+    try:
+        revised_on = date.fromisoformat(revision.get("date", ""))
+        if revised_on.isoformat() != revision["date"]:
+            raise ValueError
+    except (TypeError, ValueError):
+        raise BuildError("report revision date must be a real YYYY-MM-DD date") from None
+    fingerprints = revision.get("archives")
+    if not isinstance(fingerprints, list) or not fingerprints:
+        raise BuildError("report revision must pin the previous results in revision order")
+    archives = {}
+    for number, fingerprint in enumerate(fingerprints, 1):
+        rel = f"revisions/{number}/leaderboard.json"
+        try:
+            data = (results_dir / report["slug"] / rel).read_bytes()
+        except OSError as exc:
+            raise BuildError(f"previous results for {report['slug']} are missing or unreadable: {rel}") from exc
+        if "sha256:" + hashlib.sha256(data).hexdigest() != fingerprint:
+            raise BuildError(f"previous results fingerprint does not match the revision pin: {rel}")
+        try:
+            text = data.decode("utf-8")
+            previous = json.loads(text)
+        except (UnicodeError, ValueError) as exc:
+            raise BuildError(f"previous results are not valid UTF-8 JSON: {rel}") from exc
+        if not isinstance(previous, dict) or any(previous.get(key) != board.get(key) for key in (
+            "benchmark_id", "benchmark_version", "release_lock_fingerprint", "input_snapshot_id", "roster_snapshot_id",
+        )):
+            raise BuildError(f"previous results do not match the report's execution lineage: {rel}")
+        archives[rel] = text
+    report["revision_archives"] = archives
+    report["revised_on"] = revised_on
+
+
 def attach_results(reports: list[dict], ledger: dict, overrides: dict[str, Path], results_dir: Path) -> None:
     unknown = sorted(set(overrides) - {r["slug"] for r in reports})
     if unknown:
@@ -183,12 +228,15 @@ def attach_results(reports: list[dict], ledger: dict, overrides: dict[str, Path]
         path = overrides.get(report["slug"], results_dir / report["slug"] / "leaderboard.json")
         report["summary"] = None
         if report["slug"] not in overrides and not path.exists():
+            if "revision" in report:
+                raise BuildError(f"report {report['slug']} has a revision but no current leaderboard")
             continue
         board = read_json(path, f"results for {report['slug']}")
         try:
             report["summary"] = stats.summarize(board, ledger["task_order"], ledger["roles"], report["models"])
         except stats.DataError as exc:
             raise BuildError(f"results for {report['slug']}: {exc}") from None
+        attach_revision(report, board, results_dir)
 
 
 # ---------- page shell ----------
@@ -493,6 +541,14 @@ class Site:
             target = next(report for report in self.reports if report["slug"] == update["slug"])
             update_note = (f'<aside class="pending-note" role="note"><p>{E(update["note"])} '
                            f'<a href="../{E(target["slug"])}/">See Report {target["number"]:02d} for updated results.</a></p></aside>')
+        if r.get("revision_archives"):
+            revised = r["revised_on"]
+            shown_date = f"{revised.day} {MONTHS[revised.month - 1]} {revised.year}"
+            previous = next(reversed(r["revision_archives"]))
+            update_note += (f'<aside class="pending-note" role="note"><p><strong>Scoring revised '
+                            f'<time datetime="{revised.isoformat()}">{shown_date}</time>.</strong> '
+                            f'{E(r["revision"]["summary"])} '
+                            f'<a href="{previous}">Previous results (JSON)</a></p></aside>')
         body = f'''<header class="mast">
   <div class="wrap">
     <div class="strip">
@@ -867,6 +923,8 @@ def render(ledger: dict, reports: list[dict], base_url: str | None) -> dict[str,
     files = {"index.html": site.home(), "roles/index.html": site.roles_page(), "404.html": site.not_found()}
     for r in reports:
         files[f"reports/{r['slug']}/index.html"] = site.report_page(r)
+        for rel, content in r.get("revision_archives", {}).items():
+            files[f"reports/{r['slug']}/{rel}"] = content
     return files
 
 
@@ -931,7 +989,8 @@ def main(argv: list[str]) -> int:
     except BuildError as exc:
         print(f"build failed: {exc}", file=sys.stderr)
         return 1
-    print(f"wrote {len(files)} pages to {args.out}")
+    pages = sum(path.endswith(".html") for path in files)
+    print(f"wrote {pages} pages to {args.out}")
     return 0
 
 

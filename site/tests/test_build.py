@@ -121,9 +121,10 @@ class ResultsPending(BuildCase):
         for absent in ('id="standings"', 'class="forest"', 'class="matrix"', 'class="scatter"'):
             self.assertNotIn(absent, page)
 
-    def test_repository_report_config_builds_as_pending(self):
+    def test_repository_reports_build_with_their_published_results(self):
         repo_reports = SITE.parent / "reports"
-        out, files = self.build(reports=repo_reports, overrides={})
+        out, files = self.build(reports=repo_reports, overrides={},
+                                ledger=SITE.parent / "data" / "task-ledger.json", results_dir=SITE.parent / "results")
         rel = "reports/nous-portal-free-models-2026-10/index.html"
         self.assertIn(rel, files)
         page = self.read(out, rel)
@@ -133,7 +134,7 @@ class ResultsPending(BuildCase):
         self.assertNotEqual(published, "pending")
         self.assertIn(f"Published {published}", page)
         self.assertNotIn("Publication pending", page)
-        self.assertIn("<h2>Results pending</h2>", page)
+        self.assertIn('id="standings"', page)
 
 
 class PreviewBanner(BuildCase):

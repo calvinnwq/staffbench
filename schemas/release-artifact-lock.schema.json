@@ -39,6 +39,7 @@
         "hermes_adapter",
         "release_validator",
         "leaderboard_builder",
+        "report_revision_verifier",
         "leaderboard_output_schema",
         "validity_gate",
         "validity_probe_schema",
@@ -87,6 +88,9 @@
           "$ref": "#/$defs/artifact"
         },
         "leaderboard_builder": {
+          "$ref": "#/$defs/artifact"
+        },
+        "report_revision_verifier": {
           "$ref": "#/$defs/artifact"
         },
         "leaderboard_output_schema": {
