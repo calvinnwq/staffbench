@@ -22,6 +22,7 @@ def combine_inputs(root: Path, input_paths: list[Path], *,
     manifests = []
     sources = []
     source_paths = set()
+    model_providers = {}
     for path in input_paths:
         path = path if path.is_absolute() else root / path
         manifest = _load_json(path, 'leaderboard input manifest')
@@ -38,8 +39,9 @@ def combine_inputs(root: Path, input_paths: list[Path], *,
         if combined_snapshot_id is not None:
             if roster['snapshot_id'] != manifest['snapshot_id']:
                 raise LeaderboardInputError('roster snapshot_id does not match its input manifest')
-            if manifests and roster['provider'] != manifests[0][1]['provider']:
-                raise LeaderboardInputError('mismatched roster provider across input manifests')
+            for model in roster['models']:
+                if model_providers.setdefault(model['model_id'], roster['provider']) != roster['provider']:
+                    raise LeaderboardInputError(f"mismatched roster provider for model {model['model_id']!r}")
         manifests.append((manifest, roster))
         if combined_snapshot_id is not None:
             sources.append({'snapshot_id': manifest['snapshot_id'],
@@ -85,9 +87,10 @@ def combine_inputs(root: Path, input_paths: list[Path], *,
         requested = [model['requested_model_id'] for model in models.values()]
         if len(requested) != len(set(requested)):
             raise LeaderboardInputError('combined roster contains duplicate requested model ID')
-        roster = {key: manifests[0][1][key] for key in
-                  ('schema_version', 'benchmark_id', 'benchmark_version', 'provider')}
-        roster.update(snapshot_id=combined_snapshot_id,
+        roster = {key: manifests[0][1][key] for key in ('schema_version', 'benchmark_id', 'benchmark_version')}
+        providers = {item['provider'] for _, item in manifests}
+        roster.update(provider=providers.pop() if len(providers) == 1 else 'multiple',
+                      snapshot_id=combined_snapshot_id,
                       captured_at=max(item['captured_at'] for _, item in manifests),
                       models=[models[key] for key in sorted(models)])
         _write_json(roster_path, roster)

@@ -1,0 +1,43 @@
+{
+  "slug": "frontier-models-v070-2026-12",
+  "number": 3,
+  "title": "Frontier models on Claude and ChatGPT plans, benchmark v0.7.0",
+  "label": "Hermes Agent × frontier models · v0.7.0",
+  "kicker": "Benchmark v0.7.0 · Five frontier models from Anthropic and OpenAI",
+  "headline": "Which *frontier* model runs your personal staff best?",
+  "published": "16 Dec 2026",
+  "pool": "Five frontier models: Claude Fable 5.2, Claude Opus 5.5 and Claude Sonnet 5.5 through a paid Claude plan, and GPT-6.3 Astra and GPT-6.2 Sol through a paid ChatGPT plan",
+  "harness": "Hermes Agent, with tools, memory and automatic switching to another model turned off",
+  "run_dates": "15 Dec 2026",
+  "reasoning": "high",
+  "models": {
+    "claude-fable-5-2[1m]": "Claude Fable 5.2",
+    "claude-opus-5-5[1m]": "Claude Opus 5.5",
+    "claude-sonnet-5-5[1m]": "Claude Sonnet 5.5",
+    "gpt-6.3-astra": "GPT-6.3 Astra",
+    "gpt-6.2-sol": "GPT-6.2 Sol"
+  },
+  "catches": {},
+  "notes": [
+    [
+      "These are the original scores.",
+      "After this run, a review found scoring problems in seven of the 18 tasks: ENG-01, OPS-01, COS-01, RES-02, FIN-02, TRV-02 and DES-02. Their checks marked some correct answers as failures, for example by rejecting extra sensible questions, requiring exact wording, or reading a denial such as \"not booked\" as a claim. A re-check of the same saved answers with corrected checks, not yet published, put all five models between 87% and 98%. A corrected re-score will follow."
+    ],
+    [
+      "The engineering role",
+      "scored zero for every model. Its first task only accepts a claim that the tests passed, which a model without tools cannot honestly make, so the row says more about the task than the models."
+    ],
+    [
+      "Benchmark v0.7.0",
+      "changes only how each question reaches the model: it is sent once, with no retries and no switch to another model. Tasks, prompts, test data and scoring are the same as v0.6.0, but scores are not directly comparable with Report 02."
+    ],
+    [
+      "High reasoning",
+      "was used for every model. The same run also tried other settings, such as extra-high and medium, but a report shows one setting per model, so those runs are not included."
+    ],
+    [
+      "The Claude models",
+      "ran through a Hermes plugin that uses a Claude subscription; paid extra usage was watched throughout and never used. The GPT models ran through a ChatGPT subscription."
+    ]
+  ]
+}

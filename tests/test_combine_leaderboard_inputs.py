@@ -148,6 +148,24 @@ class CombineInputsTests(unittest.TestCase):
                 self.assertIn(message, result.stderr)
                 self.assertEqual(list(self.root.glob('combined*.json')), [])
 
+    def test_opt_in_unions_models_from_different_providers(self):
+        path = self.inputs[1]
+        manifest = dict(json.loads(path.read_text()), snapshot_id='other-snapshot')
+        path.write_text(json.dumps(manifest))
+        other = {'model_id': 'other/model', 'requested_model_id': 'other/model', 'resolved_model_id': 'other/model',
+                 'provider_requested': 'other-provider', 'provider_resolved': 'other-provider',
+                 'availability': 'eligible'}
+        roster_path = self.root / manifest['roster_path']
+        roster = json.loads(roster_path.read_text())
+        roster_path.write_text(json.dumps(dict(roster, snapshot_id='other-snapshot', provider='other-provider',
+                                               models=[other])))
+        result = self.run_combine(inputs=self.inputs[:2], extra_args=['--combined-snapshot-id', 'combined-snapshot'])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        combined = json.loads((self.root / 'combined.roster.json').read_text())
+        self.assertEqual(combined['provider'], 'multiple')
+        self.assertEqual([(m['model_id'], m['provider_resolved']) for m in combined['models']],
+                         [('other/model', 'other-provider'), ('test/model', 'test-provider')])
+
     def test_opt_in_keeps_manifest_integrity_guards(self):
         path = self.inputs[1]
         original = path.read_text()
