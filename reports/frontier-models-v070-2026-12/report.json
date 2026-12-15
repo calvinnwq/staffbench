@@ -28,6 +28,10 @@
       "Full passes rose from 188 to 254 out of 270. Runs with a hard failure fell from 58 to 9. Two malformed answers still count as failures. This measures the effect of the scoring corrections on these answers, not how the models would respond to revised tasks."
     ],
     [
+      "Re-checked with task-oracle-v7:",
+      "The same 270 saved answers were scored again without model calls. The FIN-02, RES-02, TRV-02 and COS-01 refinements changed no individual score, overall ranking or role ranking for this cohort."
+    ],
+    [
       "Benchmark v0.7.0",
       "changes only how each question reaches the model: it is sent once, with no retries and no switch to another model. The prompts, packets, schemas and tool settings used for these runs are unchanged by this re-score. The request path differs from v0.6.0, so scores are not directly comparable with Report 02."
     ],

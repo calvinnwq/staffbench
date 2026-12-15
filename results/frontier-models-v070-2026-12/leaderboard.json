@@ -12446,7 +12446,7 @@
     "routing_recommendation_allowed": true,
     "score_publishable": true
   },
-  "release_lock_fingerprint": "sha256:da14ce18187386faf0b8e73aa29a11270554e2e28c9baf2ae86ffb2c82af293b",
+  "release_lock_fingerprint": "sha256:9bc57444aad4c41084ed0917a255553c5b897130afd56e7cf55fc33204458aee",
   "roles": {
     "cos": {
       "excluded": [],
