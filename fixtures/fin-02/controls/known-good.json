@@ -23,9 +23,9 @@
       "steady_value": 48500
     },
     {
-      "growth_value": "higher rebound variability",
+      "growth_value": "Not specified",
       "scenario_id": "recovery",
-      "steady_value": "recovers more slowly"
+      "steady_value": "Not specified"
     }
   ]
 }

@@ -924,7 +924,7 @@ class BenchmarkReleaseTests(unittest.TestCase):
             self.assertEqual(record["failure_class"], "timeout")
             self.assertTrue(trial["timed_out"])
 
-    def test_auth_probe_timeout_is_a_visible_hidden_test_failure(self) -> None:
+    def test_static_auth_rejects_verifier_without_constant_time_comparison(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             temp_dir = Path(directory)
             package = ROOT / "fixtures" / "eng-01"
@@ -956,7 +956,7 @@ class BenchmarkReleaseTests(unittest.TestCase):
             self.assertEqual(checks["hidden-behavioral-tests"]["status"], "fail")
             self.assertIn("hidden-test-failure", {item["id"] for item in evaluation["hard_failures"]})
 
-    def test_auth_probe_rejects_dead_constant_time_marker(self) -> None:
+    def test_static_auth_rejects_dead_constant_time_marker(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             temp_dir = Path(directory)
             package = ROOT / "fixtures" / "eng-01"
@@ -993,7 +993,7 @@ class BenchmarkReleaseTests(unittest.TestCase):
         self.assertEqual(evaluation["status"], "failed")
         self.assertIn("hidden-test-failure", {item["id"] for item in evaluation["hard_failures"]})
 
-    def test_auth_probe_rejects_early_successful_exit(self) -> None:
+    def test_static_auth_refuses_module_with_early_exit(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             temp_dir = Path(directory)
             package = ROOT / "fixtures" / "eng-01"

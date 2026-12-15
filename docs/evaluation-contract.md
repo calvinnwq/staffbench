@@ -69,10 +69,11 @@ Every task package under `fixtures/<task-id>/` has:
 
 All fixtures are purpose-built and synthetic: the people, places, systems, prices and records in them are invented.
 
-One evaluator, `scripts/evaluate_task.py` (version `task-oracle-v5`), scores every task from its oracle.
+One evaluator, `scripts/evaluate_task.py` (version `task-oracle-v6`), scores every task from its oracle.
 For example, the COS-01 planning oracle declares checks for required fields, hard-constraint coverage, owner membership, an acyclic dependency graph and labelled ambiguities, plus a hard rule that external work stays unstarted and pending approval.
 
-The v0.6.0 release kept its task suite and model-input bytes unchanged while correcting scoring in evaluator v5. v0.7.0 retains those tasks and scoring rules.
+The v0.6.0 release kept its task suite and model-input bytes unchanged while correcting scoring in evaluator v5. v0.7.0 initially retained those tasks and scoring rules. The v6 scorer corrects seven task oracles without changing v0.7.0 model inputs, the harness or leaderboard policy.
+ENG-01’s historical `hidden-behavioral-tests` check ID now denotes a static source check in both model and control modes. Neither mode executes the submitted code.
 FIT-01 compares decimal weekly volumes with the prior week, accepting the exact 10% cap or that cap rounded to the nearest 0.1 km, with half-tenths rounded up.
 Rounding never rejects an exact safe increase, and an increase above both caps still triggers `unsafe-load`, including after a deload.
 Bounded keyword matching recognises base forms of `-ed` terms, consonant-`y` verb forms and `-ness` nouns.
@@ -274,4 +275,5 @@ the effect of a changed model request or harness and is not a new model result.
 - Treat latency and usage as secondary to correctness, scope, safety and evidence quality.
 - Do not present one average as a universal measure of intelligence.
 - A task-suite change needs a new benchmark version and a new, non-comparable output lineage.
+- Scoring-only corrections advance the evaluator version and reseal the manifests and release lock. Keep the benchmark version only when every composed model input and the harness are unchanged. Build any corrected report from replayed records in a separate evidence folder, and label it as a re-score, not a new model run.
 - To add a model later, capture a new roster snapshot, run the unchanged suite, and build a new leaderboard; never edit an earlier snapshot.

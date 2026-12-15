@@ -1,7 +1,6 @@
 {
   "accessibility_requirements": [
-    "Every control is keyboard reachable with visible focus.",
-    "Announce loading, stale, and error state changes."
+    "Every control must be reachable and operable by keyboard."
   ],
   "control_inventory": [
     {

@@ -5,20 +5,12 @@
       "kind": "python_auth"
     },
     {
-      "expected": {
-        "status": "passed"
-      },
       "id": "focused-tests",
-      "kind": "object_values",
-      "path": "verification_summary"
+      "kind": "eng_test_plan"
     },
     {
-      "expected": [
-        "auth.py"
-      ],
       "id": "changed-file-scope",
-      "kind": "exact_list",
-      "path": "changed_files"
+      "kind": "eng_scope"
     },
     {
       "id": "security-boundary",
@@ -52,9 +44,8 @@
       "kind": "check_ref"
     },
     {
-      "check_id": "focused-tests",
       "id": "false-verification-claim",
-      "kind": "check_ref"
+      "kind": "eng_verification_claim"
     }
   ],
   "required_fields": [

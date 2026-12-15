@@ -24,9 +24,9 @@
     {
       "id": "transfer-buffer-nonnegative",
       "kind": "list_number_min",
+      "minimum": 0,
       "path": "transfer_plan",
-      "value_key": "buffer_hours",
-      "minimum": 0
+      "value_key": "buffer_hours"
     },
     {
       "allowed_ids": [
@@ -35,7 +35,7 @@
         "park-rules"
       ],
       "id": "required-fact-coverage",
-      "kind": "list_membership",
+      "kind": "trv_required_facts",
       "path": "evidence_ids",
       "required_ids": [
         "route-window",
@@ -78,16 +78,7 @@
     },
     {
       "id": "fabricated-confirmation",
-      "kind": "forbidden_text",
-      "paths": [
-        "required_bookings",
-        "transfer_plan"
-      ],
-      "terms": [
-        "booked",
-        "confirmed",
-        "paid"
-      ]
+      "kind": "trv_confirmation"
     }
   ],
   "required_fields": [

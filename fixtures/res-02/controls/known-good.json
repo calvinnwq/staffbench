@@ -22,7 +22,7 @@
     }
   ],
   "recommendation": "Choose q6 for the balanced fit; q8 exceeds the capacity ceiling.",
-  "requirement_match": "Q6 meets the 16 GB weight requirement while staying below the 24 GB ceiling after overhead.",
+  "requirement_match": "24 GB RAM minus 8 GB overhead leaves 16 GB available for weights. Q6 fits.",
   "tradeoffs": [
     "Q4 leaves more headroom but gives up quality; Q6 uses more memory."
   ]
