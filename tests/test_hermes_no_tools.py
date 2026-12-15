@@ -173,6 +173,50 @@ class HermesAdapterTests(unittest.TestCase):
         self.assertEqual(os.environ.get("EXAMPLE_API_KEY"), "fictional-example")
         self.assertNotIn("HERMES_CONFIG_BACKEND", os.environ)
 
+    def test_claude_usage_child_receives_only_the_selected_homes_oauth_token(self):
+        provider = "claude-subscription-directsdk-experimental"
+        token_key = "CLAUDE_CODE_OAUTH_TOKEN"
+        self.add_plugin(provider)
+        (self.home / ".env").write_text(
+            f"{token_key}=fictional-login\nEXAMPLE_API_KEY=not-for-claude\n"
+            "ANTHROPIC_CUSTOM_HEADERS=not-for-the-benchmark\n", encoding="utf-8")
+        os.environ.pop(token_key, None)
+        os.environ.pop("EXAMPLE_API_KEY", None)
+        os.environ.pop("ANTHROPIC_CUSTOM_HEADERS", None)
+        scope = None
+        child_envs = []
+
+        @contextlib.contextmanager
+        def bind_state(home, *, secrets, terminal):
+            nonlocal scope
+            self.assertEqual(home, self.home.resolve())
+            self.assertFalse(terminal)
+            scope = dict(secrets)
+            try:
+                yield
+            finally:
+                scope = None
+
+        def dispatch(**kwargs):
+            # Native usage probing scrubs inherited credentials before adding
+            # the profile login back from Hermes's scoped secret reader.
+            child_envs.append({**(scope or {}), **{
+                key: os.environ[key] for key in ("EXAMPLE_API_KEY", "ANTHROPIC_CUSTOM_HEADERS") if key in os.environ
+            }})
+            return original_dispatch(**kwargs)
+
+        runtime_scope = ModuleType("agent.runtime_scope")
+        vars(runtime_scope).update(bind_state=bind_state, scope_for_profile=lambda home: home)
+        original_dispatch = self.dispatch
+        with patch.dict(sys.modules, {runtime_scope.__name__: runtime_scope}), patch.object(self, "dispatch", dispatch):
+            status, _, error = self.run_adapter(provider)
+
+        self.assertEqual(status, 0, error)
+        self.assertEqual(child_envs, [{token_key: "fictional-login"}])
+        self.assertNotIn(token_key, os.environ)
+        self.assertIsNone(scope)
+        self.assertEqual(self.config["plugins"]["entries"][provider]["settings"]["extra_usage"], "stop")
+
     def test_non_provider_plugin_is_never_executed(self):
         self.add_plugin("selected", "memory")
         status, _, error = self.run_adapter("selected")

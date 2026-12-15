@@ -88,18 +88,32 @@ def _load_provider(home: Path, provider: str) -> str | dict[str, str]:
     profile = providers.get_provider_profile(provider)
     if profile is None or [p.name for p in providers.list_providers()] != [provider]:
         raise AdapterError("the selected directory did not register exactly the requested provider")
-    # A frozen worker config bypasses normal dotenv hydration. Import only
-    # the chosen route's credentials, not runtime knobs or another home's .env.
-    keys = (*profile.env_vars, "CLAUDE_CODE_OAUTH_TOKEN") if provider == CLAUDE_DIRECTSDK else profile.env_vars
-    dotenv = home / ".env"
-    if keys and dotenv.is_file():
-        from dotenv import dotenv_values
-
-        values = dotenv_values(dotenv, interpolate=False)
-        for key in keys:
-            if (value := values.get(key)):
-                os.environ[key] = value
+    # The Claude plugin adds the login to its children from a bound scope.
+    # Other routes still resolve their declared dotenv credentials as env vars.
+    if provider != CLAUDE_DIRECTSDK:
+        os.environ.update(_dotenv_credentials(home, profile.env_vars))
     return metadata
+
+
+def _dotenv_credentials(home: Path, keys: tuple[str, ...]) -> dict[str, str]:
+    # Frozen worker config bypasses normal dotenv hydration. Do not import
+    # runtime knobs, interpolate ambient values, or hydrate secret sources.
+    dotenv = home / ".env"
+    if not keys or not dotenv.is_file():
+        return {}
+    from dotenv import dotenv_values
+
+    values = dotenv_values(dotenv, interpolate=False)
+    return {key: value for key in keys if (value := values.get(key))}
+
+
+def _provider_secret_scope(home: Path, provider: str):
+    if provider != CLAUDE_DIRECTSDK:
+        return contextlib.nullcontext()
+    from agent.runtime_scope import bind_state, scope_for_profile
+
+    return bind_state(scope_for_profile(home), terminal=False,
+                      secrets=_dotenv_credentials(home, ("CLAUDE_CODE_OAUTH_TOKEN",)))
 
 
 def _run_request(prompt: str, model: str, provider: str, reasoning: dict, usage: dict) -> str:
@@ -172,7 +186,8 @@ def main(argv: list[str] | None = None) -> int:
             with suppress_plugin_discovery():
                 usage["provider_plugin"] = _load_provider(home, args.provider)
                 usage["reasoning_effort"] = reasoning.get("effort", "none")
-                text = _run_request(prompt, args.model, args.provider, reasoning, usage)
+                with _provider_secret_scope(home, args.provider):
+                    text = _run_request(prompt, args.model, args.provider, reasoning, usage)
             usage.update(completed=True, failed=False)
     except Exception as exc:
         # SDK errors may contain credentials, paths, or request payloads.

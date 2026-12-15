@@ -30,7 +30,7 @@
     },
     "hermes_adapter": {
       "path": "scripts/hermes_no_tools.py",
-      "sha256": "sha256:581e958f8fd0d683ce850f063c7824b4f9fe80b05455e027a194a591bf75ff73"
+      "sha256": "sha256:fdc8225dec4861d6b1728a816e40213943fc9b2ad767a2cc155eded19b320346"
     },
     "leaderboard_builder": {
       "path": "scripts/build_leaderboard.py",
