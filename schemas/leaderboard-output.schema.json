@@ -33,6 +33,16 @@
     "roster_snapshot_id": {"type": "string", "minLength": 1},
     "generated_at": {"type": "string", "minLength": 1},
     "release_lock_fingerprint": {"type": "string"},
+    "scorer_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["benchmark_version", "evaluator_version", "release_lock_fingerprint"],
+      "properties": {
+        "benchmark_version": {"type": "string", "minLength": 1},
+        "evaluator_version": {"type": "string", "minLength": 1},
+        "release_lock_fingerprint": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    },
     "scope": {"type": "string", "const": "benchmark-specific model leaderboard and routing aid"},
     "models": {
       "type": "array",

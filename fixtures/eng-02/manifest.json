@@ -18,8 +18,8 @@
   ],
   "evaluator": {
     "path": "../../scripts/evaluate_task.py",
-    "sha256": "sha256:0cdb82e96ff86696ae6fcabd5eff9f0c454310c0cb380b439ccbe0f4c8a8b1f8",
-    "version": "task-oracle-v6"
+    "sha256": "sha256:6dee2f1d4c35bc6bc40340a9ba17f019cf3a66ec950bf69c145ecf4e61e772f4",
+    "version": "task-oracle-v7"
   },
   "fixture": {
     "id": "eng-extension-review-v1",
@@ -45,7 +45,7 @@
   "role_id": "eng",
   "run_record_schema": {
     "path": "../../schemas/task-run-record.schema.json",
-    "sha256": "sha256:f03bdf42efda9f29322d7efabf05f086f2837d9047c30bc7214b8f225795c3e0"
+    "sha256": "sha256:2099689848ca44a5f2ad772411557ff01cb477cf25642eed515e37274ff86e86"
   },
   "status": "benchmark-ready",
   "task_id": "ENG-02"

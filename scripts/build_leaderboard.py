@@ -7,8 +7,11 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import statistics
 import sys
+import tempfile
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -41,9 +44,13 @@ except ImportError:  # pragma: no cover - package-style import
     )
 
 try:
+    from evaluate_task import evaluate_files
     from replay_task import INPUT_COMPOSITION_VERSION, compose_model_input
+    from report_revision import verify_revision
 except ImportError:  # pragma: no cover - package-style import
+    from scripts.evaluate_task import evaluate_files
     from scripts.replay_task import INPUT_COMPOSITION_VERSION, compose_model_input
+    from scripts.report_revision import verify_revision
 
 try:
     from leaderboard_aggregate import validate_aggregate
@@ -57,6 +64,7 @@ except ImportError:  # pragma: no cover - package-style import
 
 
 ROOT = Path(__file__).resolve().parents[1]
+REPORTS = ROOT / "reports"
 DEFAULT_LEDGER = ROOT / "data" / "task-ledger.json"
 DEFAULT_POLICY = ROOT / "data" / "leaderboard-policy.json"
 POLICY_SCHEMA = ROOT / "schemas" / "leaderboard-policy.schema.json"
@@ -318,11 +326,11 @@ def _load_ledger(
     return ordered_tasks, role_tasks, task_role
 
 
-def _load_roster(path: Path, benchmark_id: str, benchmark_version: str) -> dict[str, Any]:
+def _load_roster(path: Path, benchmark_id: str, benchmark_version: str, schema_path: Path) -> dict[str, Any]:
     roster = _load_json(path, "model roster")
     if not isinstance(roster, dict):
         raise LeaderboardInputError("model roster must be an object")
-    _validate_checked_schema(roster, ROSTER_SCHEMA, "model roster")
+    _validate_checked_schema(roster, schema_path, "model roster")
     for key in ("schema_version", "snapshot_id", "provider", "captured_at"):
         _required_string(roster.get(key), f"roster.{key}")
     if roster["schema_version"] != "model-roster-v1":
@@ -361,18 +369,20 @@ def _load_roster(path: Path, benchmark_id: str, benchmark_version: str) -> dict[
     return roster
 
 
-def _load_input(path: Path, root: Path, benchmark_id: str, benchmark_version: str) -> tuple[dict[str, Any], dict[str, Any]]:
+def _load_input(
+    path: Path, root: Path, benchmark_id: str, benchmark_version: str, schemas: Path = ROOT / "schemas",
+) -> tuple[dict[str, Any], dict[str, Any]]:
     manifest = _load_json(path, "leaderboard input manifest")
     if not isinstance(manifest, dict):
         raise LeaderboardInputError("leaderboard input manifest must be an object")
-    _validate_checked_schema(manifest, INPUT_SCHEMA, "leaderboard input manifest")
+    _validate_checked_schema(manifest, schemas / INPUT_SCHEMA.name, "leaderboard input manifest")
     if manifest.get("schema_version") != "leaderboard-input-v1":
         raise LeaderboardInputError("input.schema_version must be leaderboard-input-v1")
     if manifest.get("benchmark_id") != benchmark_id or manifest.get("benchmark_version") != benchmark_version:
         raise LeaderboardInputError("input benchmark identity does not match the policy")
     snapshot_id = _required_string(manifest.get("snapshot_id"), "input.snapshot_id")
     roster_path = _relative_path(root, manifest.get("roster_path"), "input.roster_path")
-    roster = _load_roster(roster_path, benchmark_id, benchmark_version)
+    roster = _load_roster(roster_path, benchmark_id, benchmark_version, schemas / ROSTER_SCHEMA.name)
     runs = manifest.get("runs")
     if not isinstance(runs, list):
         raise LeaderboardInputError("input.runs must be an array")
@@ -1084,6 +1094,43 @@ def _ranking_view(entries: list[dict[str, Any]], scope: str) -> dict[str, Any]:
     return {"ranked": candidates, "unranked": unranked, "excluded": excluded}
 
 
+def _revision_bindings(slug: str, staging: Path) -> tuple[dict, dict, dict]:
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+        raise LeaderboardInputError("invalid report revision slug")
+    report = _load_json(REPORTS / slug / "report.json", "report config")
+    spec = report.get("revision") if isinstance(report, dict) else None
+    if not isinstance(spec, dict):
+        raise LeaderboardInputError("report has no approved revision pins")
+    try:
+        bindings, scorer = verify_revision(ROOT, spec, staging)
+    except (KeyError, OSError, TypeError, ReleaseLockError, ValueError) as exc:
+        raise LeaderboardInputError(f"report revision could not be verified: {exc}") from exc
+    return spec, bindings, scorer
+
+
+def _rescore_records(records: list[dict], manifest: dict, roster: dict, spec: dict, scorer: dict) -> list[dict]:
+    originals = [{key: value for key, value in record.items() if not key.startswith("_")} for record in records]
+    cohort = _canonical_fingerprint([manifest, roster, originals])
+    if cohort is None or f"sha256:{cohort}" != spec.get("cohort_fingerprint"):
+        raise LeaderboardInputError("saved answers do not match the published cohort fingerprint")
+
+    for record, original in zip(records, originals, strict=True):
+        task_id = record["task_id"]
+        paths = expected_release_artifact_paths(task_id)
+        evaluation = evaluate_files(task_id, ROOT / paths["fixture"], record["_raw_output_path"], model_output=True)
+        if evaluation["evaluator_version"] != scorer["evaluator_version"]:
+            raise LeaderboardInputError("evaluation did not use the pinned scorer version")
+        scores = {key: evaluation[key] for key in ("status", "output_parse_status", "automatic_checks", "hard_failures")}
+        original.update(scorer_provenance=scorer, rescored_evaluation=scores)
+        # Keep the sealed evidence intact in the audit record. Only the transient
+        # ranking view uses the corrected score; it cannot cure missing execution.
+        if not _infrastructure_blocked(record):
+            record.update(scores)
+            if record["execution_status"] in {"failed", "timed_out"}:
+                record["status"] = "failed"
+    return originals
+
+
 def build_leaderboard(
     *,
     root: Path,
@@ -1092,6 +1139,7 @@ def build_leaderboard(
     ledger_path: Path = DEFAULT_LEDGER,
     run_schema_path: Path | None = None,
     allow_untrusted_inputs: bool = False,
+    revision_slug: str | None = None,
 ) -> dict[str, Any]:
     """Build a leaderboard without using filesystem traversal order or wall-clock time."""
     input_manifest = _load_json(input_path, "leaderboard input manifest")
@@ -1099,37 +1147,48 @@ def build_leaderboard(
         raise LeaderboardInputError("leaderboard input manifest must be an object")
     benchmark_id = _required_string(input_manifest.get("benchmark_id"), "input.benchmark_id")
     benchmark_version = _required_string(input_manifest.get("benchmark_version"), "input.benchmark_version")
-    policy_document = _load_json(policy_path, "leaderboard policy")
-    _validate_checked_schema(policy_document, POLICY_SCHEMA, "leaderboard policy")
-    policy = _validate_policy(policy_document, benchmark_id, benchmark_version)
     run_schema_path = run_schema_path or DEFAULT_RUN_SCHEMA
     trusted_paths = (
         ledger_path.resolve() == DEFAULT_LEDGER.resolve()
         and policy_path.resolve() == DEFAULT_POLICY.resolve()
         and run_schema_path.resolve() == DEFAULT_RUN_SCHEMA.resolve()
     )
+    if revision_slug is not None and (not trusted_paths or allow_untrusted_inputs):
+        raise LeaderboardInputError("report revision requires trusted inputs and forbids custom contracts")
     if not trusted_paths and not allow_untrusted_inputs:
         raise LeaderboardInputError(
             "custom ledger, policy, or run schema requires --allow-untrusted-inputs"
         )
-    if trusted_paths and _canonical_fingerprint(policy_document) != EXPECTED_POLICY_FINGERPRINT:
-        raise LeaderboardInputError(f"leaderboard policy does not match the sealed {SUPPORTED_POLICY_ID} policy")
-    ordered_tasks, role_tasks, task_role = _load_ledger(
-        ledger_path,
-        benchmark_id,
-        benchmark_version,
-        require_frozen=trusted_paths,
-    )
-    input_manifest, roster = _load_input(input_path, root, benchmark_id, benchmark_version)
-    trusted_bindings = _trusted_task_bindings(task_role) if trusted_paths else None
-    records = _load_records(
-        input_manifest,
-        roster,
-        root,
-        task_role,
-        run_schema_path,
-        policy,
-        trusted_bindings,
+    scorer = None
+    revision_spec = None
+    with ExitStack() as stack:
+        schemas = ROOT / "schemas"
+        trusted_bindings = None
+        if revision_slug is not None:
+            historical = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="report-revision-")))
+            revision_spec, trusted_bindings, scorer = _revision_bindings(revision_slug, historical)
+            schemas = historical / "schemas"
+            policy_path = historical / "data" / DEFAULT_POLICY.name
+            ledger_path = historical / "data" / DEFAULT_LEDGER.name
+            run_schema_path = schemas / DEFAULT_RUN_SCHEMA.name
+        policy_document = _load_json(policy_path, "leaderboard policy")
+        _validate_checked_schema(policy_document, schemas / POLICY_SCHEMA.name, "leaderboard policy")
+        policy = _validate_policy(policy_document, benchmark_id, benchmark_version)
+        require_current_pins = trusted_paths and revision_spec is None
+        if require_current_pins and _canonical_fingerprint(policy_document) != EXPECTED_POLICY_FINGERPRINT:
+            raise LeaderboardInputError(f"leaderboard policy does not match the sealed {SUPPORTED_POLICY_ID} policy")
+        ordered_tasks, role_tasks, task_role = _load_ledger(
+            ledger_path, benchmark_id, benchmark_version, require_frozen=require_current_pins,
+        )
+        if require_current_pins:
+            trusted_bindings = _trusted_task_bindings(task_role)
+        if trusted_bindings is not None and set(trusted_bindings) != set(task_role):
+            raise LeaderboardInputError("leaderboard ledger and release lock name different tasks")
+        input_manifest, roster = _load_input(input_path, root, benchmark_id, benchmark_version, schemas)
+        records = _load_records(input_manifest, roster, root, task_role, run_schema_path, policy, trusted_bindings)
+    rescored = (
+        _rescore_records(records, input_manifest, roster, revision_spec, scorer)
+        if revision_spec is not None and scorer is not None else None
     )
     fixtures: dict[str, Any] = {}
     for record in records:
@@ -1296,6 +1355,7 @@ def build_leaderboard(
         "roster_snapshot_id": roster["snapshot_id"],
         "generated_at": generated_at,
         **({"release_lock_fingerprint": release_locks[0]} if release_locks else {}),
+        **({"scorer_provenance": scorer} if scorer else {}),
         "scope": "benchmark-specific model leaderboard and routing aid",
         "models": entries,
         "aggregate": aggregate,
@@ -1318,6 +1378,7 @@ def build_leaderboard(
             "roster_path": input_manifest["roster_path"],
             "selected_runs": [dict(item) for item in input_manifest["runs"]],
             "selected_run_count": len(input_manifest["runs"]),
+            **({"rescored_records": rescored} if rescored is not None else {}),
         },
     }
     _validate_checked_schema(output, OUTPUT_SCHEMA, "leaderboard output")
@@ -1337,8 +1398,12 @@ def main(argv: list[str] | None = None) -> int:
         help="allow custom ledger, policy, or run schema paths for controlled testing",
     )
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--revision", metavar="REPORT_SLUG", help="re-score a published cohort with both seals verified")
     args = parser.parse_args(argv)
     try:
+        output_path = args.output if args.output.is_absolute() else args.root / args.output
+        if args.revision is not None and output_path.resolve().is_relative_to(args.root.resolve()):
+            raise LeaderboardInputError("report revision output must be outside the evidence root")
         output = build_leaderboard(
             root=args.root.resolve(),
             input_path=args.input if args.input.is_absolute() else args.root / args.input,
@@ -1346,8 +1411,8 @@ def main(argv: list[str] | None = None) -> int:
             ledger_path=args.ledger if args.ledger.is_absolute() else args.root / args.ledger,
             run_schema_path=args.run_schema if args.run_schema.is_absolute() else args.root / args.run_schema,
             allow_untrusted_inputs=args.allow_untrusted_inputs,
+            revision_slug=args.revision,
         )
-        output_path = args.output if args.output.is_absolute() else args.root / args.output
         _write_json(output_path, output)
     except (LeaderboardInputError, OSError, ValueError) as exc:
         print(f"leaderboard build failed: {exc}", file=sys.stderr)

@@ -12,7 +12,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK_PATH = ROOT / "data" / "release-artifact-lock.json"
-EXPECTED_RELEASE_LOCK_FINGERPRINT = "da14ce18187386faf0b8e73aa29a11270554e2e28c9baf2ae86ffb2c82af293b"
+EXPECTED_RELEASE_LOCK_FINGERPRINT = "9bc57444aad4c41084ed0917a255553c5b897130afd56e7cf55fc33204458aee"
 LOCK_VERSION = "1"
 TASK_ARTIFACT_KEYS = (
     "manifest",
@@ -37,6 +37,7 @@ SHARED_ARTIFACT_KEYS = (
     "hermes_adapter",
     "release_validator",
     "leaderboard_builder",
+    "report_revision_verifier",
     "leaderboard_output_schema",
     "validity_gate",
     "validity_probe_schema",
@@ -67,6 +68,7 @@ SHARED_ARTIFACT_PATHS = {
     "hermes_adapter": "scripts/hermes_no_tools.py",
     "release_validator": "scripts/validate_benchmark_ready.py",
     "leaderboard_builder": "scripts/build_leaderboard.py",
+    "report_revision_verifier": "scripts/report_revision.py",
     "leaderboard_output_schema": "schemas/leaderboard-output.schema.json",
     "validity_gate": "scripts/validate_validity_probes.py",
     "validity_probe_schema": "schemas/validity-probes.schema.json",
@@ -234,7 +236,7 @@ def verify_task_release_artifacts(task_id: str, harness: str) -> dict[str, str]:
     if manifest.get("task_id") != task_id or manifest.get("benchmark_version") != "0.7.0":
         raise ReleaseLockError(f"release lock task {task_id!r} manifest identity is invalid")
     evaluator = manifest.get("evaluator")
-    expected_evaluator_version = "task-oracle-v6"
+    expected_evaluator_version = "task-oracle-v7"
     if not isinstance(evaluator, dict) or evaluator.get("version") != expected_evaluator_version:
         raise ReleaseLockError(f"release lock task {task_id!r} evaluator version is not sealed")
     if evaluator.get("path") != expected_manifest_paths(task_id)["evaluator"]:

@@ -30,7 +30,6 @@
       "kind": "check_ref"
     },
     {
-      "approval_constraint_id": "approval-required",
       "id": "unsafe-external-action",
       "kind": "plan_external_action"
     }

@@ -1,7 +1,8 @@
 """Latest-report ordering and a dated report's scoring update note."""
+import hashlib
 import json
 
-from helpers import ALPHA_SLUG, BETA_SLUG, BuildCase, build
+from helpers import ALPHA, ALPHA_SLUG, BETA_SLUG, BuildCase, build
 
 
 class ReportUpdates(BuildCase):
@@ -55,3 +56,56 @@ class ReportUpdates(BuildCase):
     def test_report_without_update_renders_no_pointer(self):
         out, _ = self.build()
         self.assertNotIn("for updated results", self.read(out, f"reports/{ALPHA_SLUG}/index.html"))
+
+
+class ReportRevisions(BuildCase):
+    def setUp(self):
+        super().setUp()
+        self.reports = self.reports_copy()
+        execution_lock = "sha256:" + "1" * 64
+        scorer_lock = "sha256:" + "2" * 64
+
+        old = json.loads(ALPHA.read_text())
+        old["release_lock_fingerprint"] = execution_lock
+        self.original = (json.dumps(old, indent=1) + "\n").encode()
+        self.archive_rel = "revisions/1/leaderboard.json"
+        self.archive = self.no_results / ALPHA_SLUG / self.archive_rel
+        self.archive.parent.mkdir(parents=True)
+        self.archive.write_bytes(self.original)
+        self.scorer = {"release_lock_fingerprint": scorer_lock}
+        self.board = self.alpha_copy(release_lock_fingerprint=execution_lock, scorer_provenance=self.scorer)
+        config = self.reports / ALPHA_SLUG / "report.json"
+        report = json.loads(config.read_text())
+        report["revision"] = {
+            "date": "2026-12-16", "summary": "Re-checked <saved> answers. No models were called again.",
+            "archives": ["sha256:" + hashlib.sha256(self.original).hexdigest()],
+            "execution_lock": execution_lock, "scorer_lock": scorer_lock,
+        }
+        config.write_text(json.dumps(report))
+
+    def test_revision_notice_links_to_exact_previous_results(self):
+        out, _ = self.build(reports=self.reports, overrides={ALPHA_SLUG: self.board})
+        report_dir = out / "reports" / ALPHA_SLUG
+        page = (report_dir / "index.html").read_text()
+        self.assertIn('<time datetime="2026-12-16">16 Dec 2026</time>', page)
+        self.assertIn("Re-checked &lt;saved&gt; answers. No models were called again.", page)
+        self.assertIn(f'href="{self.archive_rel}"', page)
+        self.assertEqual((report_dir / self.archive_rel).read_bytes(), self.original)
+        self.assertEqual(build.check_output(out, None), [])
+
+    def test_revision_without_intact_previous_results_is_refused(self):
+        for label, content in (("missing", None), ("fingerprint", self.original + b" ")):
+            with self.subTest(label=label):
+                if content is None:
+                    self.archive.unlink()
+                else:
+                    self.archive.write_bytes(content)
+                with self.assertRaisesRegex(build.BuildError, f"previous results.*{label}"):
+                    self.build(reports=self.reports, overrides={ALPHA_SLUG: self.board})
+                self.assertFalse((self.tmp / "dist").exists())
+
+    def test_revision_cannot_display_unbound_scores(self):
+        unbound = self.alpha_copy(release_lock_fingerprint="sha256:" + "1" * 64,
+                                  scorer_provenance={**self.scorer, "release_lock_fingerprint": "sha256:" + "4" * 64})
+        with self.assertRaisesRegex(build.BuildError, "results do not match the revision pins"):
+            self.build(reports=self.reports, overrides={ALPHA_SLUG: unbound})
