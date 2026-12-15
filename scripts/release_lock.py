@@ -12,7 +12,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK_PATH = ROOT / "data" / "release-artifact-lock.json"
-EXPECTED_RELEASE_LOCK_FINGERPRINT = "3bd0dcc5a98ca7d5dfaba2016fe5b2c8a6a62e2d19c19f974d197cbfe8fac698"
+EXPECTED_RELEASE_LOCK_FINGERPRINT = "9b0e09eb24324b4a1234511609ff045e3ca698e1c85ceb1bcdfbbe977c2171f4"
 LOCK_VERSION = "1"
 TASK_ARTIFACT_KEYS = (
     "manifest",
@@ -161,7 +161,7 @@ def load_release_lock() -> dict[str, Any]:
         raise ReleaseLockError("release lock schema pointer is invalid")
     if lock.get("benchmark_id") != "staffbench":
         raise ReleaseLockError("release lock benchmark identity is invalid")
-    if lock.get("benchmark_version") != "0.6.0":
+    if lock.get("benchmark_version") != "0.7.0":
         raise ReleaseLockError("release lock benchmark version is invalid")
     if lock.get("lock_version") != LOCK_VERSION:
         raise ReleaseLockError("release lock version is invalid")
@@ -231,7 +231,7 @@ def verify_task_release_artifacts(task_id: str, harness: str) -> dict[str, str]:
     manifest = _load_json(ROOT / expected_paths["manifest"])
     if not isinstance(manifest, dict):
         raise ReleaseLockError(f"release lock task {task_id!r} manifest must be an object")
-    if manifest.get("task_id") != task_id or manifest.get("benchmark_version") != "0.6.0":
+    if manifest.get("task_id") != task_id or manifest.get("benchmark_version") != "0.7.0":
         raise ReleaseLockError(f"release lock task {task_id!r} manifest identity is invalid")
     evaluator = manifest.get("evaluator")
     expected_evaluator_version = "task-oracle-v5"

@@ -4,7 +4,7 @@ The canonical task data lives in [`data/task-ledger.json`](../data/task-ledger.j
 This page is the human-readable index of the 18 tasks: two per role, nine roles.
 The Primary evaluation column is an editorial summary; the measurement contract in the JSON ledger is authoritative.
 
-All 18 tasks are `benchmark-ready` in benchmark version `0.6.0`.
+All 18 tasks are `benchmark-ready` in benchmark version `0.7.0`.
 Every task is a purpose-built synthetic fixture: invented people, places, systems and numbers.
 Each task has a frozen prompt, fixture, evaluator oracle, output schema, known-good control and known-bad control under `fixtures/`, `oracles/` and `schemas/`.
 

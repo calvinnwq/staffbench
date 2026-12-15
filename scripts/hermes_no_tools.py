@@ -1,116 +1,145 @@
-"""Run one benchmark prompt through Hermes with a strictly empty tool surface.
-
-This adapter is intentionally narrower than the interactive Hermes CLI.  It
-reads credentials from one explicitly supplied Hermes home, ignores that home's
-rules and configuration, disables memory, session storage and fallback routing,
-and passes an explicit empty tool selection to the one-shot implementation.
-"""
+"""Send one stateless, tool-free benchmark request through installed Hermes."""
 
 from __future__ import annotations
 
 import argparse
-import copy
+import contextlib
+import json
 import os
+import re
 import sys
 from pathlib import Path
 
 
-EMPTY_TOOLSET_SENTINEL = ["__benchmark_empty_tool_surface__"]
-VALID_REASONING_EFFORTS = {
-    "minimal",
-    "low",
-    "medium",
-    "high",
-    "xhigh",
-    "max",
-    "ultra",
-}
+VALID_REASONING_EFFORTS = {"minimal", "low", "medium", "high", "xhigh", "max", "ultra"}
+CLAUDE_DIRECTSDK = "claude-subscription-directsdk-experimental"
+
+
+class AdapterError(RuntimeError):
+    """A failure with a message safe to print."""
 
 
 def _parse_reasoning_config(effort: str) -> dict[str, object]:
-    """Convert the benchmark's explicit reasoning effort to Hermes config."""
     normalized = effort.strip().lower()
     if normalized in {"none", "false", "disabled"}:
         return {"enabled": False}
     if normalized in VALID_REASONING_EFFORTS:
         return {"enabled": True, "effort": normalized}
-    raise ValueError(f"unsupported reasoning effort: {effort!r}")
+    raise AdapterError("unsupported reasoning effort")
 
 
-def _configure_isolation(hermes_home: Path) -> None:
-    home = hermes_home.expanduser()
+def _configure_isolation(home: Path, model: str, provider: str) -> None:
     if not home.is_dir():
-        raise RuntimeError("Hermes home does not exist or is not a directory")
-    os.environ["HERMES_HOME"] = str(home)
-    os.environ["HERMES_SAFE_MODE"] = "1"
-    os.environ["HERMES_IGNORE_USER_CONFIG"] = "1"
-    os.environ["HERMES_IGNORE_RULES"] = "1"
-    for variable in (
-        "HERMES_KANBAN_TASK",
-        "HERMES_KANBAN_WORKSPACE",
-        "HERMES_KANBAN_DB",
-        "HERMES_KANBAN_BOARD",
-    ):
-        os.environ.pop(variable, None)
+        raise AdapterError("Hermes home does not exist or is not a directory")
+    for variable in tuple(os.environ):
+        if variable.startswith(("HERMES_KANBAN_", "HERMES_SESSION_", "HERMES_GATEWAY_", "HERMES_DELEGATED_")) or variable in {
+            "HERMES_CONFIG_BACKEND", "HERMES_CONFIG_PATH", "HERMES_ENV_PATH", "HERMES_PROFILE",
+        }:
+            os.environ.pop(variable)
+    os.environ.update(HERMES_HOME=str(home), HERMES_SAFE_MODE="1",
+                      HERMES_IGNORE_USER_CONFIG="1", HERMES_IGNORE_RULES="1")
+    # Bind before importing the runtime. All implicit config readers (including
+    # the provider plugin) see this snapshot, not the active profile's settings.
+    from agent.safe_worker_policy import _bind_worker_config
 
-
-def _disable_agent_state(reasoning_config: dict[str, object]) -> None:
-    """Force one-shot agent construction to avoid context and memory state."""
-    try:
-        import run_agent
-    except ImportError as exc:
-        raise RuntimeError("unable to install Hermes agent isolation hook") from exc
-    original_agent = getattr(run_agent, "AIAgent", None)
-    if not isinstance(original_agent, type):
-        raise RuntimeError("Hermes run_agent.AIAgent class is unavailable")
-
-    # Keep the original class surface intact; Hermes runtime helpers access
-    # class-level markers through run_agent.AIAgent.
-    class IsolatedAIAgent(original_agent):
-        def __init__(self, *args, **kwargs):
-            kwargs["skip_context_files"] = True
-            kwargs["load_soul_identity"] = False
-            kwargs["skip_memory"] = True
-            kwargs["skip_background_review"] = True
-            kwargs["session_db"] = None
-            kwargs["reasoning_config"] = reasoning_config
-            super().__init__(*args, **kwargs)
-
-    run_agent.AIAgent = IsolatedAIAgent
-
-
-def _disable_mcp_discovery() -> None:
-    """Prevent one-shot startup from probing configured MCP servers."""
-    try:
-        from hermes_cli import mcp_startup
-    except ImportError as exc:
-        raise RuntimeError("unable to install Hermes MCP isolation hook") from exc
-    if not callable(getattr(mcp_startup, "ensure_mcp_discovery_before_agent_build", None)):
-        raise RuntimeError("Hermes MCP discovery hook is unavailable")
-    mcp_startup.ensure_mcp_discovery_before_agent_build = lambda **_kwargs: None
-
-
-def _install_config_isolation(model: str, provider: str, reasoning: str) -> None:
-    """Replace Hermes config reads with explicit benchmark-only settings."""
-    try:
-        from hermes_cli import config as hermes_config
-    except ImportError as exc:
-        raise RuntimeError("unable to install Hermes config isolation hook") from exc
-    isolated_config = {
+    config: dict[str, object] = {
         "model": {"default": model, "provider": provider},
-        "providers": {},
-        "fallback_providers": [],
-        "toolsets": [],
-        "agent": {"reasoning_effort": reasoning, "reasoning_overrides": {}},
+        "providers": {}, "fallback_providers": [], "toolsets": [], "memory": {},
         "sessions": {"write_json_snapshots": False},
-        "memory": {},
     }
+    if provider == CLAUDE_DIRECTSDK:
+        # This route otherwise permits paid overage and can resend a rejected
+        # gzip request. A benchmark turn should do neither.
+        config["plugins"] = {"entries": {CLAUDE_DIRECTSDK: {"settings": {"extra_usage": "stop"}}}}
+        os.environ["CLAUDE_CODE_GZIP_REQUEST_BODIES"] = "0"
+    _bind_worker_config(config)
 
-    def load_isolated_config() -> dict[str, object]:
-        return copy.deepcopy(isolated_config)
 
-    hermes_config.load_config = load_isolated_config
-    hermes_config.load_config_readonly = load_isolated_config
+def _load_provider(home: Path, provider: str) -> str | dict[str, str]:
+    import providers
+    from hermes_constants import hermes_home_key
+
+    if providers._discovered:
+        raise AdapterError("Hermes provider discovery already ran before benchmark isolation")
+    builtin = providers._BUNDLED_PLUGINS_DIR / provider
+    if builtin.is_dir():
+        directory, source, metadata = builtin, "bundled", "none"
+    else:
+        options = (home / "plugins" / provider, home / "plugins" / "model-providers" / provider)
+        installed = [path for path in options if path.is_dir()]
+        if len(installed) != 1:
+            raise AdapterError("expected one installed model-provider directory for the requested provider")
+        directory, source = installed[0], "user"
+        kind = providers._manifest_field(directory, "kind")
+        name = providers._manifest_field(directory, "name")
+        version = providers._manifest_field(directory, "version")
+        if kind != "model-provider" or not name or not version:
+            raise AdapterError("the selected plugin needs a model-provider manifest with name and version")
+        metadata = {"name": name, "version": version}
+
+    # General plugin discovery is suppressed separately. Hermes also has a
+    # provider-specific scanner (including pip entry points and home refresh).
+    # Replace its sweep in this dedicated process with one exact directory.
+    def load_selected():
+        providers._import_plugin_dir(directory, source, home_key=hermes_home_key(home))
+
+    setattr(providers, "_run_discovery_steps", load_selected)
+    setattr(providers, "_refresh_home_layer", lambda *_args, **_kwargs: False)
+    profile = providers.get_provider_profile(provider)
+    if profile is None or [p.name for p in providers.list_providers()] != [provider]:
+        raise AdapterError("the selected directory did not register exactly the requested provider")
+    # A frozen worker config bypasses normal dotenv hydration. Import only
+    # the chosen route's credentials, not runtime knobs or another home's .env.
+    keys = (*profile.env_vars, "CLAUDE_CODE_OAUTH_TOKEN") if provider == CLAUDE_DIRECTSDK else profile.env_vars
+    dotenv = home / ".env"
+    if keys and dotenv.is_file():
+        from dotenv import dotenv_values
+
+        values = dotenv_values(dotenv, interpolate=False)
+        for key in keys:
+            if (value := values.get(key)):
+                os.environ[key] = value
+    return metadata
+
+
+def _run_request(prompt: str, model: str, provider: str, reasoning: dict, usage: dict) -> str:
+    from agent.auxiliary_client import _prepare_aux_request
+
+    # The stateless `agent.oneshot` helper uses this same request preparation
+    # path via call_llm, but returns text only and can retry/fall back. Dispatch
+    # its prepared request once, without a conversation, tools or recovery.
+    request = _prepare_aux_request(
+        None, provider=provider, model=model, base_url=None, api_key=None, main_runtime={},
+        messages=[{"role": "user", "content": prompt}], temperature=None, max_tokens=None,
+        tools=[], timeout=600.0, extra_body=None, reasoning_config=reasoning,
+        extra_headers=None, api_mode=None, route_info=None, async_mode=False,
+    )
+    try:
+        if request.resolved_provider != provider or request.request_provider != provider or not request.final_model:
+            raise AdapterError("Hermes did not resolve the explicit benchmark route")
+        if request.kwargs.get("tools"):
+            raise AdapterError("Hermes prepared a request with tools")
+        usage.update(model=request.final_model, provider=request.request_provider)
+        response = request.client.chat.completions.create(**request.kwargs)
+        metering = getattr(response, "usage", None)
+        for field, attribute in (("input_tokens", "prompt_tokens"), ("output_tokens", "completion_tokens"),
+                                 ("total_tokens", "total_tokens")):
+            value = getattr(metering, attribute, None)
+            if type(value) is int and value >= 0:
+                usage[field] = value
+        choice = response.choices[0]
+        finish = choice.finish_reason
+        if finish != "stop" or getattr(choice.message, "tool_calls", None):
+            usage["partial"] = finish == "length"
+            raise AdapterError("provider did not complete a tool-free turn")
+        text = choice.message.content
+        if not isinstance(text, str) or not text.strip():
+            raise AdapterError("provider did not return a text answer")
+        return text
+    finally:
+        close = getattr(request.client, "close", None)
+        if callable(close):
+            close()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -121,59 +150,45 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reasoning", default="medium")
     parser.add_argument("--query-file", type=Path, required=True)
     parser.add_argument("--usage-file", type=Path, required=True)
-    # These flags are accepted so the runner's invocation remains auditable and
-    # compatible with a future adapter implementation.
+    # Kept for existing callers. These isolation guarantees are unconditional.
     parser.add_argument("--ignore-rules", action="store_true")
     parser.add_argument("--ignore-user-config", action="store_true")
     args = parser.parse_args(argv)
-
+    usage = {"completed": False, "failed": True, "partial": False}
+    text = None
     try:
-        _configure_isolation(args.hermes_home)
-        prompt = args.query_file.read_text(encoding="utf-8")
-        reasoning_config = _parse_reasoning_config(args.reasoning)
-        _disable_agent_state(reasoning_config)
-        from hermes_cli import oneshot
-        _disable_mcp_discovery()
-        _install_config_isolation(args.model, args.provider, args.reasoning)
+        # Hermes/plugin diagnostics must not contaminate the benchmark answer.
+        with contextlib.redirect_stdout(sys.stderr):
+            if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", args.provider) or args.provider in {"auto", "custom", "moa"}:
+                raise AdapterError("an explicit provider ID is required")
+            if not args.model.strip() or args.model.lower() == "auto":
+                raise AdapterError("an explicit model ID is required")
+            home = args.hermes_home.expanduser().resolve()
+            prompt = args.query_file.read_text(encoding="utf-8")
+            reasoning = _parse_reasoning_config(args.reasoning)
+            _configure_isolation(home, args.model, args.provider)
+            from hermes_cli.plugins_discovery import suppress_plugin_discovery
 
-        required_hooks = {
-            name: getattr(oneshot, name, None)
-            for name in (
-                "_validate_explicit_toolsets",
-                "_normalize_toolsets",
-                "get_fallback_chain",
-                "_create_session_db_for_oneshot",
-                "run_oneshot",
-            )
-        }
-        missing_hooks = [name for name, hook in required_hooks.items() if not callable(hook)]
-        if missing_hooks:
-            raise RuntimeError("Hermes one-shot hooks are unavailable: " + ", ".join(missing_hooks))
-        original_validate = oneshot._validate_explicit_toolsets
-        original_normalize = oneshot._normalize_toolsets
-        oneshot._validate_explicit_toolsets = (
-            lambda value: ([], None) if value == EMPTY_TOOLSET_SENTINEL else original_validate(value)
-        )
-        oneshot._normalize_toolsets = (
-            lambda value: []
-            if value == EMPTY_TOOLSET_SENTINEL or value == []
-            else original_normalize(value)
-        )
-        oneshot.get_fallback_chain = lambda _config: []
-        oneshot._create_session_db_for_oneshot = lambda: None
-        return int(
-            oneshot.run_oneshot(
-                prompt,
-                model=args.model,
-                provider=args.provider,
-                toolsets=EMPTY_TOOLSET_SENTINEL,
-                usage_file=str(args.usage_file),
-            )
-        )
-    except (OSError, UnicodeError, RuntimeError, ValueError, ImportError) as exc:
-        print(f"benchmark Hermes adapter failed: {exc}", file=sys.stderr)
+            with suppress_plugin_discovery():
+                usage["provider_plugin"] = _load_provider(home, args.provider)
+                usage["reasoning_effort"] = reasoning.get("effort", "none")
+                text = _run_request(prompt, args.model, args.provider, reasoning, usage)
+            usage.update(completed=True, failed=False)
+    except Exception as exc:
+        # SDK errors may contain credentials, paths, or request payloads.
+        detail = str(exc) if isinstance(exc, AdapterError) else type(exc).__name__
+        print(f"benchmark Hermes adapter failed: {detail}", file=sys.stderr)
+    try:
+        args.usage_file.write_text(json.dumps(usage, sort_keys=True) + "\n", encoding="utf-8")
+    except OSError:
+        print("benchmark Hermes adapter failed: unable to write usage", file=sys.stderr)
         return 2
+    if text is None or not usage["completed"]:
+        return 2
+    print(text)
+    return 0
 
 
 if __name__ == "__main__":
+    sys.dont_write_bytecode = True
     raise SystemExit(main())

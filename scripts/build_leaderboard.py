@@ -68,7 +68,7 @@ SUPPORTED_POLICY_SCHEMA = "leaderboard-policy-v2"
 SUPPORTED_POLICY_ID = "leaderboard-v2"
 SUPPORTED_POLICY_VERSION = "2.0.0"
 OUTPUT_SCHEMA_VERSION = "leaderboard-v2"
-EXPECTED_POLICY_FINGERPRINT = "432b4c73dfee8baf854185a122f83ca135e3aba39285f5917bc38c8038b0c5f1"
+EXPECTED_POLICY_FINGERPRINT = "d9649c7b0c076cd37b9d0b31cfcd8f84869eec6936b64264d3201f9681a6eaae"
 # leaderboard-v2 output scoring. The parser is the conservative tolerant-json-v1
 # recovery from scripts/tolerant_output.py; it never repairs or chooses JSON.
 EXPECTED_OUTPUT_SCORING = {
@@ -278,7 +278,7 @@ def _load_ledger(
     if ledger.get("benchmark_id") != benchmark_id or ledger.get("benchmark_version") != benchmark_version:
         raise LeaderboardInputError("benchmark ledger identity does not match the leaderboard input")
     if require_frozen and _canonical_fingerprint(ledger) != EXPECTED_LEDGER_FINGERPRINT:
-        raise LeaderboardInputError("benchmark ledger does not match the sealed v0.6.0 contract")
+        raise LeaderboardInputError("benchmark ledger does not match the sealed v0.7.0 contract")
     raw_roles = ledger.get("roles")
     raw_tasks = ledger.get("tasks")
     if not isinstance(raw_roles, list) or not isinstance(raw_tasks, list):

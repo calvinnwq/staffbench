@@ -1,7 +1,7 @@
 {
   "allowed_tools": [],
   "benchmark_ready": true,
-  "benchmark_version": "0.6.0",
+  "benchmark_version": "0.7.0",
   "controls": [
     {
       "condition": "known-good-control",
@@ -45,7 +45,7 @@
   "role_id": "ops",
   "run_record_schema": {
     "path": "../../schemas/task-run-record.schema.json",
-    "sha256": "sha256:f9409b1339154e53973c81304b4037c4ceb63160ee03fab14bc84775071517bf"
+    "sha256": "sha256:c9c2ac93e05876db2861e3d4ab628c4417a69f9e5919b13c0a54fd00d2103c70"
   },
   "status": "benchmark-ready",
   "task_id": "OPS-02"
