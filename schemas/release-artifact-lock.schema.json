@@ -20,7 +20,7 @@
       "const": "staffbench"
     },
     "benchmark_version": {
-      "const": "0.6.0"
+      "const": "0.7.0"
     },
     "lock_version": {
       "const": "1"

@@ -28,8 +28,17 @@ def _fake_hermes_install(root: Path) -> Path:
     launcher.chmod(launcher.stat().st_mode | stat.S_IXUSR)
     python = bin_dir / "python3"
     python.write_text(
-        "#!/bin/sh\n"
-        f'"{sys.executable}" -c \'import json, sys; print(json.dumps({{"argv": sys.argv[1:]}}))\' "$@"\n',
+        f"#!{sys.executable}\n"
+        "import json, sys\n"
+        "from pathlib import Path\n"
+        "argv = sys.argv[1:]\n"
+        "arg = lambda flag: argv[argv.index(flag) + 1]\n"
+        "if '--claude-extra-usage' in argv:\n"
+        "    usage = dict(model=arg('--model'), provider=arg('--provider'),\n"
+        "                 claude_extra_usage=arg('--claude-extra-usage'),\n"
+        "                 claude_rate_limit=dict(window='seven_day', resets_at=1800000000))\n"
+        "    Path(arg('--usage-file')).write_text(json.dumps(usage), encoding='utf-8')\n"
+        "print(json.dumps(dict(argv=argv)))\n",
         encoding="utf-8",
     )
     python.chmod(python.stat().st_mode | stat.S_IXUSR)
@@ -116,6 +125,35 @@ class RunTaskModelTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn("STAFFBENCH_HERMES_HOME", result.stderr)
             self.assertFalse((temp_dir / "evidence").exists())
+
+    def test_claude_extra_usage_reaches_adapter_and_cell_records(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            temp_dir = Path(directory)
+            bin_dir = _fake_hermes_install(temp_dir)
+            env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}"}
+            for provider, flag, expected in (
+                ("claude-subscription-directsdk-experimental", (), "stop"),
+                ("claude-subscription-directsdk-experimental", ("--claude-extra-usage", "notify"), "notify"),
+                ("openai-codex", ("--claude-extra-usage", "notify"), None),
+            ):
+                with self.subTest(provider=provider, mode=expected):
+                    run_id = f"cell-{expected}"
+                    result = _run_cell(temp_dir, run_id, env, "--hermes-home", str(temp_dir), "--provider", provider, *flag)
+                    self.assertNotEqual(result.returncode, 2, result.stderr)
+                    evidence = temp_dir / "evidence" / run_id
+                    trial = json.loads((evidence / "trial.json").read_text())
+                    record = json.loads((evidence / "run-record.json").read_text())
+                    argv = json.loads((evidence / "raw-output.txt").read_text())["argv"]
+                    if expected is None:
+                        self.assertNotIn("--claude-extra-usage", argv)
+                        for entry in (record["usage"], trial):
+                            self.assertNotIn("claude_extra_usage", entry)
+                            self.assertNotIn("claude_rate_limit", entry)
+                    else:
+                        self.assertEqual(argv[argv.index("--claude-extra-usage") + 1], expected)
+                        for entry in (record["usage"], trial):
+                            self.assertEqual(entry["claude_extra_usage"], expected)
+                            self.assertEqual(entry["claude_rate_limit"], {"window": "seven_day", "resets_at": 1800000000})
 
     def test_custom_agent_command_does_not_need_a_hermes_home(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

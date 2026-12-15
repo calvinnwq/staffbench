@@ -2,7 +2,7 @@
   "$schema": "../schemas/task-contract.schema.json",
   "schema_version": "0.1.0",
   "benchmark_id": "staffbench",
-  "benchmark_version": "0.6.0",
+  "benchmark_version": "0.7.0",
   "status": "benchmark-ready",
   "evaluation_policy": {
     "execution_boundary": "offline_replay",

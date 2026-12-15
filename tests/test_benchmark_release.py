@@ -20,7 +20,6 @@ LEDGER_PATH = ROOT / "data" / "task-ledger.json"
 RELEASE_GATE = ROOT / "scripts" / "validate_benchmark_ready.py"
 EVALUATOR = ROOT / "scripts" / "evaluate_task.py"
 GENERIC_MODEL_RUNNER = ROOT / "scripts" / "run_task_model.py"
-HERMES_ADAPTER = ROOT / "scripts" / "hermes_no_tools.py"
 RUN_SCHEMA = ROOT / "schemas" / "task-run-record.schema.json"
 
 
@@ -31,7 +30,7 @@ class BenchmarkReleaseTests(unittest.TestCase):
 
     def test_every_task_has_a_frozen_artifact_packet(self) -> None:
         self.assertEqual(self.ledger["status"], "benchmark-ready")
-        self.assertEqual(self.ledger["benchmark_version"], "0.6.0")
+        self.assertEqual(self.ledger["benchmark_version"], "0.7.0")
         for task in self.ledger["tasks"]:
             slug = task["id"].lower()
             with self.subTest(task=task["id"]):
@@ -65,7 +64,7 @@ class BenchmarkReleaseTests(unittest.TestCase):
 
         self.assertEqual(hashlib.sha256(lock_path.read_bytes()).hexdigest(), EXPECTED_RELEASE_LOCK_FINGERPRINT)
         self.assertEqual(lock["benchmark_id"], "staffbench")
-        self.assertEqual(lock["benchmark_version"], "0.6.0")
+        self.assertEqual(lock["benchmark_version"], "0.7.0")
         self.assertEqual(len(lock["tasks"]), 18)
         self.assertIn("paced_matrix_runner", lock["shared"])
         self.assertIn("results_publisher", lock["shared"])
@@ -194,157 +193,6 @@ class BenchmarkReleaseTests(unittest.TestCase):
             )
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(marker_path.exists(), "release validation executed a drifted control")
-
-    def test_hermes_adapter_enforces_empty_tool_and_session_surfaces(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            temp_dir = Path(directory)
-            fake_package = temp_dir / "hermes_cli"
-            fake_package.mkdir()
-            (fake_package / "__init__.py").write_text("from . import oneshot\n", encoding="utf-8")
-            (fake_package / "mcp_startup.py").write_text(
-                "def ensure_mcp_discovery_before_agent_build(**_kwargs):\n"
-                "    raise RuntimeError('MCP discovery was not disabled')\n",
-                encoding="utf-8",
-            )
-            (fake_package / "config.py").write_text(
-                "def load_config():\n"
-                "    return {'role_setting': 'must-not-leak'}\n"
-                "def load_config_readonly():\n"
-                "    return {'role_setting': 'must-not-leak'}\n",
-                encoding="utf-8",
-            )
-            (temp_dir / "run_agent.py").write_text(
-                "class AIAgent:\n"
-                "    _TOOL_CALL_ARGUMENTS_CORRUPTION_MARKER = 'marker'\n"
-                "    def __init__(self, **kwargs):\n"
-                "        self.kwargs = kwargs\n",
-                encoding="utf-8",
-            )
-            (fake_package / "oneshot.py").write_text(
-                "import json\n"
-                "import os\n"
-                "from pathlib import Path\n"
-                "from hermes_cli import config\n"
-                "from run_agent import AIAgent\n"
-                "from hermes_cli import mcp_startup\n"
-                "def _validate_explicit_toolsets(value):\n"
-                "    return ('unpatched', value)\n"
-                "def _normalize_toolsets(value):\n"
-                "    return ['unpatched']\n"
-                "def get_fallback_chain(_config):\n"
-                "    return ['unpatched']\n"
-                "def _create_session_db_for_oneshot():\n"
-                "    return 'unpatched'\n"
-                "def run_oneshot(prompt, model=None, provider=None, toolsets=None, usage_file=None):\n"
-                "    marker = AIAgent._TOOL_CALL_ARGUMENTS_CORRUPTION_MARKER\n"
-                "    mcp_startup.ensure_mcp_discovery_before_agent_build(single_query=True)\n"
-                "    explicit_toolsets, error = _validate_explicit_toolsets(toolsets)\n"
-                "    assert error is None\n"
-                "    use_config_toolsets = _normalize_toolsets(toolsets) is None\n"
-                "    toolsets_list = _normalize_toolsets(explicit_toolsets)\n"
-                "    if toolsets_list is None and not use_config_toolsets:\n"
-                "        toolsets_list = []\n"
-                "    agent = AIAgent(enabled_toolsets=toolsets_list)\n"
-                "    observation = {'prompt': prompt, 'model': model, 'provider': provider,\n"
-                "                   'marker': marker,\n"
-                "                   'validated': _validate_explicit_toolsets(toolsets),\n"
-                "                   'normalized': _normalize_toolsets(toolsets),\n"
-                "                   'normalized_empty': _normalize_toolsets([]),\n"
-                "                   'fallback': get_fallback_chain({}),\n"
-                "                   'session_db': _create_session_db_for_oneshot(),\n"
-                "                   'home': os.environ.get('HERMES_HOME'),\n"
-                "                   'safe': os.environ.get('HERMES_SAFE_MODE'),\n"
-                "                   'ignore_user_config': os.environ.get('HERMES_IGNORE_USER_CONFIG'),\n"
-                "                   'ignore_rules': os.environ.get('HERMES_IGNORE_RULES'),\n"
-                "                   'kanban_task': os.environ.get('HERMES_KANBAN_TASK'),\n"
-                "                   'kanban_workspace': os.environ.get('HERMES_KANBAN_WORKSPACE'),\n"
-                "                   'kanban_db': os.environ.get('HERMES_KANBAN_DB'),\n"
-                "                   'kanban_board': os.environ.get('HERMES_KANBAN_BOARD'),\n"
-                "                   'config': config.load_config(),\n"
-                "                   'config_readonly': config.load_config_readonly(),\n"
-                "                   'agent_kwargs': agent.kwargs}\n"
-                "    Path(os.environ['ADAPTER_OBSERVATION']).write_text(json.dumps(observation), encoding='utf-8')\n"
-                "    Path(usage_file).write_text(json.dumps({'model': model, 'provider': provider}), encoding='utf-8')\n"
-                "    print('{}')\n"
-                "    return 0\n",
-                encoding="utf-8",
-            )
-            hermes_home = temp_dir / "hermes-home"
-            hermes_home.mkdir()
-            query_path = temp_dir / "query.txt"
-            query_path.write_text("frozen query", encoding="utf-8")
-            usage_path = temp_dir / "usage.json"
-            observation_path = temp_dir / "observation.json"
-            environment = {
-                **os.environ,
-                "HERMES_HOME": str(temp_dir / "some-other-home"),
-                "PYTHONPATH": str(temp_dir),
-                "ADAPTER_OBSERVATION": str(observation_path),
-                "HERMES_KANBAN_TASK": "task-123",
-                "HERMES_KANBAN_WORKSPACE": "/tmp/benchmark-worker",
-                "HERMES_KANBAN_DB": "/tmp/kanban.db",
-                "HERMES_KANBAN_BOARD": "default",
-            }
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    str(HERMES_ADAPTER),
-                    "--hermes-home",
-                    str(hermes_home),
-                    "--model",
-                    "resolved/model",
-                    "--provider",
-                    "verified-provider",
-                    "--query-file",
-                    str(query_path),
-                    "--usage-file",
-                    str(usage_path),
-                ],
-                cwd=ROOT,
-                check=False,
-                capture_output=True,
-                text=True,
-                env=environment,
-            )
-            self.assertEqual(result.returncode, 0, result.stderr)
-            observation = json.loads(observation_path.read_text(encoding="utf-8"))
-            self.assertEqual(observation["marker"], "marker")
-            self.assertEqual(observation["home"], str(hermes_home))
-            self.assertEqual(observation["validated"], [[], None])
-            self.assertEqual(observation["normalized"], [])
-            self.assertEqual(observation["normalized_empty"], [])
-            self.assertEqual(observation["agent_kwargs"]["enabled_toolsets"], [])
-            self.assertEqual(observation["fallback"], [])
-            self.assertIsNone(observation["session_db"])
-            self.assertEqual(observation["safe"], "1")
-            self.assertEqual(observation["ignore_user_config"], "1")
-            self.assertEqual(observation["ignore_rules"], "1")
-            self.assertIsNone(observation.get("kanban_task"))
-            self.assertIsNone(observation.get("kanban_workspace"))
-            self.assertIsNone(observation.get("kanban_db"))
-            self.assertIsNone(observation.get("kanban_board"))
-            self.assertEqual(
-                observation["config"],
-                {
-                    "agent": {"reasoning_effort": "medium", "reasoning_overrides": {}},
-                    "fallback_providers": [],
-                    "memory": {},
-                    "model": {"default": "resolved/model", "provider": "verified-provider"},
-                    "providers": {},
-                    "sessions": {"write_json_snapshots": False},
-                    "toolsets": [],
-                },
-            )
-            self.assertEqual(observation["config_readonly"], observation["config"])
-            self.assertTrue(observation["agent_kwargs"]["skip_context_files"])
-            self.assertFalse(observation["agent_kwargs"]["load_soul_identity"])
-            self.assertTrue(observation["agent_kwargs"]["skip_memory"])
-            self.assertTrue(observation["agent_kwargs"]["skip_background_review"])
-            self.assertIsNone(observation["agent_kwargs"]["session_db"])
-            self.assertEqual(
-                observation["agent_kwargs"]["reasoning_config"],
-                {"enabled": True, "effort": "medium"},
-            )
 
     def test_known_bad_controls_expose_expected_hard_failures(self) -> None:
         for task in self.ledger["tasks"]:

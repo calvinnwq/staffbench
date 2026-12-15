@@ -63,7 +63,12 @@ python3 -S scripts/check_public_content.py      # no private or credential-shape
 ## Run a set of tests with your own Hermes home
 
 Models run through [Hermes Agent](https://hermes-agent.nousresearch.com/docs) with tools, memory, saved conversations and automatic switching to another model turned off.
-The test runner reads provider credentials from one Hermes home (settings folder) that you choose; nothing about that folder is written to run records.
+The test runner uses the Hermes home you choose for provider credentials, not for agent settings. Its path is not written to run records.
+Use a built-in provider ID or name one trusted model-provider plugin installed at `$STAFFBENCH_HERMES_HOME/plugins/<provider>` (or `plugins/model-providers/<provider>`). Only the named plugin is loaded; built-in providers ignore installed plugins. Plugins execute as local code, so use only plugins that honour a tool-free, stateless request.
+
+Claude DirectSDK defaults to `--claude-extra-usage stop`; token logins cannot read plan usage, so `stop` refuses those calls. Pass `--claude-extra-usage notify` to match live Hermes profiles only if you have an operator-side usage guard: it does not block overage, and Claude cell records include the selected mode and the final native `claude_rate_limit` summary when available.
+
+Benchmark `0.7.0` changes the Hermes request path. Its results are not directly comparable with `0.6.0` reports, even though the tasks, prompts, fixtures and scoring are unchanged.
 
 ```bash
 export STAFFBENCH_HERMES_HOME=/path/to/your/hermes-home

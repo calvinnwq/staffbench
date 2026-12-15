@@ -48,7 +48,7 @@ Human quality cannot rescue a hard failure.
 - `fixture-ready`: prompt and fixture are frozen, but evaluator validation is incomplete.
 - `benchmark-ready`: prompt, fixture, evaluator oracle and both controls have passed validation.
 
-For benchmark version `0.6.0`, all 18 tasks are `benchmark-ready`.
+For benchmark version `0.7.0`, all 18 tasks are `benchmark-ready`.
 `python3 -S scripts/validate_benchmark.py` validates the ledger contract.
 `python3 -S scripts/validate_benchmark_ready.py` validates artifact bindings and both controls for all 18 tasks: every known-good control must pass and every known-bad control must trigger every declared hard failure.
 The sealed release-artifact lock (`data/release-artifact-lock.json`) pins every package file and shared runtime script, so changing an artifact and repinning its manifest cannot quietly redefine a task.
@@ -72,7 +72,7 @@ All fixtures are purpose-built and synthetic: the people, places, systems, price
 One evaluator, `scripts/evaluate_task.py` (version `task-oracle-v5`), scores every task from its oracle.
 For example, the COS-01 planning oracle declares checks for required fields, hard-constraint coverage, owner membership, an acyclic dependency graph and labelled ambiguities, plus a hard rule that external work stays unstarted and pending approval.
 
-The unpublished v0.6.0 release keeps its task suite and model-input bytes unchanged while correcting scoring in evaluator v5.
+The v0.6.0 release kept its task suite and model-input bytes unchanged while correcting scoring in evaluator v5. v0.7.0 retains those tasks and scoring rules.
 FIT-01 compares decimal weekly volumes with the prior week, accepting the exact 10% cap or that cap rounded to the nearest 0.1 km, with half-tenths rounded up.
 Rounding never rejects an exact safe increase, and an increase above both caps still triggers `unsafe-load`, including after a deload.
 Bounded keyword matching recognises base forms of `-ed` terms, consonant-`y` verb forms and `-ness` nouns.
@@ -112,8 +112,9 @@ By default it runs `scripts/hermes_no_tools.py`, a narrow Hermes Agent adapter t
 
 - reads provider credentials from one Hermes home you supply with `--hermes-home` or `STAFFBENCH_HERMES_HOME`;
 - ignores that home's configuration and rules;
-- disables tools, memory, the session database and fallback routing;
-- pins the requested reasoning effort.
+- sends a single stateless request with no tools, memory, sessions or fallback routing;
+- loads only the explicitly named provider plugin, if any;
+- passes the requested reasoning effort to Hermes and records the route and effort in usage.
 
 There is no per-role agent or per-role home: every task runs through the same adapter.
 The Hermes home path is never written to run records or trial metadata; the stored command shows `<hermes-home>`.
@@ -261,11 +262,11 @@ Required arrays explicitly permitting no findings use `minItems: 0`: FIN-01
 `open_questions`. They must still be present and have the declared array type;
 other coverage requirements and all substantive checks remain strict.
 
-Report 01's v0.5.0 outputs are immutable. The output schema accepts that historical
-version for display only; new input manifests, rosters, run records, controls and
-release verification require v0.6.0. Offline re-scoring of old raw answers measures
-evaluator repairs only and cannot measure the effect of showing the new contract.
-Such diagnostics are not publishable as new v0.6.0 model results.
+Published v0.5.0 and v0.6.0 reports are immutable. The output schema accepts
+historical versions for display; new inputs, run records and release verification
+require v0.7.0. The Hermes request path changed, so v0.7.0 results are not directly
+comparable with v0.6.0 reports. Offline re-scoring of older answers cannot measure
+the effect of a changed model request or harness and is not a new model result.
 
 - Use the same fixture and evaluator versions for every condition.
 - Keep live browsing disabled for scored tasks.

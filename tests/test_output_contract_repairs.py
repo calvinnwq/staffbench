@@ -101,7 +101,7 @@ class OutputContractRepairTests(unittest.TestCase):
 
     def test_new_runs_cannot_use_the_published_report_lineage(self):
         ledger = json.loads((ROOT / "data/task-ledger.json").read_text())
-        self.assertEqual(ledger["benchmark_version"], "0.6.0")
+        self.assertEqual(ledger["benchmark_version"], "0.7.0")
         from scripts.validate_benchmark import validate_schema_instance
         report = json.loads((ROOT / "results/nous-portal-free-models-2026-10/leaderboard.json").read_text())
         output_schema = json.loads((ROOT / "schemas/leaderboard-output.schema.json").read_text())

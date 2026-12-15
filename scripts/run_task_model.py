@@ -15,6 +15,10 @@ from pathlib import Path
 from typing import Any, Sequence
 
 try:
+    from hermes_no_tools import (
+        CLAUDE_DIRECTSDK, CLAUDE_EXTRA_USAGE_FLAG, CLAUDE_EXTRA_USAGE_MODES, DEFAULT_CLAUDE_EXTRA_USAGE,
+        add_claude_extra_usage_argument,
+    )
     from replay_task import (
         InputError,
         _reject_duplicate_json_keys,
@@ -23,6 +27,10 @@ try:
         validate_task_inputs,
     )
 except ImportError:  # pragma: no cover - exercised when imported as scripts.run_task_model
+    from scripts.hermes_no_tools import (
+        CLAUDE_DIRECTSDK, CLAUDE_EXTRA_USAGE_FLAG, CLAUDE_EXTRA_USAGE_MODES, DEFAULT_CLAUDE_EXTRA_USAGE,
+        add_claude_extra_usage_argument,
+    )
     from scripts.replay_task import (
         InputError,
         _reject_duplicate_json_keys,
@@ -243,6 +251,7 @@ def run_model(
     model_resolved: str | None = None,
     provider: str = "openai-codex",
     reasoning: str = "medium",
+    claude_extra_usage: str = DEFAULT_CLAUDE_EXTRA_USAGE,
     agent_command: str | Sequence[str] | None = None,
     timeout_seconds: int = 600,
     hermes_home: Path | str | None = None,
@@ -254,10 +263,13 @@ def run_model(
         raise InputError("task ID and requested model must be non-empty")
     if not provider.strip():
         raise InputError("provider must be non-empty")
+    if claude_extra_usage not in CLAUDE_EXTRA_USAGE_MODES:
+        raise InputError("Claude extra usage must be stop or notify")
     _validate_run_id(run_id)
 
     binding = validate_task_inputs(task_id, fixture_path, prompt_path)
     custom_command = agent_command is not None
+    claude_adapter = provider == CLAUDE_DIRECTSDK and not custom_command
     resolved_home = None if custom_command else resolve_hermes_home(hermes_home)
 
     evidence_root = _normalise_output_root(output_root)
@@ -308,6 +320,8 @@ def run_model(
             "--query-file",
             str(model_input_path),
         ]
+        if claude_adapter:
+            command.extend((CLAUDE_EXTRA_USAGE_FLAG, claude_extra_usage))
     except (InputError, OSError, TypeError, ValueError) as exc:
         stdout = b""
         stderr = f"agent launch failed ({type(exc).__name__})\n".encode("utf-8")
@@ -341,6 +355,11 @@ def run_model(
     if not usage_path.exists():
         usage_path.write_text("{}\n", encoding="utf-8")
     usage = _load_usage(usage_path)
+    claude_trial_metadata = {}
+    if claude_adapter:
+        claude_trial_metadata["claude_extra_usage"] = claude_extra_usage
+        if "claude_rate_limit" in usage:
+            claude_trial_metadata["claude_rate_limit"] = usage["claude_rate_limit"]
     usage_model = usage.get("model")
     usage_provider = usage.get("provider")
     resolved_model = (
@@ -452,6 +471,7 @@ def run_model(
         {
             "run_id": run_id,
             "task_id": task_id,
+            **claude_trial_metadata,
             "command": _redact_hermes_home(command),
             "provider": provider,
             "reasoning": reasoning,
@@ -496,6 +516,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model-resolved")
     parser.add_argument("--provider", default="openai-codex")
     parser.add_argument("--reasoning", default="medium")
+    add_claude_extra_usage_argument(parser)
     parser.add_argument(
         "--agent-command",
         help="custom agent command for harness tests; results are marked unverified-isolation and never scored",
@@ -518,6 +539,7 @@ def main(argv: list[str] | None = None) -> int:
             model_resolved=args.model_resolved,
             provider=args.provider,
             reasoning=args.reasoning,
+            claude_extra_usage=args.claude_extra_usage,
             agent_command=args.agent_command,
             timeout_seconds=args.timeout_seconds,
             hermes_home=args.hermes_home,

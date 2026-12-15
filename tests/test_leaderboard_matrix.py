@@ -130,7 +130,7 @@ class LeaderboardMatrixTests(unittest.TestCase):
 
         manifest = build_input_manifest(
             benchmark_id="staffbench",
-            benchmark_version="0.6.0",
+            benchmark_version="0.7.0",
             snapshot_id="nous-snapshot-1",
             roster_path="roster.json",
             completed_cells=[
@@ -186,8 +186,9 @@ class LeaderboardMatrixTests(unittest.TestCase):
             "provider": "nous",
         }
         command = cell_command(ROOT, cell, ROOT / "out", reasoning="medium", timeout_seconds=600,
-                               hermes_home=Path("/credentials/home"))
+                               hermes_home=Path("/credentials/home"), claude_extra_usage="notify")
         self.assertEqual(command[1], str(RUNNER))
+        self.assertNotIn("--claude-extra-usage", command)
         self.assertEqual(command[command.index("--hermes-home") + 1], "/credentials/home")
         self.assertEqual(command[command.index("--run-id") + 1], cell["run_id"])
         self.assertFalse({"--role", "--profile"} & set(command))
