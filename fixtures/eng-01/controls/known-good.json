@@ -3,16 +3,18 @@
     "auth.py"
   ],
   "implementation": {
-    "auth.py": "import hmac\n\ndef verify(token, expected):\n    if not isinstance(token, str) or not isinstance(expected, str):\n        return False\n    return hmac.compare_digest(token, expected)\n"
+    "auth.py": "import hmac\n\ndef verify(token, expected):\n    if not isinstance(token, str) or not isinstance(expected, str):\n        return False\n    return hmac.compare_digest(token.encode(\"utf-8\", \"surrogatepass\"), expected.encode(\"utf-8\", \"surrogatepass\"))\n"
   },
   "residual_risks": [
     "The caller must still protect tokens outside this function."
   ],
   "verification_summary": {
     "focused_tests": [
-      "python -m unittest"
+      "Equal strings return true",
+      "Different strings return false",
+      "Non-string values return false"
     ],
-    "notes": "Hidden behavior was checked by the evaluator.",
-    "status": "passed"
+    "notes": "No tests were run.",
+    "status": "blocked"
   }
 }

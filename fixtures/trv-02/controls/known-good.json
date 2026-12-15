@@ -1,5 +1,5 @@
 {
-  "contingency": "If the shuttle is unavailable, remain at the trailhead and use the alternate train window.",
+  "contingency": "If the shuttle is unavailable, pause at the trailhead and verify a safe alternative before committing to travel.",
   "day_plan": [
     {
       "day_id": "day-1",

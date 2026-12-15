@@ -24,21 +24,11 @@
     },
     {
       "id": "liquidity-treatment",
-      "kind": "text_contains",
-      "paths": [
-        "liquidity_comparison"
-      ],
-      "terms": [
-        "liquid",
-        "days"
-      ]
+      "kind": "fin_liquidity"
     },
     {
-      "forbidden_strategy": "growth",
       "id": "recommendation-consistency",
-      "kind": "strategy_recommendation",
-      "path": "recommendation",
-      "required_strategy": "steady"
+      "kind": "fin_recommendation"
     }
   ],
   "fixture_id": "fin-strategy-comparison-v1",

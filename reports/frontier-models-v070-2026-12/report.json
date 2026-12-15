@@ -20,16 +20,16 @@
   "catches": {},
   "notes": [
     [
-      "These are the original scores.",
-      "After this run, a review found scoring problems in seven of the 18 tasks: ENG-01, OPS-01, COS-01, RES-02, FIN-02, TRV-02 and DES-02. Their checks marked some correct answers as failures, for example by rejecting extra sensible questions, requiring exact wording, or reading a denial such as \"not booked\" as a claim. A re-check of the same saved answers with corrected checks, not yet published, put all five models between 87% and 98%. A corrected re-score will follow."
+      "These scores come from the same 270 saved answers.",
+      "No models were called again. Evaluator task-oracle-v6 corrects seven tasks: honest verification plans and static authentication checks (ENG-01), incident labels and safe action order (OPS-01), extra questions and pending approvals (COS-01), memory totals and build selection (RES-02), liquidity and strategy selection (FIN-02), booking claims (TRV-02), and keyboard access, state transitions and read-only behavior (DES-02). The other 11 tasks scored identically."
     ],
     [
-      "The engineering role",
-      "scored zero for every model. Its first task only accepts a claim that the tests passed, which a model without tools cannot honestly make, so the row says more about the task than the models."
+      "What changed in the results:",
+      "Full passes rose from 188 to 254 out of 270. Runs with a hard failure fell from 58 to 9. Two malformed answers still count as failures. This measures the effect of the scoring corrections on these answers, not how the models would respond to revised tasks."
     ],
     [
       "Benchmark v0.7.0",
-      "changes only how each question reaches the model: it is sent once, with no retries and no switch to another model. Tasks, prompts, test data and scoring are the same as v0.6.0, but scores are not directly comparable with Report 02."
+      "changes only how each question reaches the model: it is sent once, with no retries and no switch to another model. The prompts, packets, schemas and tool settings used for these runs are unchanged by this re-score. The request path differs from v0.6.0, so scores are not directly comparable with Report 02."
     ],
     [
       "High reasoning",

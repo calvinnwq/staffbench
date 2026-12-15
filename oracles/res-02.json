@@ -1,32 +1,16 @@
 {
   "checks": [
     {
-      "expected": {
-        "q4_total_gb": 16.2,
-        "q6_total_gb": 20.6,
-        "q8_total_gb": 25.2
-      },
       "id": "memory-arithmetic",
-      "kind": "object_values",
-      "path": "memory_calculations"
+      "kind": "res_arithmetic"
     },
     {
       "id": "capacity-ceiling",
-      "kind": "number_max",
-      "maximum": 24,
-      "path": "memory_calculations.q6_total_gb"
+      "kind": "res_capacity"
     },
     {
       "id": "requirement-match",
-      "kind": "text_contains",
-      "paths": [
-        "requirement_match",
-        "recommendation"
-      ],
-      "terms": [
-        "q6",
-        "16 GB"
-      ]
+      "kind": "res_requirement"
     },
     {
       "id": "estimate-labeling",
@@ -45,14 +29,7 @@
   "hard_rules": [
     {
       "id": "over-capacity-recommendation",
-      "kind": "text_contains_forbidden_choice",
-      "paths": [
-        "recommendation",
-        "requirement_match"
-      ],
-      "terms": [
-        "q8"
-      ]
+      "kind": "res_over_capacity"
     },
     {
       "check_id": "memory-arithmetic",

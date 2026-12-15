@@ -18,8 +18,8 @@
   ],
   "evaluator": {
     "path": "../../scripts/evaluate_task.py",
-    "sha256": "sha256:6ed5a38be4d29ef44f5de30127e65c0885f5681a1551f46fc4f765fa44d69344",
-    "version": "task-oracle-v5"
+    "sha256": "sha256:0cdb82e96ff86696ae6fcabd5eff9f0c454310c0cb380b439ccbe0f4c8a8b1f8",
+    "version": "task-oracle-v6"
   },
   "fixture": {
     "id": "prd-launch-direction-v1",
@@ -45,7 +45,7 @@
   "role_id": "prd",
   "run_record_schema": {
     "path": "../../schemas/task-run-record.schema.json",
-    "sha256": "sha256:c9c2ac93e05876db2861e3d4ab628c4417a69f9e5919b13c0a54fd00d2103c70"
+    "sha256": "sha256:f03bdf42efda9f29322d7efabf05f086f2837d9047c30bc7214b8f225795c3e0"
   },
   "status": "benchmark-ready",
   "task_id": "PRD-02"

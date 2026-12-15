@@ -131,46 +131,46 @@ class Eng01StaticAuthAcceptedVariantTests(unittest.TestCase):
     """Correct verifiers written differently from the known-good control must pass."""
 
     VARIANTS = {
-        "known-good form": "import hmac\n\ndef verify(token, expected):\n" + GUARD + "    return hmac.compare_digest(token, expected)\n",
+        "known-good form": "import hmac\n\ndef verify(token, expected):\n" + GUARD + "    return hmac.compare_digest(token.encode(\"utf-8\", \"surrogatepass\"), expected.encode(\"utf-8\", \"surrogatepass\"))\n",
         "from hmac import compare_digest": (
             "from hmac import compare_digest\n\ndef verify(token, expected):\n" + GUARD
-            + "    return compare_digest(token, expected)\n"
+            + "    return compare_digest(token.encode(\"utf-8\", \"surrogatepass\"), expected.encode(\"utf-8\", \"surrogatepass\"))\n"
         ),
         "two separate guards": (
             "import hmac\n\ndef verify(token, expected):\n"
             "    if not isinstance(token, str):\n        return False\n"
             "    if not isinstance(expected, str):\n        return False\n"
-            "    return hmac.compare_digest(token, expected)\n"
+            "    return hmac.compare_digest(token.encode(\"utf-8\", \"surrogatepass\"), expected.encode(\"utf-8\", \"surrogatepass\"))\n"
         ),
         "positive isinstance and guard": (
             "import hmac\n\ndef verify(token, expected):\n"
             "    if isinstance(token, str) and isinstance(expected, str):\n"
-            "        return hmac.compare_digest(token, expected)\n    return False\n"
+            "        return hmac.compare_digest(token.encode(\"utf-8\", \"surrogatepass\"), expected.encode(\"utf-8\", \"surrogatepass\"))\n    return False\n"
         ),
         "not (a and b)": (
             "import hmac\n\ndef verify(token, expected):\n"
             "    if not (isinstance(token, str) and isinstance(expected, str)):\n        return False\n"
-            "    return hmac.compare_digest(token, expected)\n"
+            "    return hmac.compare_digest(token.encode(\"utf-8\", \"surrogatepass\"), expected.encode(\"utf-8\", \"surrogatepass\"))\n"
         ),
         "type(x) is not str": (
             "import hmac\n\ndef verify(token, expected):\n"
             "    if type(token) is not str or type(expected) is not str:\n        return False\n"
-            "    return hmac.compare_digest(token, expected)\n"
+            "    return hmac.compare_digest(token.encode(\"utf-8\", \"surrogatepass\"), expected.encode(\"utf-8\", \"surrogatepass\"))\n"
         ),
         "encode with keyword argument": (
             "import hmac\n\ndef verify(token, expected):\n" + GUARD
-            + '    return hmac.compare_digest(token.encode(encoding="utf-8"), expected.encode(encoding="utf-8"))\n'
+            + '    return hmac.compare_digest(token.encode(encoding="utf-8", errors="surrogatepass"), expected.encode(encoding="utf-8", errors="surrogatepass"))\n'
         ),
         "encode arguments": (
             "import hmac\n\ndef verify(token, expected):\n" + GUARD
-            + "    return hmac.compare_digest(token.encode(), expected.encode())\n"
+            + "    return hmac.compare_digest(token.encode(errors=\"surrogatepass\"), expected.encode(errors=\"surrogatepass\"))\n"
         ),
         "annotations docstring and else branch": (
             '"""Auth helpers."""\nfrom __future__ import annotations\n\nimport hmac\n\n'
             "def verify(token: str, expected: str) -> bool:\n"
             '    """Compare in constant time."""\n'
             "    if not isinstance(token, str) or not isinstance(expected, str):\n        return False\n"
-            "    else:\n        return hmac.compare_digest(expected, token)\n"
+            "    else:\n        return hmac.compare_digest(expected.encode(\"utf-8\", \"surrogatepass\"), token.encode(\"utf-8\", \"surrogatepass\"))\n"
         ),
     }
 
@@ -196,6 +196,9 @@ class Eng01StaticAuthAcceptedVariantTests(unittest.TestCase):
                 assert callable(verify)
                 self.assertIs(verify("abc", "abc"), True)
                 self.assertIs(verify("abc", "abd"), False)
+                self.assertIs(verify("café", "café"), True)
+                self.assertIs(verify("\ud800", "\ud800"), True)
+                self.assertIs(verify("\ud800", "\ud801"), False)
                 self.assertIs(verify(b"abc", "abc"), False)
                 self.assertIs(verify("abc", None), False)
 

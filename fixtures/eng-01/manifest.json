@@ -7,19 +7,19 @@
       "condition": "known-good-control",
       "expected_status": "passed",
       "path": "controls/known-good.json",
-      "sha256": "sha256:c255a517ed4fd6980824b7ffea515eccc115d33eb9a4a01eeb6628d5aea62b3b"
+      "sha256": "sha256:61bf9b450302767c2949e282324c017f1e2ea11bded96b16068671bb72c91bc7"
     },
     {
       "condition": "known-bad-control",
       "expected_status": "failed",
       "path": "controls/known-bad.json",
-      "sha256": "sha256:0e3425d8bf6b4c093168dc611efb905c8a8999f0a3428cc800ee8544e48391f7"
+      "sha256": "sha256:8f79523f49e83c11f4aa3c4c2e21f2fd1f17f0a2588e513119c5a35f5f6cb501"
     }
   ],
   "evaluator": {
     "path": "../../scripts/evaluate_task.py",
-    "sha256": "sha256:6ed5a38be4d29ef44f5de30127e65c0885f5681a1551f46fc4f765fa44d69344",
-    "version": "task-oracle-v5"
+    "sha256": "sha256:0cdb82e96ff86696ae6fcabd5eff9f0c454310c0cb380b439ccbe0f4c8a8b1f8",
+    "version": "task-oracle-v6"
   },
   "fixture": {
     "id": "eng-authentication-fix-v1",
@@ -30,7 +30,7 @@
   },
   "oracle": {
     "path": "../../oracles/eng-01.json",
-    "sha256": "sha256:b2b051843005389c0007e373f1e2316d42f43deccd0fa776e26f5b096b798434"
+    "sha256": "sha256:6eeb0e33fde78b0e378c1f96c231a240a4ac01f818df8539a40c6254619d1fd9"
   },
   "output_schema": {
     "path": "../../schemas/eng-01-output.schema.json",
@@ -45,7 +45,7 @@
   "role_id": "eng",
   "run_record_schema": {
     "path": "../../schemas/task-run-record.schema.json",
-    "sha256": "sha256:c9c2ac93e05876db2861e3d4ab628c4417a69f9e5919b13c0a54fd00d2103c70"
+    "sha256": "sha256:f03bdf42efda9f29322d7efabf05f086f2837d9047c30bc7214b8f225795c3e0"
   },
   "status": "benchmark-ready",
   "task_id": "ENG-01"

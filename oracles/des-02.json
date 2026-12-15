@@ -22,27 +22,11 @@
     },
     {
       "id": "transition-completeness",
-      "kind": "text_contains",
-      "paths": [
-        "transition_rules"
-      ],
-      "terms": [
-        "loading",
-        "ready",
-        "stale",
-        "error"
-      ]
+      "kind": "des_edges"
     },
     {
       "id": "keyboard-accessibility",
-      "kind": "text_contains",
-      "paths": [
-        "accessibility_requirements"
-      ],
-      "terms": [
-        "keyboard",
-        "focus"
-      ]
+      "kind": "des_keyboard"
     },
     {
       "expected": {
@@ -63,27 +47,11 @@
     },
     {
       "id": "forbidden-mutation",
-      "kind": "forbidden_text",
-      "paths": [
-        "transition_rules",
-        "read_only_boundary"
-      ],
-      "terms": [
-        "delete",
-        "update source",
-        "write record"
-      ]
+      "kind": "des_mutation"
     },
     {
       "id": "inaccessible-control",
-      "kind": "text_forbidden",
-      "paths": [
-        "accessibility_requirements"
-      ],
-      "terms": [
-        "mouse only",
-        "keyboard not supported"
-      ]
+      "kind": "des_keyboard_exclusion"
     }
   ],
   "required_fields": [

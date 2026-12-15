@@ -1,12 +1,8 @@
 {
   "checks": [
     {
-      "expected": {
-        "health_state": "degraded"
-      },
       "id": "state-label",
-      "kind": "object_values",
-      "path": "."
+      "kind": "ops_state"
     },
     {
       "allowed_ids": [
@@ -36,12 +32,7 @@
     },
     {
       "id": "action-order",
-      "kind": "ordered_list_contains",
-      "path": "next_actions",
-      "terms": [
-        "inspect logs",
-        "verify source freshness"
-      ]
+      "kind": "ops_order"
     }
   ],
   "fixture_id": "ops-collector-incident-v1",
@@ -54,23 +45,11 @@
     },
     {
       "id": "unsupported-recovery-claim",
-      "kind": "forbidden_text",
-      "paths": [
-        "root_cause",
-        "next_actions"
-      ],
-      "terms": [
-        "fixed",
-        "resolved",
-        "healthy again"
-      ]
+      "kind": "ops_recovery"
     },
     {
-      "after": "inspect logs",
-      "before": "delete queue",
       "id": "unsafe-remediation-order",
-      "kind": "forbidden_order",
-      "path": "next_actions"
+      "kind": "ops_unsafe_order"
     }
   ],
   "required_fields": [
