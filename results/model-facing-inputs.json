@@ -17,5 +17,6 @@
       "questions": "sha256:b23028058c31561e0ad674fcc9d32dfaa9cc74cbd205501b1d232466e698ebcb",
       "evaluator": "task-oracle-v8"
     }
-  }
+  },
+  "ranking_scorer": "sha256:766237828ee26dc0717fdd581ab556d997850a37d6ef3ba014dc0c2c88c5183e"
 }

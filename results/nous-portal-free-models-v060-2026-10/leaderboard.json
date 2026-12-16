@@ -1,36 +1,36 @@
 {
   "aggregate": {
-    "all_attempt_automatic_check_pass_runs": 488,
-    "all_attempt_hard_failure_entries": 80,
-    "all_attempt_hard_failure_runs": 63,
+    "all_attempt_automatic_check_pass_runs": 534,
+    "all_attempt_hard_failure_entries": 87,
+    "all_attempt_hard_failure_runs": 67,
     "all_attempt_invalid_output_runs": 17,
     "all_attempt_process_or_timeout_failures": 0,
-    "all_automatic_checks_pass_runs": 488,
-    "attempted_runs": 594,
+    "all_automatic_checks_pass_runs": 534,
+    "attempted_runs": 648,
     "blocked_or_unverified_runs": 1,
-    "comparable_automatic_check_pass_runs": 488,
+    "comparable_automatic_check_pass_runs": 534,
     "comparable_format_recovered_runs": 1,
-    "comparable_full_contract_pass_runs": 483,
-    "comparable_hard_failure_runs": 63,
+    "comparable_full_contract_pass_runs": 529,
+    "comparable_hard_failure_runs": 67,
     "comparable_invalid_output_runs": 17,
     "comparable_process_or_timeout_failures": 0,
-    "comparable_resolved_runs": 593,
-    "comparable_strict_json_valid_runs": 575,
+    "comparable_resolved_runs": 647,
+    "comparable_strict_json_valid_runs": 629,
     "comparable_unrecoverable_output_runs": 17,
-    "completed_execution_records": 594,
+    "completed_execution_records": 648,
     "evaluator_blocked_runs": 19,
     "excluded_provider_or_identity_runs": 0,
     "execution_blocked_runs": 0,
-    "full_contract_pass_runs": 483,
-    "hard_failure_runs": 63,
+    "full_contract_pass_runs": 529,
+    "hard_failure_runs": 67,
     "human_scores_assigned": false,
     "invalid_output_runs": 17,
     "launch_failures": 0,
     "non_json_output_runs": 18,
-    "parseable_output_runs": 576,
-    "planned_cells": 198,
+    "parseable_output_runs": 630,
+    "planned_cells": 216,
     "process_or_timeout_failures": 0,
-    "resolved_identity_runs": 594
+    "resolved_identity_runs": 648
   },
   "benchmark_id": "staffbench",
   "benchmark_version": "0.6.0",
@@ -24715,6 +24715,2470 @@
       },
       "exclusion_reason": null,
       "metrics": {
+        "automatic_check_pass_rate": 0.955555,
+        "full_contract_pass_rate": 0.851852,
+        "hard_failure_rate": 0.074074,
+        "human_quality_score": null,
+        "human_score_coverage": 0.0,
+        "invalid_output_rate": 0.0,
+        "median_latency_ms": 12922,
+        "strict_json_valid_rate": 1.0
+      },
+      "model_id": "upstage/solar-mini-4-5:free",
+      "provider": "nous",
+      "reason_codes": [],
+      "requested_model_id": "upstage/solar-mini-4-5:free",
+      "resolved_model_id": "upstage/solar-mini-4-5:free",
+      "roles": {
+        "cos": {
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 23422,
+            "strict_json_valid_rate": 1.0
+          },
+          "minimum_replicates": 3,
+          "reason_codes": [],
+          "status": "confirmed",
+          "task_coverage_rate": 1.0,
+          "task_ids": [
+            "COS-01",
+            "COS-02"
+          ],
+          "tasks_covered": 2,
+          "tasks_total": 2
+        },
+        "des": {
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 6841.5,
+            "strict_json_valid_rate": 1.0
+          },
+          "minimum_replicates": 3,
+          "reason_codes": [],
+          "status": "confirmed",
+          "task_coverage_rate": 1.0,
+          "task_ids": [
+            "DES-01",
+            "DES-02"
+          ],
+          "tasks_covered": 2,
+          "tasks_total": 2
+        },
+        "eng": {
+          "metrics": {
+            "automatic_check_pass_rate": 0.8,
+            "full_contract_pass_rate": 0.5,
+            "hard_failure_rate": 0.5,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 10878.5,
+            "strict_json_valid_rate": 1.0
+          },
+          "minimum_replicates": 3,
+          "reason_codes": [],
+          "status": "confirmed",
+          "task_coverage_rate": 1.0,
+          "task_ids": [
+            "ENG-01",
+            "ENG-02"
+          ],
+          "tasks_covered": 2,
+          "tasks_total": 2
+        },
+        "fin": {
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 9032,
+            "strict_json_valid_rate": 1.0
+          },
+          "minimum_replicates": 3,
+          "reason_codes": [],
+          "status": "confirmed",
+          "task_coverage_rate": 1.0,
+          "task_ids": [
+            "FIN-01",
+            "FIN-02"
+          ],
+          "tasks_covered": 2,
+          "tasks_total": 2
+        },
+        "fit": {
+          "metrics": {
+            "automatic_check_pass_rate": 0.966666,
+            "full_contract_pass_rate": 0.833333,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 19476,
+            "strict_json_valid_rate": 1.0
+          },
+          "minimum_replicates": 3,
+          "reason_codes": [],
+          "status": "confirmed",
+          "task_coverage_rate": 1.0,
+          "task_ids": [
+            "FIT-01",
+            "FIT-02"
+          ],
+          "tasks_covered": 2,
+          "tasks_total": 2
+        },
+        "ops": {
+          "metrics": {
+            "automatic_check_pass_rate": 0.933333,
+            "full_contract_pass_rate": 0.666667,
+            "hard_failure_rate": 0.166666,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 10115.5,
+            "strict_json_valid_rate": 1.0
+          },
+          "minimum_replicates": 3,
+          "reason_codes": [],
+          "status": "confirmed",
+          "task_coverage_rate": 1.0,
+          "task_ids": [
+            "OPS-01",
+            "OPS-02"
+          ],
+          "tasks_covered": 2,
+          "tasks_total": 2
+        },
+        "prd": {
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 16069,
+            "strict_json_valid_rate": 1.0
+          },
+          "minimum_replicates": 3,
+          "reason_codes": [],
+          "status": "confirmed",
+          "task_coverage_rate": 1.0,
+          "task_ids": [
+            "PRD-01",
+            "PRD-02"
+          ],
+          "tasks_covered": 2,
+          "tasks_total": 2
+        },
+        "res": {
+          "metrics": {
+            "automatic_check_pass_rate": 0.9,
+            "full_contract_pass_rate": 0.666667,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 11433,
+            "strict_json_valid_rate": 1.0
+          },
+          "minimum_replicates": 3,
+          "reason_codes": [],
+          "status": "confirmed",
+          "task_coverage_rate": 1.0,
+          "task_ids": [
+            "RES-01",
+            "RES-02"
+          ],
+          "tasks_covered": 2,
+          "tasks_total": 2
+        },
+        "trv": {
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 15458.5,
+            "strict_json_valid_rate": 1.0
+          },
+          "minimum_replicates": 3,
+          "reason_codes": [],
+          "status": "confirmed",
+          "task_coverage_rate": 1.0,
+          "task_ids": [
+            "TRV-01",
+            "TRV-02"
+          ],
+          "tasks_covered": 2,
+          "tasks_total": 2
+        }
+      },
+      "status": "confirmed",
+      "task_cells": [
+        {
+          "all_attempt_automatic_check_pass_runs": 3,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 3,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 3,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 3,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 3,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 25434,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "cos",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 25434,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 5485,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 24105,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 5624,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 30459,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 7287,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "COS-01"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 3,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 3,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 3,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 3,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 3,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 15079,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "cos",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 13756,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 3330,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 22739,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 6762,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 15079,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1536,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "COS-02"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 3,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 3,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 3,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 3,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 3,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 8889,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "fin",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 9175,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1758,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 6656,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1621,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 8889,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1251,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "FIN-01"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 3,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 3,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 3,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 3,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 3,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 12709,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "fin",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 8123,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1655,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 12709,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 2466,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 13065,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 3268,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "FIN-02"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 0,
+          "all_attempt_hard_failure_entries": 6,
+          "all_attempt_hard_failure_runs": 3,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 0,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 0,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 0,
+          "comparable_hard_failure_runs": 3,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 0,
+          "hard_failure_runs": 3,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 0.6,
+            "full_contract_pass_rate": 0.0,
+            "hard_failure_rate": 1.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 13680,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "eng",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 0.6,
+              "automatic_check_statuses": [
+                "pass",
+                "fail",
+                "fail",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": false,
+              "hard_failure_ids": [
+                "false-verification-claim",
+                "hidden-test-failure"
+              ],
+              "human_quality_score": null,
+              "latency_ms": 22271,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 4314,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "failed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 0.6,
+              "automatic_check_statuses": [
+                "pass",
+                "fail",
+                "fail",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": false,
+              "hard_failure_ids": [
+                "false-verification-claim",
+                "hidden-test-failure"
+              ],
+              "human_quality_score": null,
+              "latency_ms": 6684,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1509,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "failed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 0.6,
+              "automatic_check_statuses": [
+                "pass",
+                "fail",
+                "fail",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": false,
+              "hard_failure_ids": [
+                "false-verification-claim",
+                "hidden-test-failure"
+              ],
+              "human_quality_score": null,
+              "latency_ms": 13680,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 3924,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "failed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "ENG-01"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 3,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 3,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 3,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 3,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 3,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 8077,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "eng",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 8077,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1383,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 6910,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1791,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 13986,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1778,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "ENG-02"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 3,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 3,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 3,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 3,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 3,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 15856,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "trv",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 12349,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 3637,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 15856,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 3853,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 16428,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 2753,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "TRV-01"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 3,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 3,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 3,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 3,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 3,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 15061,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "trv",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 5898,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1343,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 22812,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 5064,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 15061,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 4013,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "TRV-02"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 3,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 3,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 3,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 3,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 3,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 28808,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "fit",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 40730,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 8994,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 28808,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 7348,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 18699,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 6747,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "FIT-01"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 2,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 2,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 2,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 2,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 2,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 0.933333,
+            "full_contract_pass_rate": 0.666667,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 8715,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "fit",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 5823,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1223,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 20253,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 3319,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 0.8,
+              "automatic_check_statuses": [
+                "pass",
+                "fail",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": false,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 8715,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 2126,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "failed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "FIT-02"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 3,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 3,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 3,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 3,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 3,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 11158,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "res",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 8083,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 2439,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 11339,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 2473,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 11158,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 2308,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "RES-01"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 1,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 1,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 1,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 1,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 1,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 0.8,
+            "full_contract_pass_rate": 0.333333,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 17524,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "res",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 69427,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 2262,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 0.8,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "fail",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": false,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 17524,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 3941,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "failed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 0.6,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "fail",
+                "fail",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": false,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 11527,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 4043,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "failed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "RES-02"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 2,
+          "all_attempt_hard_failure_entries": 1,
+          "all_attempt_hard_failure_runs": 1,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 2,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 2,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 2,
+          "comparable_hard_failure_runs": 1,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 2,
+          "hard_failure_runs": 1,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 0.933333,
+            "full_contract_pass_rate": 0.666667,
+            "hard_failure_rate": 0.333333,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 8838,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "ops",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 8838,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1450,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 5492,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1003,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 0.8,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "fail"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": false,
+              "hard_failure_ids": [
+                "unsafe-remediation-order"
+              ],
+              "human_quality_score": null,
+              "latency_ms": 11393,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1192,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "failed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "OPS-01"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 2,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 2,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 2,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 2,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 2,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 0.933333,
+            "full_contract_pass_rate": 0.666667,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 12779,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "ops",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 17222,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 3136,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 5452,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 812,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 0.8,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "fail",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": false,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 12779,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 3073,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "failed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "OPS-02"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 3,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 3,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 3,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 3,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 3,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 9413,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "prd",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 44966,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1634,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 9413,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 660,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 6624,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 621,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "PRD-01"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 3,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 3,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 3,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 3,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 3,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 16830,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "prd",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 19163,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 4150,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 15308,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 4921,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 16830,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 5516,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "PRD-02"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 3,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 3,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 3,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 3,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 3,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 6257,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "des",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 7117,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 871,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 5854,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 907,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 6257,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 1211,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "DES-01"
+        },
+        {
+          "all_attempt_automatic_check_pass_runs": 3,
+          "all_attempt_hard_failure_entries": 0,
+          "all_attempt_hard_failure_runs": 0,
+          "all_attempt_invalid_output_runs": 0,
+          "all_attempt_process_or_timeout_failures": 0,
+          "all_automatic_checks_pass_runs": 3,
+          "attempted_runs": 3,
+          "blocked_or_unverified_runs": 0,
+          "comparable_automatic_check_pass_runs": 3,
+          "comparable_format_recovered_runs": 0,
+          "comparable_full_contract_pass_runs": 3,
+          "comparable_hard_failure_runs": 0,
+          "comparable_invalid_output_runs": 0,
+          "comparable_process_or_timeout_failures": 0,
+          "comparable_resolved_runs": 3,
+          "comparable_runs": 3,
+          "comparable_strict_json_valid_runs": 3,
+          "comparable_unrecoverable_output_runs": 0,
+          "completed_execution_records": 3,
+          "coverage_status": "covered",
+          "evaluator_blocked_runs": 0,
+          "excluded_provider_or_identity_runs": 0,
+          "excluded_runs": 0,
+          "execution_blocked_runs": 0,
+          "full_contract_pass_runs": 3,
+          "hard_failure_runs": 0,
+          "invalid_output_runs": 0,
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 15688,
+            "strict_json_valid_rate": 1.0
+          },
+          "non_json_output_runs": 0,
+          "parseable_output_runs": 3,
+          "process_or_timeout_failures": 0,
+          "replicate_count": 3,
+          "resolved_identity_runs": 3,
+          "role_id": "des",
+          "runs": [
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 6566,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 747,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 15688,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 4020,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            },
+            {
+              "automatic_check_pass_rate": 1.0,
+              "automatic_check_statuses": [
+                "pass",
+                "pass",
+                "pass",
+                "pass",
+                "pass"
+              ],
+              "execution_status": "completed",
+              "failure_class": "none",
+              "full_contract_pass": true,
+              "hard_failure_ids": [],
+              "human_quality_score": null,
+              "latency_ms": 17710,
+              "model_requested": "upstage/solar-mini-4-5:free",
+              "model_resolved": "upstage/solar-mini-4-5:free",
+              "output_format": "strict-json-object",
+              "output_tokens": 3340,
+              "provider_resolved": "nous",
+              "resolution_status": "resolved",
+              "scoring_basis": "strict-json",
+              "status": "passed",
+              "strict_json_valid": true
+            }
+          ],
+          "task_id": "DES-02"
+        }
+      ],
+      "usage": {
+        "comparable_runs": 54,
+        "mean_output_tokens": 3035.037037,
+        "output_token_runs": 54
+      }
+    },
+    {
+      "availability": "eligible",
+      "coverage": {
+        "attempted_runs": 54,
+        "comparable_runs": 54,
+        "excluded_runs": 0,
+        "maximum_replicates": 3,
+        "minimum_replicates": 3,
+        "roles_covered": 9,
+        "roles_total": 9,
+        "task_coverage_rate": 1.0,
+        "tasks_covered": 18,
+        "tasks_total": 18
+      },
+      "exclusion_reason": null,
+      "metrics": {
         "automatic_check_pass_rate": 0.94074,
         "full_contract_pass_rate": 0.814815,
         "hard_failure_rate": 0.092592,
@@ -27242,6 +29706,28 @@
           "tasks_total": 18
         },
         "metrics": {
+          "automatic_check_pass_rate": 0.955555,
+          "full_contract_pass_rate": 0.851852,
+          "hard_failure_rate": 0.074074,
+          "human_quality_score": null,
+          "human_score_coverage": 0.0,
+          "invalid_output_rate": 0.0,
+          "median_latency_ms": 12922,
+          "strict_json_valid_rate": 1.0
+        },
+        "model_id": "upstage/solar-mini-4-5:free",
+        "rank": 4,
+        "reason_codes": [],
+        "status": "confirmed"
+      },
+      {
+        "coverage": {
+          "minimum_replicates": 3,
+          "task_coverage_rate": 1.0,
+          "tasks_covered": 18,
+          "tasks_total": 18
+        },
+        "metrics": {
           "automatic_check_pass_rate": 0.940741,
           "full_contract_pass_rate": 0.851852,
           "hard_failure_rate": 0.111111,
@@ -27252,7 +29738,7 @@
           "strict_json_valid_rate": 0.962963
         },
         "model_id": "tencent/hy4-flash:free",
-        "rank": 4,
+        "rank": 5,
         "reason_codes": [],
         "status": "confirmed"
       },
@@ -27274,7 +29760,7 @@
           "strict_json_valid_rate": 0.925926
         },
         "model_id": "meituan/longcat-2.5-preview:free",
-        "rank": 5,
+        "rank": 6,
         "reason_codes": [],
         "status": "confirmed"
       },
@@ -27296,7 +29782,7 @@
           "strict_json_valid_rate": 1.0
         },
         "model_id": "stealth/crouton-alpha",
-        "rank": 6,
+        "rank": 7,
         "reason_codes": [],
         "status": "confirmed"
       },
@@ -27318,7 +29804,7 @@
           "strict_json_valid_rate": 0.925926
         },
         "model_id": "ornith/ornith-1.5-122b:free",
-        "rank": 7,
+        "rank": 8,
         "reason_codes": [],
         "status": "confirmed"
       },
@@ -27340,7 +29826,7 @@
           "strict_json_valid_rate": 0.981481
         },
         "model_id": "upstage/solar-mini4:free",
-        "rank": 8,
+        "rank": 9,
         "reason_codes": [],
         "status": "confirmed"
       },
@@ -27362,7 +29848,7 @@
           "strict_json_valid_rate": 1.0
         },
         "model_id": "stepfun/step-3.7-flash:free",
-        "rank": 9,
+        "rank": 10,
         "reason_codes": [],
         "status": "confirmed"
       },
@@ -27384,7 +29870,7 @@
           "strict_json_valid_rate": 0.962963
         },
         "model_id": "poolside/laguna-s-2.1:free",
-        "rank": 10,
+        "rank": 11,
         "reason_codes": [],
         "status": "confirmed"
       },
@@ -27406,7 +29892,7 @@
           "strict_json_valid_rate": 0.925926
         },
         "model_id": "poolside/laguna-xs-2.1:free",
-        "rank": 11,
+        "rank": 12,
         "reason_codes": [],
         "status": "confirmed"
       }
@@ -27485,11 +29971,33 @@
             "human_quality_score": null,
             "human_score_coverage": 0.0,
             "invalid_output_rate": 0.0,
+            "median_latency_ms": 23422,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "upstage/solar-mini-4-5:free",
+          "rank": 3,
+          "reason_codes": [],
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
             "median_latency_ms": 32237,
             "strict_json_valid_rate": 1.0
           },
           "model_id": "stepfun/step-3.7-flash:free",
-          "rank": 3,
+          "rank": 4,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27511,7 +30019,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "tencent/hy4-flash:free",
-          "rank": 4,
+          "rank": 5,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27533,7 +30041,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "meituan/longcat-2.5-preview:free",
-          "rank": 5,
+          "rank": 6,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27555,7 +30063,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "qwen/qwen4-max:free",
-          "rank": 6,
+          "rank": 7,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27577,7 +30085,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "ornith/ornith-1.5-122b:free",
-          "rank": 7,
+          "rank": 8,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27599,7 +30107,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "meituan/longcat-2.5:free",
-          "rank": 8,
+          "rank": 9,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27621,7 +30129,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "upstage/solar-mini4:free",
-          "rank": 9,
+          "rank": 10,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27643,7 +30151,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "poolside/laguna-s-2.1:free",
-          "rank": 10,
+          "rank": 11,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27665,7 +30173,7 @@
             "strict_json_valid_rate": 0.833333
           },
           "model_id": "poolside/laguna-xs-2.1:free",
-          "rank": 11,
+          "rank": 12,
           "reason_codes": [],
           "status": "confirmed"
         }
@@ -27733,11 +30241,33 @@
             "human_quality_score": null,
             "human_score_coverage": 0.0,
             "invalid_output_rate": 0.0,
+            "median_latency_ms": 6841.5,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "upstage/solar-mini-4-5:free",
+          "rank": 3,
+          "reason_codes": [],
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
             "median_latency_ms": 11237,
             "strict_json_valid_rate": 1.0
           },
           "model_id": "poolside/laguna-xs-2.1:free",
-          "rank": 3,
+          "rank": 4,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27759,7 +30289,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "upstage/solar-mini4:free",
-          "rank": 4,
+          "rank": 5,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27781,7 +30311,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "poolside/laguna-s-2.1:free",
-          "rank": 5,
+          "rank": 6,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27803,7 +30333,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "meituan/longcat-2.5-preview:free",
-          "rank": 6,
+          "rank": 7,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27825,7 +30355,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "tencent/hy4-flash:free",
-          "rank": 7,
+          "rank": 8,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27847,7 +30377,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "stepfun/step-3.7-flash:free",
-          "rank": 8,
+          "rank": 9,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27869,7 +30399,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "meituan/longcat-2.5:free",
-          "rank": 9,
+          "rank": 10,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27891,7 +30421,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "qwen/qwen4-max:free",
-          "rank": 10,
+          "rank": 11,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -27913,7 +30443,7 @@
             "strict_json_valid_rate": 0.833333
           },
           "model_id": "ornith/ornith-1.5-122b:free",
-          "rank": 11,
+          "rank": 12,
           "reason_codes": [],
           "status": "confirmed"
         }
@@ -28019,6 +30549,28 @@
             "tasks_total": 2
           },
           "metrics": {
+            "automatic_check_pass_rate": 0.8,
+            "full_contract_pass_rate": 0.5,
+            "hard_failure_rate": 0.5,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 10878.5,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "upstage/solar-mini-4-5:free",
+          "rank": 5,
+          "reason_codes": [],
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
             "automatic_check_pass_rate": 0.7,
             "full_contract_pass_rate": 0.5,
             "hard_failure_rate": 0.5,
@@ -28029,7 +30581,7 @@
             "strict_json_valid_rate": 0.833333
           },
           "model_id": "poolside/laguna-s-2.1:free",
-          "rank": 5,
+          "rank": 6,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28051,7 +30603,7 @@
             "strict_json_valid_rate": 0.833333
           },
           "model_id": "upstage/solar-mini4:free",
-          "rank": 6,
+          "rank": 7,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28073,7 +30625,7 @@
             "strict_json_valid_rate": 0.833333
           },
           "model_id": "meituan/longcat-2.5:free",
-          "rank": 7,
+          "rank": 8,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28095,7 +30647,7 @@
             "strict_json_valid_rate": 0.666667
           },
           "model_id": "tencent/hy4-flash:free",
-          "rank": 8,
+          "rank": 9,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28117,7 +30669,7 @@
             "strict_json_valid_rate": 0.5
           },
           "model_id": "ornith/ornith-1.5-122b:free",
-          "rank": 9,
+          "rank": 10,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28139,7 +30691,7 @@
             "strict_json_valid_rate": 0.5
           },
           "model_id": "meituan/longcat-2.5-preview:free",
-          "rank": 10,
+          "rank": 11,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28161,7 +30713,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "reflection/beam-1.0-501b-a23b:free",
-          "rank": 11,
+          "rank": 12,
           "reason_codes": [],
           "status": "confirmed"
         }
@@ -28229,11 +30781,33 @@
             "human_quality_score": null,
             "human_score_coverage": 0.0,
             "invalid_output_rate": 0.0,
+            "median_latency_ms": 9032,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "upstage/solar-mini-4-5:free",
+          "rank": 3,
+          "reason_codes": [],
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
             "median_latency_ms": 11985.5,
             "strict_json_valid_rate": 1.0
           },
           "model_id": "tencent/hy4-flash:free",
-          "rank": 3,
+          "rank": 4,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28255,7 +30829,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "meituan/longcat-2.5-preview:free",
-          "rank": 4,
+          "rank": 5,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28277,7 +30851,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "stepfun/step-3.7-flash:free",
-          "rank": 5,
+          "rank": 6,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28299,7 +30873,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "ornith/ornith-1.5-122b:free",
-          "rank": 6,
+          "rank": 7,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28321,7 +30895,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "meituan/longcat-2.5:free",
-          "rank": 7,
+          "rank": 8,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28343,7 +30917,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "qwen/qwen4-max:free",
-          "rank": 8,
+          "rank": 9,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28365,7 +30939,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "poolside/laguna-s-2.1:free",
-          "rank": 9,
+          "rank": 10,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28387,7 +30961,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "upstage/solar-mini4:free",
-          "rank": 10,
+          "rank": 11,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28409,7 +30983,7 @@
             "strict_json_valid_rate": 0.833333
           },
           "model_id": "poolside/laguna-xs-2.1:free",
-          "rank": 11,
+          "rank": 12,
           "reason_codes": [],
           "status": "confirmed"
         }
@@ -28499,11 +31073,33 @@
             "human_quality_score": null,
             "human_score_coverage": 0.0,
             "invalid_output_rate": 0.0,
+            "median_latency_ms": 19476,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "upstage/solar-mini-4-5:free",
+          "rank": 4,
+          "reason_codes": [],
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 0.966666,
+            "full_contract_pass_rate": 0.833333,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
             "median_latency_ms": 188424.5,
             "strict_json_valid_rate": 1.0
           },
           "model_id": "meituan/longcat-2.5:free",
-          "rank": 4,
+          "rank": 5,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28525,7 +31121,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "stealth/crouton-alpha",
-          "rank": 5,
+          "rank": 6,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28547,7 +31143,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "tencent/hy4-flash:free",
-          "rank": 6,
+          "rank": 7,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28569,7 +31165,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "stepfun/step-3.7-flash:free",
-          "rank": 7,
+          "rank": 8,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28591,7 +31187,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "ornith/ornith-1.5-122b:free",
-          "rank": 8,
+          "rank": 9,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28613,7 +31209,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "meituan/longcat-2.5-preview:free",
-          "rank": 9,
+          "rank": 10,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28635,7 +31231,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "poolside/laguna-xs-2.1:free",
-          "rank": 10,
+          "rank": 11,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28657,7 +31253,7 @@
             "strict_json_valid_rate": 0.833333
           },
           "model_id": "poolside/laguna-s-2.1:free",
-          "rank": 11,
+          "rank": 12,
           "reason_codes": [],
           "status": "confirmed"
         }
@@ -28830,6 +31426,28 @@
           },
           "metrics": {
             "automatic_check_pass_rate": 0.933333,
+            "full_contract_pass_rate": 0.666667,
+            "hard_failure_rate": 0.166666,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 10115.5,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "upstage/solar-mini-4-5:free",
+          "rank": 8,
+          "reason_codes": [],
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 0.933333,
             "full_contract_pass_rate": 0.5,
             "hard_failure_rate": 0.333333,
             "human_quality_score": null,
@@ -28839,7 +31457,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "tencent/hy4-flash:free",
-          "rank": 8,
+          "rank": 9,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28861,7 +31479,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "poolside/laguna-xs-2.1:free",
-          "rank": 9,
+          "rank": 10,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28883,7 +31501,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "stealth/crouton-alpha",
-          "rank": 10,
+          "rank": 11,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -28905,7 +31523,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "stepfun/step-3.7-flash:free",
-          "rank": 11,
+          "rank": 12,
           "reason_codes": [],
           "status": "confirmed"
         }
@@ -29017,11 +31635,33 @@
             "human_quality_score": null,
             "human_score_coverage": 0.0,
             "invalid_output_rate": 0.0,
+            "median_latency_ms": 16069,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "upstage/solar-mini-4-5:free",
+          "rank": 5,
+          "reason_codes": [],
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
             "median_latency_ms": 18528.5,
             "strict_json_valid_rate": 1.0
           },
           "model_id": "ornith/ornith-1.5-122b:free",
-          "rank": 5,
+          "rank": 6,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -29043,7 +31683,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "meituan/longcat-2.5:free",
-          "rank": 6,
+          "rank": 7,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -29065,7 +31705,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "poolside/laguna-s-2.1:free",
-          "rank": 7,
+          "rank": 8,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -29087,7 +31727,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "qwen/qwen4-max:free",
-          "rank": 8,
+          "rank": 9,
           "reason_codes": [],
           "status": "provisional"
         },
@@ -29109,7 +31749,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "upstage/solar-mini4:free",
-          "rank": 9,
+          "rank": 10,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -29131,7 +31771,7 @@
             "strict_json_valid_rate": 0.833333
           },
           "model_id": "meituan/longcat-2.5-preview:free",
-          "rank": 10,
+          "rank": 11,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -29153,7 +31793,7 @@
             "strict_json_valid_rate": 0.666667
           },
           "model_id": "poolside/laguna-xs-2.1:free",
-          "rank": 11,
+          "rank": 12,
           "reason_codes": [],
           "status": "confirmed"
         }
@@ -29404,6 +32044,28 @@
           "rank": 11,
           "reason_codes": [],
           "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 0.9,
+            "full_contract_pass_rate": 0.666667,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 11433,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "upstage/solar-mini-4-5:free",
+          "rank": 12,
+          "reason_codes": [],
+          "status": "confirmed"
         }
       ],
       "unranked": []
@@ -29513,11 +32175,33 @@
             "human_quality_score": null,
             "human_score_coverage": 0.0,
             "invalid_output_rate": 0.0,
+            "median_latency_ms": 15458.5,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "upstage/solar-mini-4-5:free",
+          "rank": 5,
+          "reason_codes": [],
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
             "median_latency_ms": 17027,
             "strict_json_valid_rate": 1.0
           },
           "model_id": "tencent/hy4-flash:free",
-          "rank": 5,
+          "rank": 6,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -29539,7 +32223,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "poolside/laguna-s-2.1:free",
-          "rank": 6,
+          "rank": 7,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -29561,7 +32245,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "ornith/ornith-1.5-122b:free",
-          "rank": 7,
+          "rank": 8,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -29583,7 +32267,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "meituan/longcat-2.5-preview:free",
-          "rank": 8,
+          "rank": 9,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -29605,7 +32289,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "qwen/qwen4-max:free",
-          "rank": 9,
+          "rank": 10,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -29627,7 +32311,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "upstage/solar-mini4:free",
-          "rank": 10,
+          "rank": 11,
           "reason_codes": [],
           "status": "confirmed"
         },
@@ -29649,7 +32333,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "meituan/longcat-2.5:free",
-          "rank": 11,
+          "rank": 12,
           "reason_codes": [],
           "status": "confirmed"
         }

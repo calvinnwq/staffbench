@@ -149,6 +149,11 @@ def load_reports(reports_dir: Path) -> list[dict]:
             or any(not isinstance(s, str) or not re.fullmatch(r"[a-z][a-z0-9-]*", s) for s in reasoning)
             or len(reasoning) != len(set(reasoning))):
             raise BuildError(f"{path}: reasoning must be a setting or a list of distinct setting IDs")
+        if "model_run_dates" in report:
+            dates = report["model_run_dates"]
+            if (not isinstance(dates, dict) or dates.keys() != report["models"].keys()
+                or any(not isinstance(day, str) or not day.strip() for day in dates.values())):
+                raise BuildError(f"{path}: model_run_dates must label every model ID with its run date")
         not_free = report.get("not_free_as_of", {})
         if not isinstance(not_free, dict):
             raise BuildError(f"{path}: not_free_as_of must be an object mapping display names to dates")
@@ -260,7 +265,7 @@ def attach_results(reports: list[dict], ledger: dict, overrides: dict[str, Path]
 def load_question_catalog(results_dir: Path) -> dict:
     path = results_dir / "model-facing-inputs.json"
     if not path.exists():
-        return {"reference": None, "releases": {}}
+        return {"reference": None, "ranking_scorer": None, "releases": {}}
     catalog = read_json(path, "model-facing input fingerprints")
 
     def fingerprint(value):
@@ -272,6 +277,9 @@ def load_question_catalog(results_dir: Path) -> dict:
                or not isinstance(entry.get("evaluator"), str) or not entry["evaluator"].strip()
                for lock, entry in catalog["releases"].items())):
         raise BuildError("invalid model-facing input fingerprint catalog")
+    scorer = catalog.get("ranking_scorer")
+    if not fingerprint(scorer) or catalog["releases"].get(scorer, {}).get("questions") != catalog["reference"]:
+        raise BuildError("ranking scorer must be sealed against the reference questions")
     return catalog
 
 
@@ -365,7 +373,7 @@ class Site:
 <main id="main" class="wrap">
   <section id="reports" class="sec">
     <div class="sec-h"><span class="no">01</span><div><h2>Reports</h2>
-      <p>A report is one comparison: one pool of models, one test setup, one set of run dates. Compare models within a report; results from different benchmark versions are not directly comparable. See <a href="all-results/">All results</a> for a side-by-side view of reports that used the same questions.</p></div></div>
+      <p>Each report covers its own model pool and test setup. Results on the same questions are comparable when scored the same way. <a href="all-results/">All results</a> ranks those results together. Report 01 used different questions.</p></div></div>
     <ol class="reps">{"".join(cards)}</ol>
   </section>
   <section id="how" class="sec">
@@ -638,13 +646,10 @@ class Site:
         root = "../"
         rows, excluded = all_results.collect(self.reports, self.roles, catalog)
         sources = {m["number"]: m["source"] for m in rows}
-        scorers = sorted({m["evaluator"] for m in rows})
-        scoring = ", ".join(E(s) for s in scorers) or "No matching published results"
-        scoring_sentence = " The same checks scored their answers." if len(scorers) == 1 else ""
-        deck = (f"The models answered the same questions.{scoring_sentence} Benchmark versions, request paths and "
-                "requested reasoning settings differ. <strong>This is a side-by-side view of published results, "
-                "not a new benchmark run or an official ranking.</strong>" if rows else
-                "No published results have a verified match for this set of questions.")
+        scoring = E(rows[0]["evaluator"]) if rows else "No matching published results"
+        deck = ("<strong>One ranking for results on the same questions and scorer.</strong> The run conditions "
+                "still differ, including requested reasoning effort and how requests reached each model." if rows else
+                "No published results match both the questions and the ranking scorer.")
         scope = (("Published settings", str(len(rows))),
                  ("Source reports", ", ".join(sources[n] for n in sorted(sources)) or "None yet"),
                  ("Scoring", scoring))
@@ -654,7 +659,8 @@ class Site:
         if rows:
             main = self.report_section("standings", "01", "The standings",
                 "A full pass means the answer passed every automatic check with no serious mistake. "
-                "Bars show the observed full-pass rate; lower hard-failure rates break ties.", all_results.standings(rows))
+                "Ranked by observed full-pass rate, then lower hard-failure rate. Identical scores sort by report, model and effort.",
+                all_results.standings(rows))
             cards = self.role_cards(all_results.role_rows(rows, self.roles), root, {}, comparison=True)
             main += self.report_section("roles", "02", "Role by role",
                 "Each bar shows full passes out of comparable attempts for that role, usually six. "
@@ -672,13 +678,13 @@ class Site:
         if excluded:
             prov.append(("Not included", f'<ul class="excluded">{"".join(excluded)}</ul>'))
         main += self.method_section("04" if rows else "01", "Method and notes",
-                                   "This page reads the current published results. No runs were added and no scores were combined.", prov)
+                                   "The ranking uses the published scores without pooling attempts across settings or reports.", prov)
         return self.report_layout(title=f"All results &middot; {BRAND}",
-                                  description="Published StaffBench results on the same questions, side by side.",
+                                  description="Combined ranking of published StaffBench results on the same questions and scorer.",
                                   path="all-results/", root=root,
-                                  bar=("All results", "Published results, side by side", ""),
-                                  kicker="Same questions · Different run conditions",
-                                  headline=emphasis("How do *free* models measure up against the frontier?"),
+                                  bar=("All results", "Combined ranking", ""),
+                                  kicker="Same questions · Same scoring",
+                                  headline=emphasis("How do the published model settings *rank*?"),
                                   deck=deck, scope=scope, nav=nav, main=main,
                                   footer="These published results describe different run conditions. Read each source report for its own comparison.")
 
