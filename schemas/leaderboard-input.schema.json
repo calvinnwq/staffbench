@@ -29,6 +29,7 @@
         "required": ["run_id", "record_path"],
         "properties": {
           "run_id": {"type": "string", "minLength": 1},
+          "reasoning": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
           "record_path": {"type": "string", "minLength": 1}
         }
       }

@@ -61,22 +61,41 @@ def frontier(models: list[dict]) -> list[dict]:
     return front
 
 
-def summarize(board: dict, task_ids: list[str], roles: list[dict], names: dict[str, str]) -> dict:
+def reasoning_label(setting: str) -> str:
+    return "extra-high" if setting == "xhigh" else setting
+
+
+def summarize(board: dict, task_ids: list[str], roles: list[dict], names: dict[str, str],
+              reasoning: str | list[str] | None = None) -> dict:
     """Derive every number the report page shows from one leaderboard."""
-    ranked = {r["model_id"]: r["rank"] for r in board["overall"]["ranked"]}
-    by_id = {m["model_id"]: m for m in board["models"]}
+    def key(row):
+        return row["model_id"], row.get("reasoning", "")
+
+    ranks = board["overall"]["ranked"]
+    if isinstance(reasoning, list):
+        if any(row.get("reasoning") not in reasoning for row in board["models"] + ranks) or set(reasoning) != {
+            row["reasoning"] for row in board["models"]
+        }:
+            raise DataError("results reasoning settings do not match the report config")
+    elif any("reasoning" in row for row in board["models"] + ranks):
+        raise DataError("results with per-model reasoning require a list of report settings")
+    ranked = {key(row): row["rank"] for row in ranks}
+    by_id = {key(row): row for row in board["models"]}
+    if len(ranked) != len(ranks) or len(by_id) != len(board["models"]):
+        raise DataError("results repeat a model and reasoning setting")
     if not ranked:
         raise DataError("results rank no models")
     absent = sorted(set(ranked) - set(by_id))
     if absent:
         raise DataError(f"ranked models missing from the model list: {absent}")
-    unnamed = sorted(set(by_id) - set(names))
+    unnamed = sorted({model_id for model_id, _ in by_id} - set(names))
     if unnamed:
         raise DataError(f"report config has no display name for: {unnamed}")
 
     models = []
-    for model_id in sorted(ranked, key=lambda i: (ranked[i], i)):
-        src = by_id[model_id]
+    for identity in sorted(ranked, key=lambda i: (ranked[i], i)):
+        model_id, setting = identity
+        src = by_id[identity]
         cells = _cells(src, task_ids)
         rates = [k / n if n else 0.0 for _, k, n in cells]
         metrics = src["metrics"]
@@ -85,9 +104,9 @@ def summarize(board: dict, task_ids: list[str], roles: list[dict], names: dict[s
             raise DataError(f"{model_id}: full_contract_pass_rate {rate} is not the mean of its per-task pass rates")
         latency = metrics.get("median_latency_ms")
         models.append({
-            "id": model_id,
-            "name": names[model_id],
-            "rank": ranked[model_id],
+            "id": identity,
+            "name": names[model_id] + (f" · {reasoning_label(setting)}" if setting else ""),
+            "rank": ranked[identity],
             "status": src["status"],
             "rate": rate,
             "cells": cells,
@@ -127,10 +146,11 @@ def summarize(board: dict, task_ids: list[str], roles: list[dict], names: dict[s
         role_rows[role["id"]] = [r[:3] for r in rows]
 
     left_out = []
-    for model_id in sorted(set(by_id) - set(ranked)):
-        src = by_id[model_id]
+    for identity in sorted(set(by_id) - set(ranked)):
+        model_id, setting = identity
+        src = by_id[identity]
         reason = src.get("exclusion_reason") or "; ".join(src.get("reason_codes") or []) or "not ranked"
-        left_out.append((names[model_id], reason))
+        left_out.append((names[model_id] + (f" · {reasoning_label(setting)}" if setting else ""), reason))
 
     for m in models:
         del m["_rates"], m["_replicates"]

@@ -34,15 +34,15 @@
     },
     "leaderboard_builder": {
       "path": "scripts/build_leaderboard.py",
-      "sha256": "sha256:79b8d5a7bae6330bbe10483e5f79b5a6de1bdfa0d1b6e9109df532005738c48c"
+      "sha256": "sha256:7e22931ddd7850f674b42e20bbde988a9900136d4f104337f60cf7929c3f6279"
     },
     "leaderboard_input_schema": {
       "path": "schemas/leaderboard-input.schema.json",
-      "sha256": "sha256:ebe68ac5fd39662133e866077f5f3705c743db63a7a96e9ebf590826f35e32ed"
+      "sha256": "sha256:8ef5d2aa3244c7baa74b63d668ab85d778e8b06073cffce3bf7d24f29a4c7cfa"
     },
     "leaderboard_output_schema": {
       "path": "schemas/leaderboard-output.schema.json",
-      "sha256": "sha256:5ded0b73a4b3e2a7d6a066cdddf03f61f546c0aa7bc9145f4926df553d77394b"
+      "sha256": "sha256:d06c5def3b77469c30c35097975eaa3c2affb8617055f12847114ab9f0292f26"
     },
     "leaderboard_policy": {
       "path": "data/leaderboard-policy.json",
@@ -58,11 +58,11 @@
     },
     "matrix_runner": {
       "path": "scripts/run_leaderboard_matrix.py",
-      "sha256": "sha256:acc8823c6ee73092e71170ea8afc51183c71e8b4976e22aae0001af543376c80"
+      "sha256": "sha256:03d1715f9ded51beb8b8b6ce52349ef73b6f037402cb69ee9d094e3b474e808c"
     },
     "model_roster_schema": {
       "path": "schemas/model-roster.schema.json",
-      "sha256": "sha256:27ebae8954529fde8cfaabed64d01ff1819c0b57e911d09fa07d5f78690247f0"
+      "sha256": "sha256:fa0135c16ef4bacbc07efc1def935e9a60a6394cbef64199154ffed3e8ea8108"
     },
     "model_runner": {
       "path": "scripts/run_task_model.py",

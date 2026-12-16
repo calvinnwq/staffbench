@@ -38,6 +38,7 @@
         ],
         "properties": {
           "model_id": {"type": "string", "minLength": 1},
+          "reasoning": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
           "requested_model_id": {"type": "string", "minLength": 1},
           "resolved_model_id": {"type": "string", "minLength": 1},
           "provider_requested": {"type": "string", "minLength": 1},

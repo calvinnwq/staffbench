@@ -7,9 +7,9 @@ from pathlib import Path
 import sys
 
 try:
-    from build_leaderboard import LeaderboardInputError, _load_input, _load_json, _write_json
+    from build_leaderboard import LeaderboardInputError, _load_input, _load_json, _model_key, _write_json
 except ImportError:  # pragma: no cover - package-style import
-    from scripts.build_leaderboard import LeaderboardInputError, _load_input, _load_json, _write_json
+    from scripts.build_leaderboard import LeaderboardInputError, _load_input, _load_json, _model_key, _write_json
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,6 +48,8 @@ def combine_inputs(root: Path, input_paths: list[Path], *,
                             'input_path': path.resolve().relative_to(root.resolve()).as_posix()})
             source_paths.update([path.resolve(), (root / manifest['roster_path']).resolve()])
             source_paths.update((root / run['record_path']).resolve() for run in manifest['runs'])
+            source_paths.update((root / run['record_path']).with_name('trial.json').resolve()
+                                for run in manifest['runs'] if 'reasoning' in run)
     first, _ = manifests[0]
     output = {key: first[key] for key in ('schema_version', 'benchmark_id', 'benchmark_version', 'snapshot_id')}
     output['roster_path'] = min(manifest['roster_path'] for manifest, _ in manifests)
@@ -80,11 +82,13 @@ def combine_inputs(root: Path, input_paths: list[Path], *,
         models = {}
         for _, roster in manifests:
             for model in roster['models']:
-                model_id = model['model_id']
-                if model_id in models and model != models[model_id]:
-                    raise LeaderboardInputError(f'conflicting roster model {model_id!r}')
-                models[model_id] = model
-        requested = [model['requested_model_id'] for model in models.values()]
+                key = _model_key(model)
+                if key in models and model != models[key]:
+                    raise LeaderboardInputError(f'conflicting roster model {key!r}')
+                models[key] = model
+        if len({bool(setting) for _, setting in models}) > 1:
+            raise LeaderboardInputError('combined roster must declare reasoning for every entry or none')
+        requested = [_model_key(model, 'requested_model_id') for model in models.values()]
         if len(requested) != len(set(requested)):
             raise LeaderboardInputError('combined roster contains duplicate requested model ID')
         roster = {key: manifests[0][1][key] for key in ('schema_version', 'benchmark_id', 'benchmark_version')}

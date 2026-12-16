@@ -326,6 +326,10 @@ def _load_ledger(
     return ordered_tasks, role_tasks, task_role
 
 
+def _model_key(row: dict[str, Any], id_field: str = "model_id") -> tuple[str, str]:
+    return row[id_field], row.get("reasoning", "")
+
+
 def _load_roster(path: Path, benchmark_id: str, benchmark_version: str, schema_path: Path) -> dict[str, Any]:
     roster = _load_json(path, "model roster")
     if not isinstance(roster, dict):
@@ -340,19 +344,23 @@ def _load_roster(path: Path, benchmark_id: str, benchmark_version: str, schema_p
     models = roster.get("models")
     if not isinstance(models, list) or not models:
         raise LeaderboardInputError("roster.models must be a non-empty array")
-    seen: set[str] = set()
-    seen_requested: set[str] = set()
+    if any("reasoning" in model for model in models) and not all("reasoning" in model for model in models):
+        raise LeaderboardInputError("roster must declare reasoning for every entry or none")
+    seen: set[tuple[str, str]] = set()
+    seen_requested: set[tuple[str, str]] = set()
     for index, model in enumerate(models):
         if not isinstance(model, dict):
             raise LeaderboardInputError(f"roster.models[{index}] must be an object")
         model_id = _required_string(model.get("model_id"), f"roster.models[{index}].model_id")
-        if model_id in seen:
-            raise LeaderboardInputError(f"roster contains duplicate model ID {model_id!r}")
-        seen.add(model_id)
+        key = _model_key(model)
+        if key in seen:
+            raise LeaderboardInputError(f"roster contains duplicate model ID and setting {key!r}")
+        seen.add(key)
         requested = _required_string(model.get("requested_model_id"), f"roster.models[{index}].requested_model_id")
-        if requested in seen_requested:
-            raise LeaderboardInputError(f"roster contains duplicate requested model ID {requested!r}")
-        seen_requested.add(requested)
+        requested_key = _model_key(model, "requested_model_id")
+        if requested_key in seen_requested:
+            raise LeaderboardInputError(f"roster contains duplicate requested model ID and setting {requested_key!r}")
+        seen_requested.add(requested_key)
         resolved = _required_string(model.get("resolved_model_id"), f"roster.models[{index}].resolved_model_id")
         availability = _required_string(model.get("availability"), f"roster.models[{index}].availability")
         if availability not in VALID_AVAILABILITY:
@@ -400,7 +408,10 @@ def _load_input(
             raise LeaderboardInputError(f"input contains duplicate record path {record_path!r}")
         seen_run_ids.add(run_id)
         seen_paths.add(record_path)
-        run_refs.append({"run_id": run_id, "record_path": record_path})
+        ref = {"run_id": run_id, "record_path": record_path}
+        if "reasoning" in item:
+            ref["reasoning"] = item["reasoning"]
+        run_refs.append(ref)
     run_refs.sort(key=lambda item: (item["run_id"], item["record_path"]))
     manifest = dict(manifest)
     manifest["snapshot_id"] = snapshot_id
@@ -611,6 +622,19 @@ def _trusted_task_bindings(task_ids: Iterable[str]) -> dict[str, dict[str, str]]
         raise LeaderboardInputError(f"sealed benchmark release could not be verified ({exc})") from exc
 
 
+def _verify_trial_reasoning(root: Path, path: Path, record: dict, reasoning: str) -> None:
+    # Reasoning was captured by the runner in trial.json, not in the scored record.
+    trial_path = _relative_path(root, path.with_name("trial.json").relative_to(root.resolve()).as_posix(),
+                                "trial metadata")
+    trial = _load_json(trial_path, "trial metadata")
+    expected = {k: record[k] for k in ("run_id", "task_id", "started_at", "completed_at")}
+    expected.update(provider=record["provider_requested"], model_input_fingerprint=record["input_fingerprint"])
+    if not isinstance(trial, dict) or any(trial.get(k) != v for k, v in expected.items()):
+        raise LeaderboardInputError(f"run {record['run_id']} is not bound to its recorded trial metadata")
+    if trial.get("reasoning") != reasoning:
+        raise LeaderboardInputError(f"run {record['run_id']} recorded reasoning differs from its roster entry")
+
+
 def _load_records(
     manifest: dict[str, Any],
     roster: dict[str, Any],
@@ -620,8 +644,8 @@ def _load_records(
     policy: dict[str, Any],
     trusted_bindings: dict[str, dict[str, str]] | None,
 ) -> list[dict[str, Any]]:
-    roster_by_id = {model["model_id"]: model for model in roster["models"]}
-    roster_by_requested = {model["requested_model_id"]: model for model in roster["models"]}
+    roster_by_id = {_model_key(model): model for model in roster["models"]}
+    roster_by_requested = {_model_key(model, "requested_model_id"): model for model in roster["models"]}
     records: list[dict[str, Any]] = []
     release_lock: str | None = None
     seen_raw_references: set[str] = set()
@@ -659,10 +683,12 @@ def _load_records(
         elif record.get("release_lock_fingerprint") != release_lock:
             raise LeaderboardInputError("selected run records use different release-lock fingerprints")
         model_id, resolved = _record_model_id(record)
-        roster_model = roster_by_id.get(model_id) if resolved else roster_by_requested.get(model_id)
+        reasoning = ref.get("reasoning", "")
+        key = (model_id, reasoning)
+        roster_model = (roster_by_id if resolved else roster_by_requested).get(key)
         if roster_model is None:
             raise LeaderboardInputError(
-                f"run {ref['run_id']} identity {model_id!r} is absent from the roster; update the roster before onboarding it"
+                f"run {ref['run_id']} identity and setting {key!r} is absent from the roster; update the roster before onboarding it"
             )
         if roster_model["requested_model_id"] != record.get("model_requested"):
             raise LeaderboardInputError(f"run {ref['run_id']} requested identity differs from its roster record")
@@ -671,6 +697,8 @@ def _load_records(
         if record.get("provider_resolved") != roster_model.get("provider_resolved"):
             if roster_model["availability"] != "excluded" and resolved:
                 raise LeaderboardInputError(f"run {ref['run_id']} resolved provider differs from its roster record")
+        if reasoning:
+            _verify_trial_reasoning(root, path, record, reasoning)
         raw_path = _relative_path(root, record.get("raw_output_reference"), f"run {ref['run_id']} raw output")
         raw_fingerprint = _required_string(record.get("raw_output_fingerprint"), f"run {ref['run_id']} raw output fingerprint")
         if raw_fingerprint != _file_fingerprint(raw_path):
@@ -680,7 +708,7 @@ def _load_records(
             raise LeaderboardInputError(f"duplicate raw output reference {raw_reference!r}")
         seen_raw_references.add(raw_reference)
         record = dict(record)
-        record["_model_id"] = roster_model["model_id"]
+        record["_model_key"] = _model_key(roster_model)
         # An excluded roster entity stays visible, but never contributes to
         # comparable quality metrics even if an old run resolved its identity.
         record["_identity_resolved"] = resolved and roster_model["availability"] == "eligible"
@@ -1012,6 +1040,7 @@ def _model_entry(
     overall_view = _scope_view(ordered_tasks, require_complete=require_complete_overall_coverage)
     return {
         "model_id": model["model_id"],
+        **({"reasoning": model["reasoning"]} if "reasoning" in model else {}),
         "requested_model_id": model["requested_model_id"],
         "resolved_model_id": model["resolved_model_id"],
         "provider": model["provider_resolved"],
@@ -1047,7 +1076,7 @@ def _ranking_key(entry: dict[str, Any]) -> tuple[Any, ...]:
         metrics["hard_failure_rate"] if metrics["hard_failure_rate"] is not None else math.inf,
         metrics["invalid_output_rate"] if metrics["invalid_output_rate"] is not None else math.inf,
         metrics["median_latency_ms"] if metrics["median_latency_ms"] is not None else math.inf,
-        entry["model_id"],
+        _model_key(entry),
     )
 
 
@@ -1070,6 +1099,7 @@ def _ranking_view(entries: list[dict[str, Any]], scope: str) -> dict[str, Any]:
             view = entry["roles"][scope]
         row = {
             "model_id": entry["model_id"],
+            **({"reasoning": entry["reasoning"]} if "reasoning" in entry else {}),
             "status": view["status"],
             "reason_codes": view["reason_codes"],
             "coverage": {
@@ -1090,7 +1120,7 @@ def _ranking_view(entries: list[dict[str, Any]], scope: str) -> dict[str, Any]:
     for rank, row in enumerate(candidates, start=1):
         row["rank"] = rank
     for collection in (unranked, excluded):
-        collection.sort(key=lambda item: item["model_id"])
+        collection.sort(key=_model_key)
     return {"ranked": candidates, "unranked": unranked, "excluded": excluded}
 
 
@@ -1193,14 +1223,13 @@ def build_leaderboard(
     fixtures: dict[str, Any] = {}
     for record in records:
         _apply_output_scoring(record, record["_raw_output_path"], fixtures)
-    roster_by_id = {model["model_id"]: model for model in roster["models"]}
-    records_by_model: dict[str, list[dict[str, Any]]] = {model_id: [] for model_id in roster_by_id}
+    records_by_model: dict[tuple[str, str], list[dict[str, Any]]] = {_model_key(m): [] for m in roster["models"]}
     for record in records:
-        records_by_model[record["_model_id"]].append(record)
+        records_by_model[record["_model_key"]].append(record)
     entries = [
         _model_entry(
             roster_model,
-            records_by_model[model_id],
+            records_by_model[_model_key(roster_model)],
             ordered_tasks,
             role_tasks,
             task_role,
@@ -1208,9 +1237,9 @@ def build_leaderboard(
             policy["coverage"]["confirmed_min_replicates_per_task"],
             policy["publication"]["score_publishable_requires_complete_overall_coverage"],
         )
-        for model_id, roster_model in roster_by_id.items()
+        for roster_model in roster["models"]
     ]
-    entries.sort(key=lambda item: item["model_id"])
+    entries.sort(key=_model_key)
     overall = _ranking_view(entries, "overall")
     role_views = {role_id: _ranking_view(entries, role_id) for role_id in role_tasks}
     all_run_metrics = [_run_metrics(record) for record in records]
@@ -1224,14 +1253,14 @@ def build_leaderboard(
     # runner never schedules them, so they contribute no planned cells and no
     # launch failures. A launch failure is an eligible model/task cell with no
     # run record at all.
-    eligible_model_ids = {
-        model["model_id"] for model in roster["models"] if model["availability"] == "eligible"
+    eligible_model_keys = {
+        _model_key(model) for model in roster["models"] if model["availability"] == "eligible"
     }
-    planned_cells = len(eligible_model_ids) * len(ordered_tasks)
+    planned_cells = len(eligible_model_keys) * len(ordered_tasks)
     observed_cells = {
-        (record["_model_id"], record["task_id"])
+        (record["_model_key"], record["task_id"])
         for record in records
-        if record["_model_id"] in eligible_model_ids
+        if record["_model_key"] in eligible_model_keys
     }
     launch_failures = planned_cells - len(observed_cells)
     all_hard_failure_runs = sum(item["hard_failure"] for item in all_run_metrics)

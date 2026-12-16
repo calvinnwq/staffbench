@@ -53,6 +53,7 @@
         "required": ["model_id", "status", "availability", "task_cells"],
         "properties": {
           "model_id": {"type": "string", "minLength": 1},
+          "reasoning": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
           "status": {"type": "string", "enum": ["provisional", "confirmed", "unranked", "excluded"]},
           "availability": {"type": "string", "enum": ["eligible", "excluded"]},
           "task_cells": {

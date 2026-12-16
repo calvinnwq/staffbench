@@ -235,6 +235,65 @@ def _run_builder(
 
 
 class LeaderboardTests(unittest.TestCase):
+    def _setting_input(self, root, settings=("high", "medium")):
+        model_id = "model-a:free"
+        roster = _base_roster((model_id,))
+        roster["models"] = [dict(roster["models"][0], reasoning=s) for s in settings]
+        tasks = _base_ledger()["tasks"]
+        records = [_run_record(model_id, task["id"], arm == 0, arm * len(tasks) + index)
+                   for arm in (0, 1) for index, task in enumerate(tasks)]
+        manifest = _build_synthetic_input(root, passed_tasks_by_model={}, roster=roster, records_override=records)
+        value = json.loads(manifest.read_text())
+        for ref, record, setting in zip(value["runs"], records, [settings[0]] * len(tasks) + [settings[1]] * len(tasks)):
+            ref["reasoning"] = setting
+            # A real trial is next to its run record, one directory per run.
+            path = Path("trials") / record["run_id"] / "run-record.json"
+            ref["record_path"] = path.as_posix()
+            _write_json(root / path, record)
+            _write_json((root / path).with_name("trial.json"), {
+                **{k: record[k] for k in ("run_id", "task_id", "started_at", "completed_at")},
+                "provider": record["provider_requested"],
+                "model_input_fingerprint": record["input_fingerprint"],
+                "reasoning": setting,
+            })
+        _write_json(manifest, value)
+        return value["runs"]
+
+    def test_same_model_at_distinct_recorded_settings_has_separate_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._setting_input(root)
+            result = _run_builder(root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            board = json.loads((root / "leaderboard.json").read_text())
+            self.assertEqual({(m["model_id"], m["requested_model_id"], m["resolved_model_id"], m["reasoning"])
+                              for m in board["models"]},
+                             {("model-a:free",) * 3 + (s,) for s in ("high", "medium")})
+            self.assertEqual({m["reasoning"]: m["metrics"]["full_contract_pass_rate"] for m in board["models"]},
+                             {"high": 1, "medium": 0})
+            self.assertEqual([r["reasoning"] for r in board["roles"]["alpha"]["ranked"]], ["high", "medium"])
+
+    def test_same_model_at_same_setting_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._setting_input(root, ("high", "high"))
+            result = _run_builder(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("duplicate model ID", result.stderr)
+            self.assertFalse((root / "leaderboard.json").exists())
+
+    def test_recorded_setting_must_match_the_selected_roster_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ref = self._setting_input(root)[0]
+            trial_path = (root / ref["record_path"]).with_name("trial.json")
+            trial = json.loads(trial_path.read_text())
+            _write_json(trial_path, dict(trial, reasoning="medium"))
+            result = _run_builder(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("recorded reasoning differs", result.stderr)
+            self.assertFalse((root / "leaderboard.json").exists())
+
     def test_custom_inputs_require_an_explicit_untrusted_override(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
