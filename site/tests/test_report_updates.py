@@ -19,7 +19,8 @@ class ReportUpdates(BuildCase):
         page = self.read(out, "index.html")
         self.assertLess(page.index(f'href="reports/{BETA_SLUG}/"'),
                         page.index(f'href="reports/{ALPHA_SLUG}/"'))
-        self.assertIn("different benchmark versions are not directly comparable", page)
+        self.assertIn("Results on the same questions are comparable when scored the same way.", page)
+        self.assertIn("Report 01 used different questions.", page)
 
     def test_update_note_links_to_the_new_report_only_on_the_old_report(self):
         reports = self.updated_reports({"slug": BETA_SLUG, "note": "Old scoring did not show the required answer format."})

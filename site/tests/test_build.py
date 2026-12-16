@@ -133,13 +133,14 @@ class BuildOutput(BuildCase):
 
 
 class AllResults(BuildCase):
-    def test_excludes_different_or_unverified_questions_even_with_the_same_task_ids_and_version(self):
+    def test_requires_verified_questions_and_the_same_scorer_seal(self):
         reports = self.reports_copy()
         results = self.tmp / "results"
         target = "sha256:" + "a" * 64
         different = "sha256:" + "b" * 64
         releases = {}
-        for number, name, question in ((3, "Included", target), (4, "Different", different), (5, "Unverified", None)):
+        for number, name, question in ((3, "Included", target), (4, "Different", different),
+                                       (5, "Unverified", None), (6, "Other scorer seal", target)):
             slug = f"fixture-pool-{number}"
             config = json.loads((REPORTS / ALPHA_SLUG / "report.json").read_text())
             config.update(slug=slug, number=number)
@@ -153,7 +154,9 @@ class AllResults(BuildCase):
             (results / slug / "leaderboard.json").write_text(json.dumps(board))
             if question:
                 releases[lock] = {"questions": question, "evaluator": "fixture-oracle"}
-        (results / "model-facing-inputs.json").write_text(json.dumps({"reference": target, "releases": releases}))
+        (results / "model-facing-inputs.json").write_text(json.dumps({
+            "reference": target, "ranking_scorer": "sha256:" + "3" * 64, "releases": releases,
+        }))
         # Overrides remain report previews, even when claiming an otherwise matching lock.
         preview = self.alpha_copy(release_lock_fingerprint="sha256:" + "3" * 64)
         out, _ = self.build(reports=reports, results_dir=results, overrides={ALPHA_SLUG: preview})
@@ -162,43 +165,59 @@ class AllResults(BuildCase):
         self.assertIn("Included Quill 1", page)
         self.assertNotIn("Different Quill 1", page)
         self.assertNotIn("Unverified Quill 1", page)
+        self.assertNotIn("Other scorer seal Quill 1", page)
         self.assertNotIn(f'../reports/{ALPHA_SLUG}/', page)
         self.assertIn('Report 04</a> uses different model-facing inputs', page)
         self.assertIn('Report 05</a> has no verified input match', page)
+        self.assertIn('Report 06</a> was not scored with the ranking scorer', page)
+
+    def test_ranking_scorer_must_attest_to_the_reference_questions(self):
+        results = self.tmp / "results"
+        results.mkdir()
+        lock = "sha256:" + "1" * 64
+        (results / "model-facing-inputs.json").write_text(json.dumps({
+            "reference": "sha256:" + "2" * 64, "ranking_scorer": lock,
+            "releases": {lock: {"questions": "sha256:" + "3" * 64, "evaluator": "fixture-oracle"}},
+        }))
+        with self.assertRaisesRegex(build.BuildError, "ranking scorer .*reference questions"):
+            self.build(results_dir=results)
 
     def test_public_page_renders_published_rows_in_report_sections(self):
         out, _ = self.build(reports=SITE.parent / "reports", ledger=SITE.parent / "data" / "task-ledger.json",
                             results_dir=SITE.parent / "results", overrides={})
         page = self.read(out, ALL_RESULTS)
         self.assertTrue(re.search(r'<h1>[^<]*<em>[^<]+</em>[^<]*</h1>', page), "missing emphasized report headline")
-        self.assertRegex(page, r'<p class="deck">.*not a new benchmark run or an official ranking')
+        self.assertIn("One ranking for results on the same questions and scorer.", page)
         sections = dict(re.findall(r'<section id="([^"]+)" class="sec">(.*?)</section>', page, re.S))
         self.assertEqual(list(sections), ["standings", "roles", "table", "method"])
         standings = re.findall(r'<li class="fr">(.*?)</li>', sections["standings"], re.S)
-        self.assertEqual(len(standings), 20)
+        self.assertEqual(len(standings), 22)
+        self.assertEqual([int(rank) for rank in re.findall(r'<span class="fr-rank">(\d+)</span>', sections["standings"])],
+                         list(range(1, 23)))
         names = [name for row in standings for name in re.findall(r'<b>([^<]+)</b>', row)[:1]]
-        self.assertEqual(names[:5], ["GPT-6.2 Sol", "GPT-6.3 Astra", "Claude Fable 5.2",
-                                     "GPT-6.2 Sol", "GPT-6.3 Astra"])
-        self.assertEqual(names[8:12], ["LongCat 2.5", "Qwen 4-Max", "Beam 1.0 501B", "Claude Opus 5.5"])
-        self.assertIn("Frontier plans", standings[2])
-        self.assertIn("medium", standings[2])
-        self.assertIn("v0.7.0", standings[2])
-        self.assertIn("Report 03</a>", standings[2])
-        self.assertIn("Nous Portal", standings[8])
-        self.assertIn("v0.6.0", standings[8])
-        self.assertIn("Report 02</a>", standings[8])
-        self.assertIn("not free as of", standings[10])
+        self.assertEqual(names[:4], ["Gemini 4 Neon", "GPT-6.2 Sol", "GPT-6.3 Astra", "Claude Fable 5.2"])
+        self.assertEqual(names[12:16], ["Claude Opus 5.5", "Solar Mini 4.5", "HY4 Flash", "LongCat 2.5 Preview"])
+        self.assertIn("high &middot; 16 Dec 2026 &middot;", standings[0])
+        self.assertIn("Report 03</a>", standings[0])
+        self.assertIn("medium &middot; 15 Dec 2026 &middot;", standings[3])
+        self.assertIn("Nous Portal", standings[13])
+        self.assertIn("medium &middot; 16 Dec 2026 &middot;", standings[13])
+        self.assertIn("Report 02</a>", standings[13])
+        self.assertIn("not free as of", standings[11])
         roles = re.findall(r'<article class="prof".*?</article>', sections["roles"], re.S)
         self.assertEqual(len(roles), 9)
         for role in roles:
-            self.assertEqual(role.count('class="pv"'), 20)
+            self.assertEqual(role.count('class="pv"'), 22)
         self.assertRegex(sections["roles"], r'Claude Fable 5\.2 · medium</span>[^\n]*?<span class="pv">5/5</span>')
         table = sections["table"]
         self.assertIn("<h2>Every number</h2>", table)
-        self.assertEqual(table.count('<th scope="row">'), 20)
-        self.assertEqual(table.count('Report 02</a>'), 11)
-        self.assertEqual(table.count('Report 03</a>'), 9)
-        self.assertEqual(table.count('task-oracle-v8'), 20)
+        self.assertEqual(table.count('<th scope="row">'), 22)
+        self.assertEqual(table.count('Report 02</a>'), 12)
+        self.assertEqual(table.count('Report 03</a>'), 10)
+        self.assertEqual(table.count('task-oracle-v8'), 22)
+        self.assertEqual(table.count('<td>16 Dec 2026</td>'), 2)
+        self.assertIn('<th scope="row">Solar Mini4<', table)
+        self.assertIn('<th scope="row">Solar Mini 4.5<', table)
         self.assertIn('Report 01</a> uses different model-facing inputs', sections["method"])
         self.assertIn('not removal dates or current availability', sections["method"])
         self.assertIn('href="all-results/">All results</a>', self.read(out, "index.html"))

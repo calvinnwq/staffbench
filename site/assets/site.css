@@ -101,7 +101,7 @@ figcaption,.legend-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 1
 .k-pt{width:12px;height:12px;border-radius:50%;background:var(--sig)}
 .k-ci{width:26px;height:8px;border-radius:4px;background:var(--c1)}
 .k-t1{width:10px;height:10px;background:var(--sig);border-radius:2px}
-.forest-observed .fr{grid-template-columns:minmax(245px,340px) minmax(0,1fr) 112px}
+.forest-observed .fr{grid-template-columns:44px minmax(215px,335px) minmax(0,1fr) 112px}
 .forest-observed .fr:not(.fr-head){padding-block:12px}
 .forest-observed .fr-track:not(.axis){height:8px;background:var(--c0);border-radius:4px}
 .fr-bar{display:block;height:100%;background:var(--sig);border-radius:inherit}
@@ -201,7 +201,7 @@ figcaption,.legend-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 1
 .comparison-table{min-width:1080px;font-size:13px}
 .comparison-table th,.comparison-table td{padding:9px 7px}
 .comparison-table thead th:nth-child(n){text-align:left}
-.comparison-table thead th:nth-child(2),.comparison-table thead th:nth-child(3),.comparison-table thead th.num{text-align:right}
+.comparison-table thead th:nth-child(-n+4):not(:first-child),.comparison-table thead th.num{text-align:right}
 .comparison-table th:first-child{position:sticky;left:0;z-index:1;background:var(--paper);min-width:130px;white-space:normal;border-right:1px solid var(--rule)}
 .comparison-table tr:hover th:first-child{background:var(--paper-2)}
 .comparison-setting{display:none}
@@ -251,8 +251,8 @@ figcaption,.legend-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 1
   .fr-head{grid-template-areas:". . v" ". t t"}
   .fr-head .fr-rank,.fr-head .fr-name{display:none}
   .fr-head .fr-track{height:28px}
-  .forest-observed .fr{grid-template-columns:minmax(0,1fr) 88px;grid-template-areas:"n v" "t t";row-gap:8px}
-  .forest-observed .fr-head{grid-template-areas:". v" "t t";row-gap:0}
+  .forest-observed .fr{grid-template-columns:22px minmax(0,1fr) 82px;column-gap:9px;row-gap:8px}
+  .forest-observed .fr-head{row-gap:0}
   .db{grid-template-columns:1fr;padding:10px 0}
   .db-head .db-name{display:none}
   .db-track{margin:0 7px;height:30px}

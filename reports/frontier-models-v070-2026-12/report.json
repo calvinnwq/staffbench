@@ -1,14 +1,14 @@
 {
   "slug": "frontier-models-v070-2026-12",
   "number": 3,
-  "title": "Frontier models on Claude and ChatGPT plans, benchmark v0.7.0",
+  "title": "Frontier models on Claude, ChatGPT and Nous Portal, benchmark v0.7.0",
   "label": "Hermes Agent × frontier models · v0.7.0",
-  "kicker": "Benchmark v0.7.0 · Five frontier models, nine reasoning settings",
+  "kicker": "Benchmark v0.7.0 · Six frontier models, ten reasoning settings",
   "headline": "Which *frontier* model runs your personal staff best?",
   "published": "16 Dec 2026",
-  "pool": "Five frontier models: Claude Fable 5.2, Claude Opus 5.5 and Claude Sonnet 5.5 through a paid Claude plan, and GPT-6.3 Astra and GPT-6.2 Sol through a paid ChatGPT plan",
+  "pool": "Six frontier models: Claude Fable 5.2, Claude Opus 5.5 and Claude Sonnet 5.5 through a Claude subscription; GPT-6.3 Astra and GPT-6.2 Sol through a ChatGPT subscription; and Gemini 4 Neon through Nous Portal on pay-per-token pricing",
   "harness": "Hermes Agent, with tools, memory and automatic switching to another model turned off",
-  "run_dates": "15 Dec 2026",
+  "run_dates": "15–16 Dec 2026",
   "reasoning": [
     "medium",
     "high",
@@ -19,17 +19,18 @@
     "claude-opus-5-5[1m]": "Claude Opus 5.5",
     "claude-sonnet-5-5[1m]": "Claude Sonnet 5.5",
     "gpt-6.3-astra": "GPT-6.3 Astra",
-    "gpt-6.2-sol": "GPT-6.2 Sol"
+    "gpt-6.2-sol": "GPT-6.2 Sol",
+    "google/gemini-4-neon": "Gemini 4 Neon"
   },
   "catches": {},
   "notes": [
     [
-      "All nine settings come from saved attempts.",
-      "All five models ran at high. Claude Fable 5.2 and GPT-6.3 Astra also ran at medium; Claude Opus 5.5 and GPT-6.2 Sol also ran at extra-high. All nine settings ran on 15 Dec 2026."
+      "Ten settings from saved attempts.",
+      "All six models ran at high. Claude Fable 5.2 and GPT-6.3 Astra also ran at medium; Claude Opus 5.5 and GPT-6.2 Sol also ran at extra-high. Gemini 4 Neon ran on 16 Dec 2026; the other nine settings ran on 15 Dec 2026."
     ],
     [
       "Scoring revision, 16 Dec 2026",
-      "We scored the same 486 saved answers again with task-oracle-v8. No models were called again. The original questions and run conditions are unchanged."
+      "We scored the 486 previously published attempts again with task-oracle-v8, and scored 54 saved Gemini 4 Neon attempts with the same checks. No models were called again for this update."
     ],
     [
       "One attempt was excluded.",
@@ -37,22 +38,34 @@
     ],
     [
       "Benchmark v0.7.0",
-      "changes only how each question reaches the model: it is sent once, with no retries and no switch to another model. The prompts, packets, schemas and tool settings used for these runs are unchanged by this re-score. The request path differs from v0.6.0, so scores are not directly comparable with Report 02."
+      "changes how each question reaches the model: it is sent once, with no retries and no switch to another model. Reports 02 and 03 used the same questions. Their requested reasoning and request paths can differ."
     ],
     [
       "The Claude models",
       "ran through a Hermes plugin that uses a Claude subscription; paid extra usage was watched throughout and never used. The GPT models ran through a ChatGPT subscription."
+    ],
+    [
+      "Gemini 4 Neon",
+      "ran at high through Nous Portal on pay-per-token pricing, rather than through a subscription."
     ]
   ],
   "revision": {
     "date": "2026-12-16",
-    "summary": "We scored the same 486 saved answers again with task-oracle-v8. No models were called again. The original questions and run conditions are unchanged.",
+    "summary": "We scored the 486 previously published attempts again with task-oracle-v8, and scored 54 saved Gemini 4 Neon attempts with the same checks. No models were called again for this update.",
     "archives": [
       "sha256:f4d9aa292c29a78252041ea5b9bccd86500141876e37df1727f178390c7a6b22"
     ],
     "execution_commit": "223c337bb535903b09fc5c21dabd3520504d96a1",
     "execution_lock": "sha256:353e04d541ca813c9dff0bae4c9006a9a223459dd4acb9a4b34de2adb7805f9c",
     "scorer_lock": "sha256:766237828ee26dc0717fdd581ab556d997850a37d6ef3ba014dc0c2c88c5183e",
-    "cohort_fingerprint": "sha256:af2a4e5f7f06d24034619f087cb01a6ab19136b01582056195991411a25a3c83"
+    "cohort_fingerprint": "sha256:158b2ae7ebfcd2c63d25ffd1565df6002e239b5295e6e7a1944b21f054e0423e"
+  },
+  "model_run_dates": {
+    "claude-fable-5-2[1m]": "15 Dec 2026",
+    "claude-opus-5-5[1m]": "15 Dec 2026",
+    "claude-sonnet-5-5[1m]": "15 Dec 2026",
+    "gpt-6.3-astra": "15 Dec 2026",
+    "gpt-6.2-sol": "15 Dec 2026",
+    "google/gemini-4-neon": "16 Dec 2026"
   }
 }

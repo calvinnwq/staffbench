@@ -3,16 +3,16 @@
   "number": 2,
   "title": "Nous Portal free models, benchmark v0.6.0",
   "label": "Hermes Agent × Nous Portal free models · v0.6.0",
-  "kicker": "Benchmark v0.6.0 · Eleven free models on Nous Portal",
+  "kicker": "Benchmark v0.6.0 · Twelve models tested on Nous Portal’s free list",
   "headline": "Can a *free* model run your personal staff?",
   "published": "23 Oct 2026",
-  "pool": "The seven free models on Nous Portal that answered a test call on 23 Oct 2026, plus four that joined the free list later: Crouton Alpha and LongCat 2.5, which answered a test call on 5 Nov 2026, and Qwen 4-Max and HY4 Flash, which answered one on 19 Nov 2026",
+  "pool": "The seven free models on Nous Portal that answered a test call on 23 Oct 2026, plus four that joined the free list later: Crouton Alpha and LongCat 2.5, which answered a test call on 5 Nov 2026, and Qwen 4-Max and HY4 Flash, which answered one on 19 Nov 2026. Solar Mini 4.5 was the only model on the Portal free list on 16 Dec 2026",
   "harness": "Hermes Agent, with tools, memory and automatic switching to another model turned off",
-  "run_dates": "23 Oct, 5 Nov and 19 Nov 2026",
+  "run_dates": "23 Oct, 5 Nov, 19 Nov and 16 Dec 2026",
   "reasoning": "medium",
   "revision": {
     "date": "2026-12-16",
-    "summary": "We scored the same 594 saved answers again with task-oracle-v8. No models were called again. The original questions and run conditions are unchanged.",
+    "summary": "We scored the 594 previously published attempts again with task-oracle-v8, and scored 54 saved Solar Mini 4.5 attempts with the same checks. No models were called again for this update.",
     "archives": [
       "sha256:c49771524b8178f858bbea9bc76fd5200d6da29e553459ba7693399a8bc1b04f",
       "sha256:b5895ce9c9176ae53dddc11fdaea4ebcd73312a7ea7fc9aa8e9d586c317a051f"
@@ -20,7 +20,7 @@
     "execution_commit": "244fc384da9b3dddeedfea03192c279d2669bdff",
     "execution_lock": "sha256:3bd0dcc5a98ca7d5dfaba2016fe5b2c8a6a62e2d19c19f974d197cbfe8fac698",
     "scorer_lock": "sha256:766237828ee26dc0717fdd581ab556d997850a37d6ef3ba014dc0c2c88c5183e",
-    "cohort_fingerprint": "sha256:752d66d9fd1f89ece9fcbe22c1e848b343cf79380643766eb7b001ed52e90245"
+    "cohort_fingerprint": "sha256:8e9967cf3f520341232aabd5bac51ded8f731aab7ee52c1a694fecda96cf7fa2"
   },
   "models": {
     "meituan/longcat-2.5-preview:free": "LongCat 2.5 Preview",
@@ -33,7 +33,8 @@
     "stealth/crouton-alpha": "Crouton Alpha",
     "meituan/longcat-2.5:free": "LongCat 2.5",
     "qwen/qwen4-max:free": "Qwen 4-Max",
-    "tencent/hy4-flash:free": "HY4 Flash"
+    "tencent/hy4-flash:free": "HY4 Flash",
+    "upstage/solar-mini-4-5:free": "Solar Mini 4.5"
   },
   "catches": {
     "Step 3.7 Flash": "strict usage limits",
@@ -51,11 +52,11 @@
   "notes": [
     [
       "Scoring revision, 16 Dec 2026",
-      "We scored the same 594 saved answers again with task-oracle-v8. No models were called again. The original questions and run conditions are unchanged."
+      "We scored the 594 previously published attempts again with task-oracle-v8, and scored 54 saved Solar Mini 4.5 attempts with the same checks. No models were called again for this update."
     ],
     [
       "Benchmark v0.6.0",
-      "shows every model the required answer format alongside the task. Report 01 used v0.5.0 without that format, so its scores are not directly comparable."
+      "shows every model the required answer format alongside the task. Report 01 used v0.5.0 and did not show that format, so it used different questions."
     ],
     [
       "The saved answers from 23 Oct 2026",
@@ -96,6 +97,24 @@
     [
       "Qwen 4-Max",
       "is free on Nous Portal for a limited time. It does not offer a medium reasoning setting; Nous Portal accepted the medium request, and a check showed it reasoning more than at its low setting and less than at high."
+    ],
+    [
+      "Solar Mini 4.5",
+      "ran at medium on 16 Dec 2026, when it was the only model on the Nous Portal free list. Solar Mini4 is a different model and keeps its own row."
     ]
-  ]
+  ],
+  "model_run_dates": {
+    "meituan/longcat-2.5-preview:free": "23 Oct 2026",
+    "poolside/laguna-s-2.1:free": "23 Oct 2026",
+    "poolside/laguna-xs-2.1:free": "23 Oct 2026",
+    "reflection/beam-1.0-501b-a23b:free": "23 Oct 2026",
+    "ornith/ornith-1.5-122b:free": "23 Oct 2026",
+    "stepfun/step-3.7-flash:free": "23 Oct 2026",
+    "upstage/solar-mini4:free": "23 Oct 2026",
+    "stealth/crouton-alpha": "5 Nov 2026",
+    "meituan/longcat-2.5:free": "5 Nov 2026",
+    "qwen/qwen4-max:free": "19 Nov 2026",
+    "tencent/hy4-flash:free": "19 Nov 2026",
+    "upstage/solar-mini-4-5:free": "16 Dec 2026"
+  }
 }

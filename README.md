@@ -68,7 +68,7 @@ Use a built-in provider ID or name one trusted model-provider plugin installed a
 
 Claude DirectSDK defaults to `--claude-extra-usage stop`; token logins cannot read plan usage, so `stop` refuses those calls. Pass `--claude-extra-usage notify` to match live Hermes profiles only if you have an operator-side usage guard: it does not block overage, and Claude cell records include the selected mode and the final native `claude_rate_limit` summary when available.
 
-Benchmark `0.7.0` changes the Hermes request path. Its results are not directly comparable with `0.6.0` reports, even though the tasks, prompts, fixtures and scoring are unchanged.
+Benchmark `0.7.0` changes the Hermes request path, not the questions used in Report 02 (`0.6.0`). Results on the same questions can be ranked together when they use the same scorer. The individual reports still describe different settings and run conditions. Report 01 used different questions because it did not show models the output schema.
 
 ```bash
 export STAFFBENCH_HERMES_HOME=/path/to/your/hermes-home
