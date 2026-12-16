@@ -39,6 +39,31 @@ def not_free_tag(name: str, not_free_as_of: dict[str, str]) -> str:
             f'<span class="tag-date">{E(not_free_as_of[name])}</span></span>')
 
 
+def standings_chart(rows: list[str], ax: float, caption: str, *, ranked: bool = True) -> str:
+    steps = range(0, round(ax * 100) + 1, 10 if ranked else 20)
+    ticks = "".join(f'<span class="tick" style="left:{t / ax:.2f}%">{t}%</span>' for t in steps)
+    rank_head = '<span class="fr-rank">Rank</span>' if ranked else ""
+    value_head = 'Pass<small>95% range</small>' if ranked else 'Full pass'
+    return f'''
+  <figure class="forest{'' if ranked else ' forest-observed'}" aria-labelledby="forest-cap">
+    <div class="fr fr-head" aria-hidden="true">{rank_head}<span class="fr-name">Model</span>
+      <span class="fr-track axis">{ticks}</span><span class="fr-val">{value_head}</span></div>
+    <ol class="fr-list">{"".join(rows)}</ol>
+    <figcaption id="forest-cap">{caption}</figcaption>
+  </figure>'''
+
+
+def standings_row(name: str, marks: str, value: str, tier: str = "", rank: int | None = None) -> str:
+    label = f'<span class="fr-rank">{rank}</span>' if rank is not None else ""
+    classes = f"fr {tier}" if tier else "fr"
+    return f'''
+      <li class="{classes}">
+        {label}<span class="fr-name">{name}</span>
+        <span class="fr-track" aria-hidden="true">{marks}</span>
+        <span class="fr-val">{value}</span>
+      </li>'''
+
+
 def forest(s: dict, catches: dict[str, str], not_free_as_of: dict[str, str] | None = None) -> str:
     models = s["models"]
     ax = rate_axis_max([m["ci"][1] for m in models], 0.05)
@@ -46,9 +71,7 @@ def forest(s: dict, catches: dict[str, str], not_free_as_of: dict[str, str] | No
     def xp(v: float) -> str:
         return f"{v / ax * 100:.2f}%"
 
-    steps = range(0, round(ax * 100) + 1, 10)
-    ticks = "".join(f'<span class="tick" style="left:{xp(t / 100)}">{t}%</span>' for t in steps)
-    grid = "".join(f'<span class="gl" style="left:{xp(t / 100)}"></span>' for t in steps)
+    grid = "".join(f'<span class="gl" style="left:{t / ax:.2f}%"></span>' for t in range(0, round(ax * 100) + 1, 10))
     first = [m for m in models if m["band"] == 1]
     rest = [m for m in models if m["band"] != 1]
     groups = [("Statistically tied for first" if len(first) > 1 else "Clear leader", "grp", "t1", first)]
@@ -62,25 +85,15 @@ def forest(s: dict, catches: dict[str, str], not_free_as_of: dict[str, str] | No
             lo, hi = m["ci"]
             catch = f'<span class="tag">{E(catches[m["name"]])}</span>' if m["name"] in catches else ""
             prov = '<span class="tag tag-prov">provisional</span>' if m["status"] == "provisional" else ""
-            rows.append(f'''
-      <li class="fr {tier}">
-        <span class="fr-rank">{m["rank"]}</span>
-        <span class="fr-name"><b>{E(m["name"])}</b>{not_free_tag(m["name"], not_free_as_of or {})}{catch}{prov}</span>
-        <span class="fr-track" aria-hidden="true">{grid}
-          <span class="ci" style="left:{xp(lo)};width:{xp(hi - lo)}"></span>
-          <span class="pt" style="left:{xp(m["rate"])}"></span>
-        </span>
-        <span class="fr-val"><b>{pct(m["rate"])}</b><small>{span(lo, hi)}</small></span>
-      </li>''')
-    return f'''
-  <figure class="forest" aria-labelledby="forest-cap">
-    <div class="fr fr-head" aria-hidden="true"><span class="fr-rank">Rank</span><span class="fr-name">Model</span>
-      <span class="fr-track axis">{ticks}</span><span class="fr-val">Pass<small>95% range</small></span></div>
-    <ol class="fr-list">{"".join(rows)}</ol>
-    <figcaption id="forest-cap"><span class="key"><i class="k-pt"></i>observed pass rate</span>
+            name = f'<b>{E(m["name"])}</b>{not_free_tag(m["name"], not_free_as_of or {})}{catch}{prov}'
+            marks = (f'{grid}<span class="ci" style="left:{xp(lo)};width:{xp(hi - lo)}"></span>'
+                     f'<span class="pt" style="left:{xp(m["rate"])}"></span>')
+            value = f'<b>{pct(m["rate"])}</b><small>{span(lo, hi)}</small>'
+            rows.append(standings_row(name, marks, value, tier, m["rank"]))
+    caption = f'''<span class="key"><i class="k-pt"></i>observed pass rate</span>
       <span class="key"><i class="k-ci"></i>plausible range (95%)</span>
-      Ranges come from resampling the {len(s["task_ids"])} tasks {s["draws"]:,} times. A model is tied for first when no other model is clearly ahead of it.</figcaption>
-  </figure>'''
+      Ranges come from resampling the {len(s["task_ids"])} tasks {s["draws"]:,} times. A model is tied for first when no other model is clearly ahead of it.'''
+    return standings_chart(rows, ax, caption)
 
 
 # ---------- 02 model by task grid ----------

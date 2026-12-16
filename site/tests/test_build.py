@@ -14,7 +14,8 @@ from helpers import ALPHA, ALPHA_SLUG, BETA_SLUG, LEDGER, REPORTS, SITE, BuildCa
 
 REPORT_ALPHA = f"reports/{ALPHA_SLUG}/index.html"
 REPORT_BETA = f"reports/{BETA_SLUG}/index.html"
-PAGES = ["404.html", "index.html", REPORT_ALPHA, REPORT_BETA, "roles/index.html"]
+ALL_RESULTS = "all-results/index.html"
+PAGES = ["404.html", ALL_RESULTS, "index.html", REPORT_ALPHA, REPORT_BETA, "roles/index.html"]
 
 
 def digest(out: Path) -> dict[str, str]:
@@ -43,7 +44,7 @@ class BuildOutput(BuildCase):
         self.assertIn("5 model settings", page)
         self.assertIn("high and extra-high reasoning", page)
 
-    def test_build_writes_the_three_page_types_and_404(self):
+    def test_build_writes_all_pages(self):
         out, files = self.build()
         self.assertEqual(sorted(files), PAGES)
         self.assertEqual(sorted(digest(out)), PAGES)
@@ -129,6 +130,79 @@ class BuildOutput(BuildCase):
         (results / ALPHA_SLUG / "leaderboard.json").write_bytes(ALPHA.read_bytes())
         out, _ = self.build(overrides={}, results_dir=results)
         self.assertIn('id="standings"', self.read(out, REPORT_ALPHA))
+
+
+class AllResults(BuildCase):
+    def test_excludes_different_or_unverified_questions_even_with_the_same_task_ids_and_version(self):
+        reports = self.reports_copy()
+        results = self.tmp / "results"
+        target = "sha256:" + "a" * 64
+        different = "sha256:" + "b" * 64
+        releases = {}
+        for number, name, question in ((3, "Included", target), (4, "Different", different), (5, "Unverified", None)):
+            slug = f"fixture-pool-{number}"
+            config = json.loads((REPORTS / ALPHA_SLUG / "report.json").read_text())
+            config.update(slug=slug, number=number)
+            config["models"] = {key: f"{name} {value}" for key, value in config["models"].items()}
+            (reports / slug).mkdir()
+            (reports / slug / "report.json").write_text(json.dumps(config))
+            board = json.loads(ALPHA.read_text())
+            lock = "sha256:" + str(number) * 64
+            board["release_lock_fingerprint"] = lock
+            (results / slug).mkdir(parents=True)
+            (results / slug / "leaderboard.json").write_text(json.dumps(board))
+            if question:
+                releases[lock] = {"questions": question, "evaluator": "fixture-oracle"}
+        (results / "model-facing-inputs.json").write_text(json.dumps({"reference": target, "releases": releases}))
+        # Overrides remain report previews, even when claiming an otherwise matching lock.
+        preview = self.alpha_copy(release_lock_fingerprint="sha256:" + "3" * 64)
+        out, _ = self.build(reports=reports, results_dir=results, overrides={ALPHA_SLUG: preview})
+        page = self.read(out, ALL_RESULTS)
+        self.assertEqual(page.count('<th scope="row">'), 4)
+        self.assertIn("Included Quill 1", page)
+        self.assertNotIn("Different Quill 1", page)
+        self.assertNotIn("Unverified Quill 1", page)
+        self.assertNotIn(f'../reports/{ALPHA_SLUG}/', page)
+        self.assertIn('Report 04</a> uses different model-facing inputs', page)
+        self.assertIn('Report 05</a> has no verified input match', page)
+
+    def test_public_page_renders_published_rows_in_report_sections(self):
+        out, _ = self.build(reports=SITE.parent / "reports", ledger=SITE.parent / "data" / "task-ledger.json",
+                            results_dir=SITE.parent / "results", overrides={})
+        page = self.read(out, ALL_RESULTS)
+        self.assertTrue(re.search(r'<h1>[^<]*<em>[^<]+</em>[^<]*</h1>', page), "missing emphasized report headline")
+        self.assertRegex(page, r'<p class="deck">.*not a new benchmark run or an official ranking')
+        sections = dict(re.findall(r'<section id="([^"]+)" class="sec">(.*?)</section>', page, re.S))
+        self.assertEqual(list(sections), ["standings", "roles", "table", "method"])
+        standings = re.findall(r'<li class="fr">(.*?)</li>', sections["standings"], re.S)
+        self.assertEqual(len(standings), 20)
+        names = [name for row in standings for name in re.findall(r'<b>([^<]+)</b>', row)[:1]]
+        self.assertEqual(names[:5], ["GPT-6.2 Sol", "GPT-6.3 Astra", "Claude Fable 5.2",
+                                     "GPT-6.2 Sol", "GPT-6.3 Astra"])
+        self.assertEqual(names[8:12], ["Beam 1.0 501B", "LongCat 2.5", "Qwen 4-Max", "Claude Opus 5.5"])
+        self.assertIn("Frontier plans", standings[2])
+        self.assertIn("medium", standings[2])
+        self.assertIn("v0.7.0", standings[2])
+        self.assertIn("Report 03</a>", standings[2])
+        self.assertIn("Nous Portal", standings[8])
+        self.assertIn("v0.6.0", standings[8])
+        self.assertIn("Report 02</a>", standings[8])
+        self.assertIn("not free as of", standings[8])
+        roles = re.findall(r'<article class="prof".*?</article>', sections["roles"], re.S)
+        self.assertEqual(len(roles), 9)
+        for role in roles:
+            self.assertEqual(role.count('class="pv"'), 20)
+        self.assertRegex(sections["roles"], r'Claude Fable 5\.2 · medium</span>[^\n]*?<span class="pv">5/5</span>')
+        table = sections["table"]
+        self.assertIn("<h2>Every number</h2>", table)
+        self.assertEqual(table.count('<th scope="row">'), 20)
+        self.assertEqual(table.count('Report 02</a>'), 11)
+        self.assertEqual(table.count('Report 03</a>'), 9)
+        self.assertEqual(table.count('task-oracle-v7'), 20)
+        self.assertIn('Report 01</a> uses different model-facing inputs', sections["method"])
+        self.assertIn('not removal dates or current availability', sections["method"])
+        self.assertIn('href="all-results/">All results</a>', self.read(out, "index.html"))
+        self.assertIn('href="../../all-results/">All results</a>', self.read(out, "reports/frontier-models-v070-2026-12/index.html"))
 
 
 class ResultsPending(BuildCase):
@@ -311,7 +385,7 @@ class CommandLine(BuildCase):
         result = self.run_cli("--out", str(out), "--ledger", str(LEDGER), "--reports-dir", str(REPORTS),
                               "--results-override", f"{ALPHA_SLUG}={ALPHA}")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("wrote 5 pages", result.stdout)
+        self.assertIn(f"wrote {len(PAGES)} pages", result.stdout)
         self.assertTrue((out / "roles" / "index.html").is_file())
 
     def test_cli_exits_non_zero_on_leak(self):

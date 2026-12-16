@@ -1,0 +1,17 @@
+{
+  "reference": "sha256:b23028058c31561e0ad674fcc9d32dfaa9cc74cbd205501b1d232466e698ebcb",
+  "releases": {
+    "sha256:353e04d541ca813c9dff0bae4c9006a9a223459dd4acb9a4b34de2adb7805f9c": {
+      "questions": "sha256:b23028058c31561e0ad674fcc9d32dfaa9cc74cbd205501b1d232466e698ebcb",
+      "evaluator": "task-oracle-v7"
+    },
+    "sha256:3bd0dcc5a98ca7d5dfaba2016fe5b2c8a6a62e2d19c19f974d197cbfe8fac698": {
+      "questions": "sha256:b23028058c31561e0ad674fcc9d32dfaa9cc74cbd205501b1d232466e698ebcb",
+      "evaluator": "task-oracle-v5"
+    },
+    "sha256:a0bfc8b0615dfc6e6a9de0ab983767f422cf807f1d91d4c7c076c21a343463b0": {
+      "questions": "sha256:076984eedb9a24861d5615374493de4cc7f565a76266a92743646a9520ec091f",
+      "evaluator": "task-oracle-v3"
+    }
+  }
+}
