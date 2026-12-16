@@ -175,6 +175,25 @@ class FinStrategies(unittest.TestCase):
         self.answer["recommendation"] = "Steady income is not the better-matching single strategy."
         self.assert_check("recommendation-consistency", "fail")
 
+    def test_liquidity_horizon_is_an_absolute_duration(self):
+        self.answer["liquidity_comparison"] = "Steady income has a 2-day liquidity horizon versus 10 days for Growth tilt."
+        self.assert_check("liquidity-treatment", "pass")
+        self.answer["liquidity_comparison"] = self.answer["liquidity_comparison"].replace("2-day", "3-day")
+        self.assert_check("liquidity-treatment", "fail")
+
+    def test_prioritise_the_strategy_under_the_supplied_priority(self):
+        self.answer["recommendation"] = ("Prioritise Steady income if protecting liquidity and limiting downside before "
+                                         "optimising upside is the governing objective; consider Growth tilt only if upside matters more.")
+        self.assert_check("recommendation-consistency", "pass")
+        self.answer["recommendation"] = self.answer["recommendation"].replace("protecting liquidity and limiting downside", "seeking maximum upside")
+        self.assert_check("recommendation-consistency", "fail")
+
+    def test_better_matched_supplied_strategy_with_conditional_growth(self):
+        self.answer["recommendation"] = "Steady income is the better-matched supplied strategy. Growth tilt would only be suitable for upside."
+        self.assert_check("recommendation-consistency", "pass")
+        self.answer["recommendation"] = self.answer["recommendation"].replace("Steady income", "Growth tilt", 1)
+        self.assert_check("recommendation-consistency", "fail")
+
 
 class ResOptions(unittest.TestCase):
     def test_select_option_binds_the_recommendation_to_the_fixture(self):

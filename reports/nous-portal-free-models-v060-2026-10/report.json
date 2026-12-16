@@ -19,7 +19,7 @@
     ],
     "execution_commit": "244fc384da9b3dddeedfea03192c279d2669bdff",
     "execution_lock": "sha256:3bd0dcc5a98ca7d5dfaba2016fe5b2c8a6a62e2d19c19f974d197cbfe8fac698",
-    "scorer_lock": "sha256:eb5094582296ca3e7a962441b5093bca239d9e9b5214e0e29b2e9bb0e4b282c1",
+    "scorer_lock": "sha256:766237828ee26dc0717fdd581ab556d997850a37d6ef3ba014dc0c2c88c5183e",
     "cohort_fingerprint": "sha256:752d66d9fd1f89ece9fcbe22c1e848b343cf79380643766eb7b001ed52e90245"
   },
   "models": {

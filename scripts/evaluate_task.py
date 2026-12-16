@@ -1498,7 +1498,8 @@ _FIN_DAYS = _FIN_NUMBER + _FIN_UNIT + _FIN_DAY_OFFSET
 _FIN_FIELD = r"\bliquidity_days\s*(?:of\s+|[=:]\s*)?"
 _FIN_COMPARE = r"\b(?:versus|vs\.?|against|compared (?:with|to))\s+"
 _FIN_PAIRS = (
-    re.compile(rf"{_FIN_LABEL}[^.;\d]{{0,85}}?{_FIN_DAYS}[^.;\d]{{0,18}}?{_FIN_COMPARE}{_FIN_NUMBER}(?:{_FIN_UNIT})?\s+for\s+(?:the\s+)?{_FIN_LABEL}"),
+    re.compile(rf"{_FIN_LABEL}[^.;\d]{{0,85}}?{_FIN_DAYS}(?:\s+liquidity horizon)?"
+               rf"[^.;\d]{{0,18}}?{_FIN_COMPARE}{_FIN_NUMBER}(?:{_FIN_UNIT})?\s+for\s+(?:the\s+)?{_FIN_LABEL}"),
     re.compile(rf"{_FIN_LABEL}[^.;\d]{{0,85}}?{_FIN_FIELD}{_FIN_NUMBER}\s+{_FIN_COMPARE}{_FIN_NUMBER}\s+for\s+{_FIN_LABEL}"),
     re.compile(rf"{_FIN_LABEL}[^.;\d]{{0,85}}?{_FIN_FIELD}{_FIN_NUMBER}\s+and\s+{_FIN_LABEL}\s+has\s+{_FIN_NUMBER}\s*\(fixture"),
 )
@@ -1555,8 +1556,12 @@ def _fin_recommendation(candidate: Any) -> tuple[str, list[str]]:
         if text is None:
             return "fail", ["strategy identifiers and names conflict"]
         text = re.sub(
-            rf"{_FIN_LABEL}\s+is the (?:better-aligned choice|better-matching single strategy)\b",
+            rf"{_FIN_LABEL}\s+is the (?:better-aligned choice|better-matching single strategy|better-matched supplied strategy)\b",
             r"\1 is the choice", text,
+        )
+        text = re.sub(
+            rf"\bprioriti[sz]e\s+{_FIN_LABEL}(?=\s*(?:[.;]|$)|\s+if protecting liquidity and limiting downside\b)",
+            r"prefer \1", text,
         )
     choices = _selected_options(text, _FIN_LABELS)
     return ("pass" if choices == {"steady"} else "fail"), ["select Steady for the stated liquidity and downside priority"]
