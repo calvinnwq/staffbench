@@ -444,6 +444,8 @@ def run_matrix(
     if not isinstance(ledger, dict) or not isinstance(roster, dict):
         raise MatrixInputError("ledger and roster must be objects")
     _validate_schema(roster, ROSTER_SCHEMA, "model roster")
+    if any("reasoning" in model for model in roster["models"]):
+        raise MatrixInputError("per-entry reasoning is for saved results; launch one setting per matrix")
     benchmark_id = _required_string(ledger.get("benchmark_id"), "ledger.benchmark_id")
     benchmark_version = _required_string(ledger.get("benchmark_version"), "ledger.benchmark_version")
     if roster.get("benchmark_id") != benchmark_id or roster.get("benchmark_version") != benchmark_version:

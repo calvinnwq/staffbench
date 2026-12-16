@@ -85,6 +85,15 @@ def pending(value: str) -> bool:
     return str(value).strip().lower() == "pending"
 
 
+def reasoning_text(report: dict) -> str:
+    setting = report["reasoning"]
+    return join_and([stats.reasoning_label(s) for s in setting]) if isinstance(setting, list) else setting
+
+
+def model_noun(report: dict) -> str:
+    return "model setting" if isinstance(report["reasoning"], list) else "model"
+
+
 # ---------- inputs ----------
 
 def read_json(path: Path, what: str):
@@ -134,6 +143,11 @@ def load_reports(reports_dir: Path) -> list[dict]:
             raise BuildError(f"{path}: slug must be lowercase words joined by hyphens")
         if not isinstance(report["number"], int) or report["number"] < 1:
             raise BuildError(f"{path}: number must be a positive integer")
+        reasoning = report["reasoning"]
+        if not isinstance(reasoning, str) and (not isinstance(reasoning, list) or not reasoning
+            or any(not isinstance(s, str) or not re.fullmatch(r"[a-z][a-z0-9-]*", s) for s in reasoning)
+            or len(reasoning) != len(set(reasoning))):
+            raise BuildError(f"{path}: reasoning must be a setting or a list of distinct setting IDs")
         not_free = report.get("not_free_as_of", {})
         if not isinstance(not_free, dict):
             raise BuildError(f"{path}: not_free_as_of must be an object mapping display names to dates")
@@ -233,7 +247,8 @@ def attach_results(reports: list[dict], ledger: dict, overrides: dict[str, Path]
             continue
         board = read_json(path, f"results for {report['slug']}")
         try:
-            report["summary"] = stats.summarize(board, ledger["task_order"], ledger["roles"], report["models"])
+            report["summary"] = stats.summarize(board, ledger["task_order"], ledger["roles"],
+                                                report["models"], report["reasoning"])
         except stats.DataError as exc:
             raise BuildError(f"results for {report['slug']}: {exc}") from None
         attach_revision(report, board, results_dir)
@@ -358,11 +373,12 @@ class Site:
         if s:
             leader, tied, never = s["models"][0], len(s["tied"]), len(s["never"])
             leader_name = f'<b>{E(leader["name"])}</b>' + not_free_tag(leader["name"], r.get("not_free_as_of", {}))
-            kicker = f'{date} &middot; {len(s["models"])} models &middot; {len(s["task_ids"])} tasks &times; {s["runs"]} runs'
+            noun = model_noun(r)
+            kicker = f'{date} &middot; {len(s["models"])} {noun}s &middot; {len(s["task_ids"])} tasks &times; {s["runs"]} runs'
             if tied > 1:
-                standing = f'{leader_name} leads at {pct(leader["rate"], 0)}, but {tied} models are too close to tell apart'
+                standing = f'{leader_name} leads at {pct(leader["rate"], 0)}, but {tied} {noun}s are too close to tell apart'
             else:
-                standing = f'{leader_name} leads at {pct(leader["rate"], 0)}, clear of every other model'
+                standing = f'{leader_name} leads at {pct(leader["rate"], 0)}, clear of every other {noun}'
             unsolved = (f'{never} {plural(never, "task beats", "tasks beat")} every model' if never
                         else "every task was passed at least once")
             summary = f"{question}{standing}, and {unsolved}."
@@ -514,23 +530,25 @@ class Site:
         headline = emphasis(r["headline"]) if r.get("headline") else E(r["title"])
         kicker = E(r.get("kicker") or r["label"])
         nt, nr = len(self.tasks), len(self.roles)
+        noun, effort = model_noun(r), E(reasoning_text(r))
         if s:
             nm, runs = len(s["models"]), s["runs"]
             reliable = max(m["every"] for m in s["models"])
-            deck = (f"This report covers one pool of models: {E(r['title'])}. We ran {nm} of them on the {nt} tasks behind "
+            cohort = f"{nm} {noun}s" if isinstance(r["reasoning"], list) else f"{nm} of them"
+            deck = (f"This report covers one pool of models: {E(r['title'])}. We ran {cohort} on the {nt} tasks behind "
                     f"{BRAND}'s {nr} roles, {word(runs)} runs each, every answer checked automatically. "
                     f"The most reliable passed <strong>{reliable} of {nt} tasks on every run.</strong>")
-            runs_dd = f"{nt} tasks &times; {runs} runs per model, {E(r['reasoning'])} reasoning, {run_dates}"
+            runs_dd = f"{nt} tasks &times; {runs} runs per {noun}, {effort} reasoning, {run_dates}"
             nav = ("standings", "Standings"), ("tasks", "Tasks"), ("reliability", "Reliability"), ("speed", "Speed"), \
                   ("roles", "Roles"), ("table", "Every number"), ("method", "Method")
             ledger = self.report_ledger(r, s)
             main = self.report_sections(r, s, root)
-            description = (f"{BRAND} report {number}: {plain(r['label'])}. {nm} models on {nt} personal-agent tasks, "
+            description = (f"{BRAND} report {number}: {plain(r['label'])}. {nm} {noun}s on {nt} personal-agent tasks, "
                            f"{word(runs)} runs each, every answer checked automatically.")
         else:
             deck = (f"This report covers one pool of models: {E(r['title'])}, on the {nt} tasks behind {BRAND}'s {nr} roles. "
                     "<strong>Results are pending.</strong>")
-            runs_dd = f"{nt} tasks per model, {E(r['reasoning'])} reasoning, {run_dates}"
+            runs_dd = f"{nt} tasks per {noun}, {effort} reasoning, {run_dates}"
             nav = (("pending", "Results pending"), ("method", "Method"))
             ledger = ""
             main = self.pending_sections(r, root)
@@ -726,8 +744,11 @@ class Site:
 
     def method(self, r: dict, s: dict | None) -> str:
         run_dates = "dates still to be set" if pending(r["run_dates"]) else E(r["run_dates"])
-        intro = (f"Every model got the same tasks, the same test setup and the {E(r['reasoning'])} reasoning setting. "
-                 f"Test setup: {E(r['harness'])}. Models ran on {run_dates}.")
+        if isinstance(r["reasoning"], list):
+            comparison = f"Every setting got the same tasks and test setup. Reasoning settings: {E(reasoning_text(r))}."
+        else:
+            comparison = f"Every model got the same tasks, the same test setup and the {E(r['reasoning'])} reasoning setting."
+        intro = f"{comparison} Test setup: {E(r['harness'])}. Models ran on {run_dates}."
         prov = [("Model pool", E(r["pool"]) + (f'. {len(s["models"])} ranked, {len(s["left_out"])} left out.' if s else "."))]
         prov.append(("Test setup", E(r["harness"])))
         funnel = ""
@@ -750,7 +771,7 @@ class Site:
                 prov.append(("Release lock (fingerprint of the fixed benchmark files)", f'<code>{E(meta["release_lock_fingerprint"])}</code>'))
             nm, nt = len(s["models"]), len(s["task_ids"])
             attempted = agg.get("attempted_runs")
-            product = f" ({nm} models &times; {nt} tasks &times; {s['runs']})" if attempted == nm * nt * s["runs"] else ""
+            product = f" ({nm} {model_noun(r)}s &times; {nt} tasks &times; {s['runs']})" if attempted == nm * nt * s["runs"] else ""
             steps = [(attempted, f"runs attempted{product}", ""),
                      (agg.get("comparable_strict_json_valid_runs"), "answers in exactly the right format", ""),
                      (agg.get("comparable_format_recovered_runs"), "small format slips, scored on content", ""),

@@ -33,6 +33,7 @@ The leaderboard builder keeps the existing schema with role naming:
 
 - `profiles` becomes `roles`, `profile_id` becomes `role_id`, `profiles_covered` and `profiles_total` become `roles_covered` and `roles_total`.
 - Run records keep `run_id` and `record_path`, but a published copy under `results/` drops them and the input manifest.
+- A saved-results roster may set `reasoning` on every entry. The builder keys models, ranking rows and task cells by `(model_id, reasoning)` without changing requested or resolved model IDs. Requested IDs must also be unique within a setting. Each selected run declares its setting in the private input manifest, and its adjacent captured `trial.json` must bind to the same run and confirm that setting. A roster without settings and its run references retain the legacy contract. Live matrices still launch one reasoning setting per invocation.
 - In a historical scorer-only revision, `benchmark_version` and `release_lock_fingerprint` still describe the original execution. `scorer_provenance` separately gives the scorer benchmark version, evaluator version and release-lock fingerprint. The private builder `input.rescored_records` retains each original record unmodified and adds that scorer binding and its `rescored_evaluation`; it is removed by the publisher with the rest of `input`.
 - `scripts/combine_leaderboard_inputs.py` keeps single-snapshot inputs unchanged by default. Opting in with `--combined-snapshot-id <new-id>` writes a union roster and manifest under that new ID. A sibling `<output-stem>.sources.json` records source snapshot IDs and input paths; provenance stays outside the frozen input and roster schemas. Different models may come from different providers; the union roster's `provider` is then `multiple`, and each model keeps its own provider fields. One model under two providers, conflicting model identities, benchmark identities, duplicate run IDs and duplicate record paths are refused.
 
@@ -41,6 +42,7 @@ The leaderboard builder keeps the existing schema with role naming:
 A report compares one pool of models on the fixed tasks.
 
 - Config: `reports/<slug>/report.json` with `slug`, `number`, `title`, `label`, `published`, `pool`, `harness`, `run_dates`, `reasoning`, `models` (model ID to display name), `catches` (display name to short tag) and `notes` (list of `[display name, sentence]`).
+- `reasoning` is a single setting for a legacy report or a list of the settings present in structured results. In the latter case the site appends the recorded setting to each model's display name (for example, `xhigh` displays as `extra-high`).
 - `run_dates` may describe several run dates on the unchanged benchmark; `published` remains the original report publication date.
 - Optional `not_free_as_of`: model display name to the date of a benchmark run or free-list check that found the model no longer on the Nous Portal free list, in the same style as `published` (for example `"21 Oct 2026"`). This is an observation date, not a removal date. Every name must be in `models` and every value must be a real calendar date; invalid entries fail the site build. Omit it when no models are marked.
 - Results: `results/<slug>/leaderboard.json`, the published copy described above.
@@ -70,6 +72,7 @@ by run ID. The revision verifier uses the scorer files in the checkout only when
 match the separately pinned scorer release. Do not use `--allow-untrusted-inputs`.
 Publish only the sanitized copy from `scripts/publish_results.py`; never commit the
 private output or the saved evidence.
+If the working release seal has since changed, use the full checkout that still carries the pinned scorer seal. For the 16 Dec 2026 Report 02 revision, that checkout is `3442459ca145bdb4e600acf6074b914ff3a4ec11`.
 
 ## Model input contract
 

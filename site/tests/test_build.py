@@ -23,6 +23,26 @@ def digest(out: Path) -> dict[str, str]:
 
 
 class BuildOutput(BuildCase):
+    def test_report_displays_two_settings_of_the_same_model(self):
+        reports = self.reports_copy()
+        cfg_path = reports / ALPHA_SLUG / "report.json"
+        cfg = json.loads(cfg_path.read_text())
+        cfg_path.write_text(json.dumps(dict(cfg, reasoning=["high", "xhigh"])))
+        board = json.loads(ALPHA.read_text())
+        for row in board["models"] + board["overall"]["ranked"]:
+            row["reasoning"] = "high"
+        board["models"].append(dict(board["models"][0], reasoning="xhigh"))
+        ranked = board["overall"]["ranked"]
+        ranked.append(dict(ranked[0], reasoning="xhigh", rank=len(ranked) + 1))
+        path = self.tmp / "settings.json"
+        path.write_text(json.dumps(board))
+        out, _ = self.build(reports=reports, overrides={ALPHA_SLUG: path})
+        page = self.read(out, REPORT_ALPHA)
+        self.assertIn("Quill 1 · high", page)
+        self.assertIn("Quill 1 · extra-high", page)
+        self.assertIn("5 model settings", page)
+        self.assertIn("high and extra-high reasoning", page)
+
     def test_build_writes_the_three_page_types_and_404(self):
         out, files = self.build()
         self.assertEqual(sorted(files), PAGES)

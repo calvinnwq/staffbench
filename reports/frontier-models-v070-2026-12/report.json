@@ -3,13 +3,13 @@
   "number": 3,
   "title": "Frontier models on Claude and ChatGPT plans, benchmark v0.7.0",
   "label": "Hermes Agent × frontier models · v0.7.0",
-  "kicker": "Benchmark v0.7.0 · Five frontier models from Anthropic and OpenAI",
+  "kicker": "Benchmark v0.7.0 · Five frontier models, nine reasoning settings",
   "headline": "Which *frontier* model runs your personal staff best?",
   "published": "16 Dec 2026",
   "pool": "Five frontier models: Claude Fable 5.2, Claude Opus 5.5 and Claude Sonnet 5.5 through a paid Claude plan, and GPT-6.3 Astra and GPT-6.2 Sol through a paid ChatGPT plan",
   "harness": "Hermes Agent, with tools, memory and automatic switching to another model turned off",
   "run_dates": "15 Dec 2026",
-  "reasoning": "high",
+  "reasoning": ["medium", "high", "xhigh"],
   "models": {
     "claude-fable-5-2[1m]": "Claude Fable 5.2",
     "claude-opus-5-5[1m]": "Claude Opus 5.5",
@@ -20,24 +20,20 @@
   "catches": {},
   "notes": [
     [
-      "These scores come from the same 270 saved answers.",
-      "No models were called again. Evaluator task-oracle-v6 corrects seven tasks: honest verification plans and static authentication checks (ENG-01), incident labels and safe action order (OPS-01), extra questions and pending approvals (COS-01), memory totals and build selection (RES-02), liquidity and strategy selection (FIN-02), booking claims (TRV-02), and keyboard access, state transitions and read-only behavior (DES-02). The other 11 tasks scored identically."
+      "All nine settings come from saved attempts.",
+      "All five models ran at high. Claude Fable 5.2 and GPT-6.3 Astra also ran at medium; Claude Opus 5.5 and GPT-6.2 Sol also ran at extra-high. All nine settings ran on 15 Dec 2026. No models were called again."
     ],
     [
-      "What changed in the results:",
-      "Full passes rose from 188 to 254 out of 270. Runs with a hard failure fell from 58 to 9. Two malformed answers still count as failures. This measures the effect of the scoring corrections on these answers, not how the models would respond to revised tasks."
+      "The original high-setting scores are unchanged.",
+      "The earlier task-oracle-v6 corrections raised full passes from 188 to 254 out of 270 and reduced runs with a hard failure from 58 to 9. The subsequent v7 check changed none of those scores. Two malformed answers still count as failures."
     ],
     [
-      "Re-checked with task-oracle-v7:",
-      "The same 270 saved answers were scored again without model calls. The FIN-02, RES-02, TRV-02 and COS-01 refinements changed no individual score, overall ranking or role ranking for this cohort."
+      "The four added settings use the same task-oracle-v7 scorer.",
+      "That adds 216 saved attempts. One Claude Fable 5.2 medium run on PRD-01 was excluded because of an infrastructure issue, leaving 53 comparable runs for that setting and 54 for each of the other eight."
     ],
     [
       "Benchmark v0.7.0",
       "changes only how each question reaches the model: it is sent once, with no retries and no switch to another model. The prompts, packets, schemas and tool settings used for these runs are unchanged by this re-score. The request path differs from v0.6.0, so scores are not directly comparable with Report 02."
-    ],
-    [
-      "High reasoning",
-      "was used for every model. The same run also tried other settings, such as extra-high and medium, but a report shows one setting per model, so those runs are not included."
     ],
     [
       "The Claude models",
