@@ -35,6 +35,7 @@ REPO = HERE.parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import all_results  # noqa: E402
 import charts  # noqa: E402
 import stats  # noqa: E402
 from charts import E, join_and, not_free_tag, pct, span  # noqa: E402
@@ -45,7 +46,7 @@ LICENCE_NOTICE = ('<p>Code: <a href="https://github.com/calvinnwq/staffbench/blo
                   '<a href="https://github.com/calvinnwq/staffbench">GitHub repository</a>.</p>')
 LEAK_CHECK = REPO / "scripts" / "check_public_content.py"
 ALLOW_MARKER = "public-content: allow"
-PAGE_NAMES = {"index.html", "404.html", "roles", "reports"}
+PAGE_NAMES = {"index.html", "404.html", "roles", "reports", "all-results"}
 SVG_NS = "http://www.w3.org/2000/svg"
 FAVICON = ("data:image/svg+xml,%3Csvg xmlns='" + SVG_NS + "' viewBox='0 0 32 32'%3E"
            "%3Ccircle cx='16' cy='16' r='11' fill='%23d4470f'/%3E%3C/svg%3E")
@@ -252,6 +253,26 @@ def attach_results(reports: list[dict], ledger: dict, overrides: dict[str, Path]
         except stats.DataError as exc:
             raise BuildError(f"results for {report['slug']}: {exc}") from None
         attach_revision(report, board, results_dir)
+        if report["slug"] not in overrides:
+            report["public_board"] = board
+
+
+def load_question_catalog(results_dir: Path) -> dict:
+    path = results_dir / "model-facing-inputs.json"
+    if not path.exists():
+        return {"reference": None, "releases": {}}
+    catalog = read_json(path, "model-facing input fingerprints")
+
+    def fingerprint(value):
+        return isinstance(value, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", value)
+
+    if (not isinstance(catalog, dict) or not fingerprint(catalog.get("reference"))
+        or not isinstance(catalog.get("releases"), dict)
+        or any(not fingerprint(lock) or not isinstance(entry, dict) or not fingerprint(entry.get("questions"))
+               or not isinstance(entry.get("evaluator"), str) or not entry["evaluator"].strip()
+               for lock, entry in catalog["releases"].items())):
+        raise BuildError("invalid model-facing input fingerprint catalog")
+    return catalog
 
 
 # ---------- page shell ----------
@@ -331,7 +352,7 @@ class Site:
   <div class="wrap">
     <div class="strip">
       <a class="brand" href="./">{BRAND}</a>
-      <nav aria-label="Site"><a href="#reports">Reports</a><a href="roles/">The roles</a><a href="#how">How it works</a></nav>
+      <nav aria-label="Site"><a href="#reports">Reports</a><a href="all-results/">All results</a><a href="roles/">The roles</a><a href="#how">How it works</a></nav>
     </div>
     <div class="headline">
       <p class="kicker">An open benchmark for personal AI agents</p>
@@ -344,7 +365,7 @@ class Site:
 <main id="main" class="wrap">
   <section id="reports" class="sec">
     <div class="sec-h"><span class="no">01</span><div><h2>Reports</h2>
-      <p>A report is one comparison: one pool of models, one test setup, one set of run dates. Compare models within a report; results from different benchmark versions are not directly comparable.</p></div></div>
+      <p>A report is one comparison: one pool of models, one test setup, one set of run dates. Compare models within a report; results from different benchmark versions are not directly comparable. See <a href="all-results/">All results</a> for a side-by-side view of reports that used the same questions.</p></div></div>
     <ol class="reps">{"".join(cards)}</ol>
   </section>
   <section id="how" class="sec">
@@ -571,7 +592,7 @@ class Site:
   <div class="wrap">
     <div class="strip">
       <a class="brand" href="{root}">{BRAND}</a>
-      <nav aria-label="Site"><a href="{root}#reports">Reports</a><a href="{root}roles/">The roles</a><a href="{root}#how">How it works</a></nav>
+      <nav aria-label="Site"><a href="{root}#reports">Reports</a><a href="{root}all-results/">All results</a><a href="{root}roles/">The roles</a><a href="{root}#how">How it works</a></nav>
     </div>
     <div class="report-bar">
       <span class="rb-no">Report {number}</span>
@@ -601,6 +622,26 @@ class Site:
 </div></footer>'''
         return self.shell(title=f"Report {number}: {E(r['title'])} &middot; {BRAND}", description=description,
                           path=f"reports/{r['slug']}/", root=root, body=body, skip="Skip to results", og_type="article")
+
+    def all_results_page(self, catalog: dict) -> str:
+        body = f'''<header class="mast comparison-mast">
+  <div class="wrap">
+    <div class="strip">
+      <a class="brand" href="../">{BRAND}</a>
+      <nav aria-label="Site"><a href="../#reports">Reports</a><a href="./" aria-current="page">All results</a><a href="../roles/">The roles</a><a href="../#how">How it works</a></nav>
+    </div>
+    <div class="headline">
+      <p class="kicker">Same questions · Different run conditions</p>
+      <h1>All results</h1>
+      <p class="deck">These reports gave models the same prompts, packets, output schemas and tools, but used different benchmark versions, request paths and reasoning settings. <strong>This is a side-by-side view, not a new benchmark run or an official ranking.</strong></p>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap sec comparison-main">{all_results.results_section(self.reports, self.roles, catalog)}</main>
+<footer class="foot"><div class="wrap"><p><a href="../#reports">All reports</a></p>{LICENCE_NOTICE}</div></footer>'''
+        return self.shell(title=f"All results &middot; {BRAND}",
+                          description="Published StaffBench results on the same questions, side by side.",
+                          path="all-results/", root="../", body=body, skip="Skip to results")
 
     @staticmethod
     def report_ledger(r: dict, s: dict) -> str:
@@ -939,9 +980,10 @@ def leak_check(out: Path) -> list[str]:
 
 # ---------- build ----------
 
-def render(ledger: dict, reports: list[dict], base_url: str | None) -> dict[str, str]:
+def render(ledger: dict, reports: list[dict], base_url: str | None, catalog: dict) -> dict[str, str]:
     site = Site(ledger, reports, (HERE / "assets" / "site.css").read_text(encoding="utf-8"), base_url)
     files = {"index.html": site.home(), "roles/index.html": site.roles_page(), "404.html": site.not_found()}
+    files["all-results/index.html"] = site.all_results_page(catalog)
     for r in reports:
         files[f"reports/{r['slug']}/index.html"] = site.report_page(r)
         for rel, content in r.get("revision_archives", {}).items():
@@ -968,8 +1010,9 @@ def build(out: Path, ledger_path: Path, reports_dir: Path, overrides: dict[str, 
     ledger = load_ledger(ledger_path)
     reports = load_reports(reports_dir)
     attach_results(reports, ledger, overrides, results_dir)
+    catalog = load_question_catalog(results_dir)
     try:
-        files = render(ledger, reports, base_url)
+        files = render(ledger, reports, base_url, catalog)
     except charts.LayoutError as exc:
         raise BuildError(str(exc)) from None
     out.parent.mkdir(parents=True, exist_ok=True)

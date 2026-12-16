@@ -189,6 +189,19 @@ figcaption,.legend-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 1
 .tbl .num{font-family:var(--mono);font-size:13px;text-align:right}
 .tbl thead th:nth-child(1),.tbl thead th:nth-child(n+3):not(:nth-child(5)):not(:nth-child(6)){text-align:right}
 .tbl tbody tr:hover{background:var(--paper-2)}
+.comparison-mast .headline{padding-top:36px;padding-bottom:32px}
+.comparison-main.sec{padding-top:36px}
+.comparison-table{min-width:1080px;font-size:13px}
+.comparison-table th,.comparison-table td{padding:9px 7px}
+.comparison-table thead th:nth-child(n){text-align:left}
+.comparison-table thead th:nth-child(2),.comparison-table thead th:nth-child(3),.comparison-table thead th.num{text-align:right}
+.comparison-table th:first-child{position:sticky;left:0;z-index:1;background:var(--paper);min-width:130px;white-space:normal;border-right:1px solid var(--rule)}
+.comparison-table tr:hover th:first-child{background:var(--paper-2)}
+.comparison-setting{display:none}
+@media (max-width:1150px){.comparison-setting{display:block;color:var(--ink-2);font-weight:400}}
+.comparison-count{display:inline-block;margin-left:4px;color:var(--muted);font:600 12px var(--sans);letter-spacing:.05em;text-transform:uppercase}
+.comparison-key,.comparison-notes{max-width:720px;color:var(--ink-2);font-size:15px}
+.comparison-notes h3{margin-top:22px}
 .notes{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;margin-top:32px}
 .notes ul{margin:12px 0 0;padding-left:18px;font-size:15px;color:var(--ink-2)}
 .notes li{margin-bottom:6px}

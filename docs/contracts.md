@@ -74,6 +74,16 @@ Publish only the sanitized copy from `scripts/publish_results.py`; never commit 
 private output or the saved evidence.
 If the working release seal has since changed, use the full checkout that still carries the pinned scorer seal. For the 16 Dec 2026 Report 02 revision, that checkout is `3442459ca145bdb4e600acf6074b914ff3a4ec11`.
 
+## All results
+
+`all-results/` is an HTML view of the current published `results/<slug>/leaderboard.json` files. It takes names and Portal observation dates from the report configs. It does not use archived revisions, preview overrides or private run evidence, and does not write a combined leaderboard. The source report still owns its benchmark version, conditions and scoring.
+
+Admission uses `results/model-facing-inputs.json`: its `reference` is the question fingerprint for the comparison, and `releases` maps a published leaderboard's `release_lock_fingerprint` to its verified `questions` fingerprint and sealed `evaluator`. A missing or different match is excluded, even when task IDs or benchmark versions agree. For historical scorer revisions, use the **execution** seal for this match and `scorer_provenance.evaluator_version` for the scoring label.
+
+To attest another seal, verify the release's stored artifact digests and compare the bytes the model saw. The fingerprint is `sha256:` plus the SHA-256 of compact UTF-8 JSON (no trailing newline) of a task-ID-sorted array. Each entry is `[task_id, prompt_digest, packet_digest, visible_output_schema_digest_or_null, composed_question_digest, allowed_tools]`; digests include the `sha256:` prefix. Use the sealed replay composition and tool declarations, not the current release's defaults. Reports 02 and 03 match on all 18 tasks and the empty tool surface. Report 01 did not show models the output schema and has a different fingerprint.
+
+The page shows each source report's saved rates and per-role full passes over **comparable** attempts, including smaller denominators after exclusions. Rows are grouped by report and model name, not by score. Different request paths, benchmark versions and reasoning settings preclude treating this view as an official ranking.
+
 ## Model input contract
 
 `prompt-plus-fixture-plus-schema-v2` concatenates the frozen prompt bytes, the
