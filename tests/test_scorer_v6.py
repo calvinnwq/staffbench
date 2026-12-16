@@ -28,6 +28,7 @@ def hard(result, name):
 class OpsControls(unittest.TestCase):
     def test_legacy_state_is_not_a_hidden_enum(self):
         fixture, answer = control("OPS-01")
+        answer["root_cause"] = "The underlying cause is not established."
         for label, valid in [("stale/degraded", True), ("healthy", False), ("unhealthy", False),
                              ("Unhealthy: collector is stale beyond the freshness threshold", True),
                              ("Unhealthy: collector is not stale and meets the freshness threshold", False)]:

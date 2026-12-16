@@ -179,7 +179,7 @@ class AllResults(BuildCase):
         names = [name for row in standings for name in re.findall(r'<b>([^<]+)</b>', row)[:1]]
         self.assertEqual(names[:5], ["GPT-6.2 Sol", "GPT-6.3 Astra", "Claude Fable 5.2",
                                      "GPT-6.2 Sol", "GPT-6.3 Astra"])
-        self.assertEqual(names[8:12], ["Beam 1.0 501B", "LongCat 2.5", "Qwen 4-Max", "Claude Opus 5.5"])
+        self.assertEqual(names[8:12], ["LongCat 2.5", "Qwen 4-Max", "Beam 1.0 501B", "Claude Opus 5.5"])
         self.assertIn("Frontier plans", standings[2])
         self.assertIn("medium", standings[2])
         self.assertIn("v0.7.0", standings[2])
@@ -187,7 +187,7 @@ class AllResults(BuildCase):
         self.assertIn("Nous Portal", standings[8])
         self.assertIn("v0.6.0", standings[8])
         self.assertIn("Report 02</a>", standings[8])
-        self.assertIn("not free as of", standings[8])
+        self.assertIn("not free as of", standings[10])
         roles = re.findall(r'<article class="prof".*?</article>', sections["roles"], re.S)
         self.assertEqual(len(roles), 9)
         for role in roles:
@@ -198,7 +198,7 @@ class AllResults(BuildCase):
         self.assertEqual(table.count('<th scope="row">'), 20)
         self.assertEqual(table.count('Report 02</a>'), 11)
         self.assertEqual(table.count('Report 03</a>'), 9)
-        self.assertEqual(table.count('task-oracle-v7'), 20)
+        self.assertEqual(table.count('task-oracle-v8'), 20)
         self.assertIn('Report 01</a> uses different model-facing inputs', sections["method"])
         self.assertIn('not removal dates or current availability', sections["method"])
         self.assertIn('href="all-results/">All results</a>', self.read(out, "index.html"))
