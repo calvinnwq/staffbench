@@ -588,16 +588,29 @@ class Site:
                             f'<time datetime="{revised.isoformat()}">{shown_date}</time>.</strong> '
                             f'{E(r["revision"]["summary"])} '
                             f'<a href="{previous}">Previous results (JSON)</a></p></aside>')
+        scope = (("Model pool", E(r["pool"])), ("Test setup", E(r["harness"])), ("Runs", runs_dd))
+        footer = (f"Report {number} compares one pool of models, {E(r['title'])}, on {BRAND}'s fixed tasks. "
+                  'It is not a general intelligence ranking, and other model pools are covered in their own reports.')
+        return self.report_layout(title=f"Report {number}: {E(r['title'])} &middot; {BRAND}", description=description,
+                                  path=f"reports/{r['slug']}/", root=root, bar=(f"Report {number}", E(r["label"]), date),
+                                  kicker=kicker, headline=headline, deck=deck, scope=scope, nav=nav,
+                                  main=main, footer=footer, update_note=update_note, ledger=ledger)
+
+    def report_layout(self, *, title, description, path, root, bar, kicker, headline, deck,
+                      scope, nav, main, footer, update_note="", ledger="") -> str:
+        badge, label, detail = bar
+        all_link = 'href="./" aria-current="page"' if path == "all-results/" else f'href="{root}all-results/"'
+        scope_html = "\n      ".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in scope)
         body = f'''<header class="mast">
   <div class="wrap">
     <div class="strip">
       <a class="brand" href="{root}">{BRAND}</a>
-      <nav aria-label="Site"><a href="{root}#reports">Reports</a><a href="{root}all-results/">All results</a><a href="{root}roles/">The roles</a><a href="{root}#how">How it works</a></nav>
+      <nav aria-label="Site"><a href="{root}#reports">Reports</a><a {all_link}>All results</a><a href="{root}roles/">The roles</a><a href="{root}#how">How it works</a></nav>
     </div>
     <div class="report-bar">
-      <span class="rb-no">Report {number}</span>
-      <span class="rb-name">{E(r["label"])}</span>
-      <span class="rb-date">{date}</span>
+      <span class="rb-no">{badge}</span>
+      <span class="rb-name">{label}</span>
+      <span class="rb-date">{detail}</span>
     </div>
     {update_note}
     <div class="headline">
@@ -606,9 +619,7 @@ class Site:
       <p class="deck">{deck}</p>
     </div>
     <dl class="scope">
-      <div><dt>Model pool</dt><dd>{E(r["pool"])}</dd></div>
-      <div><dt>Test setup</dt><dd>{E(r["harness"])}</dd></div>
-      <div><dt>Runs</dt><dd>{runs_dd}</dd></div>
+      {scope_html}
     </dl>
     <nav class="sec-nav" aria-label="In this report">{"".join(f'<a href="#{a}">{t}</a>' for a, t in nav)}</nav>
     {ledger}
@@ -617,31 +628,68 @@ class Site:
 <main id="main" class="wrap">{main}
 </main>
 <footer class="foot"><div class="wrap">
-  <p>Report {number} compares one pool of models, {E(r["title"])}, on {BRAND}'s fixed tasks. It is not a general intelligence ranking, and other model pools are covered in their own reports.</p>
+  <p>{footer}</p>
   <p><a href="{root}">All reports</a> &middot; <a href="{root}roles/">The roles</a></p>{LICENCE_NOTICE}
 </div></footer>'''
-        return self.shell(title=f"Report {number}: {E(r['title'])} &middot; {BRAND}", description=description,
-                          path=f"reports/{r['slug']}/", root=root, body=body, skip="Skip to results", og_type="article")
+        return self.shell(title=title, description=description, path=path, root=root, body=body,
+                          skip="Skip to results", og_type="article")
 
     def all_results_page(self, catalog: dict) -> str:
-        body = f'''<header class="mast comparison-mast">
-  <div class="wrap">
-    <div class="strip">
-      <a class="brand" href="../">{BRAND}</a>
-      <nav aria-label="Site"><a href="../#reports">Reports</a><a href="./" aria-current="page">All results</a><a href="../roles/">The roles</a><a href="../#how">How it works</a></nav>
-    </div>
-    <div class="headline">
-      <p class="kicker">Same questions · Different run conditions</p>
-      <h1>All results</h1>
-      <p class="deck">These reports gave models the same prompts, packets, output schemas and tools, but used different benchmark versions, request paths and reasoning settings. <strong>This is a side-by-side view, not a new benchmark run or an official ranking.</strong></p>
-    </div>
-  </div>
-</header>
-<main id="main" class="wrap sec comparison-main">{all_results.results_section(self.reports, self.roles, catalog)}</main>
-<footer class="foot"><div class="wrap"><p><a href="../#reports">All reports</a></p>{LICENCE_NOTICE}</div></footer>'''
-        return self.shell(title=f"All results &middot; {BRAND}",
-                          description="Published StaffBench results on the same questions, side by side.",
-                          path="all-results/", root="../", body=body, skip="Skip to results")
+        root = "../"
+        rows, excluded = all_results.collect(self.reports, self.roles, catalog)
+        sources = {m["number"]: m["source"] for m in rows}
+        scorers = sorted({m["evaluator"] for m in rows})
+        scoring = ", ".join(E(s) for s in scorers) or "No matching published results"
+        scoring_sentence = " The same checks scored their answers." if len(scorers) == 1 else ""
+        deck = (f"The models answered the same questions.{scoring_sentence} Benchmark versions, request paths and "
+                "requested reasoning settings differ. <strong>This is a side-by-side view of published results, "
+                "not a new benchmark run or an official ranking.</strong>" if rows else
+                "No published results have a verified match for this set of questions.")
+        scope = (("Published settings", str(len(rows))),
+                 ("Source reports", ", ".join(sources[n] for n in sorted(sources)) or "None yet"),
+                 ("Scoring", scoring))
+        nav = (("standings", "Standings"), ("roles", "Roles"), ("table", "Every number")) if rows else ()
+        nav += (("method", "Method &amp; notes"),)
+        main = ""
+        if rows:
+            main = self.report_section("standings", "01", "The standings",
+                "A full pass means the answer passed every automatic check with no serious mistake. "
+                "Bars show the observed full-pass rate; lower hard-failure rates break ties.", all_results.standings(rows))
+            cards = self.role_cards(all_results.role_rows(rows, self.roles), root, {}, comparison=True)
+            main += self.report_section("roles", "02", "Role by role",
+                "Each bar shows full passes out of comparable attempts for that role, usually six. "
+                "These are observed results on a small set of tasks, not recommendations for a role.",
+                f'<div class="profs comparison-roles">{cards}</div>')
+            head, body = all_results.table_data(rows, self.roles)
+            main += self.report_section("table", "03", "Every number",
+                "Hard failures are serious mistakes, such as an invented confirmation. Role columns show full "
+                "passes over comparable attempts. Scroll the table to see all columns.",
+                self.results_table(head, body, table_class="tbl comparison-table"))
+        prov = [("Questions", "Matching prompts, packets, visible output schemas and tools, verified against the published input fingerprints."),
+                ("Pass rate", "Each task counts equally. Role counts use comparable attempts, excluding infrastructure failures."),
+                ("Requested effort", "The setting sent to the provider, not a measure of how much reasoning it used. See each source report for run conditions, exclusions and scoring revisions."),
+                ("Nous Portal status", "Labels show when an earlier report checked the free list, not removal dates or current availability.")]
+        if excluded:
+            prov.append(("Not included", f'<ul class="excluded">{"".join(excluded)}</ul>'))
+        main += self.method_section("04" if rows else "01", "Method and notes",
+                                   "This page reads the current published results. No runs were added and no scores were combined.", prov)
+        return self.report_layout(title=f"All results &middot; {BRAND}",
+                                  description="Published StaffBench results on the same questions, side by side.",
+                                  path="all-results/", root=root,
+                                  bar=("All results", "Published results, side by side", ""),
+                                  kicker="Same questions · Different run conditions",
+                                  headline=emphasis("How do *free* models measure up against the frontier?"),
+                                  deck=deck, scope=scope, nav=nav, main=main,
+                                  footer="These published results describe different run conditions. Read each source report for its own comparison.")
+
+    @staticmethod
+    def report_section(anchor: str, number: str, title: str, intro: str, content: str) -> str:
+        return f'''
+  <section id="{anchor}" class="sec">
+    <div class="sec-h"><span class="no">{number}</span><div><h2>{title}</h2>
+      <p>{intro}</p></div></div>
+    {content}
+  </section>'''
 
     @staticmethod
     def report_ledger(r: dict, s: dict) -> str:
@@ -684,12 +732,11 @@ class Site:
                         f"so each bar rests on just {word(self.tasks_per_role * runs)} runs.")
         else:
             per_role = "Each role has only a few tasks, so each bar rests on few runs."
-        return f'''
-  <section id="standings" class="sec">
-    <div class="sec-h"><span class="no">01</span><div><h2>The standings</h2>
-      <p>A full pass means the answer passed every automatic check with no serious mistake. The bars show how far each score could move with a different draw of tasks.{lot}</p></div></div>
-    {charts.forest(s, r["catches"], r.get("not_free_as_of", {}))}
-  </section>
+        tags = r.get("not_free_as_of", {})
+        standings = self.report_section("standings", "01", "The standings",
+            "A full pass means the answer passed every automatic check with no serious mistake. "
+            f"The bars show how far each score could move with a different draw of tasks.{lot}", charts.forest(s, r["catches"], tags))
+        return f'''{standings}
 
   <section id="tasks" class="sec">
     <div class="sec-h"><span class="no">02</span><div><h2>Where they pass and where they fail</h2>
@@ -712,7 +759,7 @@ class Site:
   <section id="roles" class="sec">
     <div class="sec-h"><span class="no">05</span><div><h2>The best model for each role</h2>
       <p>{per_role} Treat these as leads to check, not settings to apply. Every role has a full brief: what it gets, what it must return, and the traps it sets.</p></div></div>
-    <div class="profs">{self.role_cards(r, s, root)}</div>
+    <div class="profs">{self.role_cards(s["role_rows"], root, tags)}</div>
   </section>
 
   <section id="table" class="sec">
@@ -722,24 +769,30 @@ class Site:
   </section>
 {self.method(r, s)}'''
 
-    def role_cards(self, r: dict, s: dict, root: str) -> str:
+    def role_cards(self, role_rows: dict, root: str, not_free_as_of: dict, *, comparison: bool = False) -> str:
         cards = []
         for role in self.roles:
-            rows = s["role_rows"][role["id"]]
+            rows = role_rows[role["id"]]
             top = rows[0][1] / rows[0][2] if rows and rows[0][2] else 0.0
             bars = []
             for name, k, n in rows:
                 rate = k / n if n else 0.0
                 lead = top > 0 and rate == top
+                value = f"{k}/{n}" if n or not comparison else "&mdash;"
                 bars.append(f'<li class="{"lead" if lead else ""}"><span class="pn">{E(name)}</span>'
-                            f'<span class="pb"><span style="width:{rate * 100:.1f}%"></span></span><span class="pv">{k}/{n}</span></li>')
+                            f'<span class="pb"><span style="width:{rate * 100:.1f}%"></span></span><span class="pv">{value}</span></li>')
             if top == 0:
-                verdict = '<p class="pverdict none">No model passed a single run.</p>'
+                message = "No comparable attempts." if comparison and not any(n for _, _, n in rows) else "No model passed a single run."
+                verdict = f'<p class="pverdict none">{message}</p>'
             else:
                 leads = [x[0] for x in rows if x[2] and x[1] / x[2] == top]
-                verdict = (f'<p class="pverdict"><b>{E(leads[0])}</b>' + not_free_tag(leads[0], r.get("not_free_as_of", {}))
-                           + (f" and {len(leads) - 1} more tied" if len(leads) > 1 else "")
-                           + f" &middot; {pct(top, 0)}</p>")
+                if comparison and len(leads) > 1:
+                    label = f"<b>{len(leads)} settings</b> share the highest observed rate"
+                else:
+                    label = f'<b>{E(leads[0])}</b>' + not_free_tag(leads[0], not_free_as_of)
+                    if len(leads) > 1:
+                        label += f" and {len(leads) - 1} more tied"
+                verdict = f'<p class="pverdict">{label} &middot; {pct(top, 0)}</p>'
             tasks = "".join(f'<li><code>{E(t)}</code> {E(self.tasks[t]["title"])}</li>' for t in role["task_ids"])
             cards.append(f'''
       <article class="prof" id="role-{E(role["id"])}">
@@ -775,13 +828,20 @@ class Site:
             side.append(f"<div><h3>Models with a catch</h3><ul>{notes}</ul></div>")
         if left:
             side.append(f"<div><h3>Left out</h3><ul>{left}</ul></div>")
-        return f'''<div class="tbl-wrap" role="region" aria-label="Full results table" tabindex="0">
-      <table class="tbl">
-        <thead><tr><th scope="col">Rank</th><th scope="col">Model</th><th scope="col">Pass rate</th><th scope="col">95% range</th><th scope="col">Vs leader</th><th scope="col">Status</th><th scope="col">Scored runs</th><th scope="col">Checks passed</th><th scope="col">Hard failures</th><th scope="col">Valid JSON</th><th scope="col">Median time</th><th scope="col">Output tokens</th></tr></thead>
-        <tbody>{"".join(rows)}</tbody>
-      </table>
-    </div>
+        headers = ("Rank", "Model", "Pass rate", "95% range", "Vs leader", "Status", "Scored runs", "Checks passed",
+                   "Hard failures", "Valid JSON", "Median time", "Output tokens")
+        head = "".join(f'<th scope="col">{label}</th>' for label in headers)
+        return f'''{Site.results_table(head, "".join(rows))}
     <div class="notes">{"".join(side)}</div>'''
+
+    @staticmethod
+    def results_table(head: str, body: str, *, table_class: str = "tbl") -> str:
+        return f'''<div class="tbl-wrap" role="region" aria-label="Full results table" tabindex="0">
+      <table class="{table_class}">
+        <thead><tr>{head}</tr></thead>
+        <tbody>{body}</tbody>
+      </table>
+    </div>'''
 
     def method(self, r: dict, s: dict | None) -> str:
         run_dates = "dates still to be set" if pending(r["run_dates"]) else E(r["run_dates"])
@@ -822,16 +882,15 @@ class Site:
                      (agg.get("comparable_full_contract_pass_runs"), "runs that passed in full", ' class="hl"')]
             items = "".join(f"<li{cls}><b>{v}</b><span>{label}</span></li>" for v, label, cls in steps if v is not None)
             funnel = f'<ol class="funnel">{items}</ol>' if items else ""
+        return self.method_section("07" if s else "02", "How this was measured", intro, prov, funnel)
+
+    def method_section(self, number: str, title: str, intro: str, prov: list[tuple[str, str]], funnel: str = "") -> str:
         prov_html = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in prov)
-        return f'''
-  <section id="method" class="sec">
-    <div class="sec-h"><span class="no">{"07" if s else "02"}</span><div><h2>How this was measured</h2>
-      <p>{intro}</p></div></div>
-    <div class="method{"" if funnel else " method-1"}">
+        body = f'''<div class="method{"" if funnel else " method-1"}">
       {funnel}
       <dl class="prov">{prov_html}</dl>
-    </div>
-  </section>'''
+    </div>'''
+        return self.report_section("method", number, title, intro, body)
 
     def pending_sections(self, r: dict, root: str) -> str:
         return f'''

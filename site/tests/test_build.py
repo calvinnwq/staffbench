@@ -166,15 +166,41 @@ class AllResults(BuildCase):
         self.assertIn('Report 04</a> uses different model-facing inputs', page)
         self.assertIn('Report 05</a> has no verified input match', page)
 
-    def test_public_page_links_to_source_reports_and_has_twenty_rows(self):
+    def test_public_page_renders_published_rows_in_report_sections(self):
         out, _ = self.build(reports=SITE.parent / "reports", ledger=SITE.parent / "data" / "task-ledger.json",
                             results_dir=SITE.parent / "results", overrides={})
         page = self.read(out, ALL_RESULTS)
-        self.assertEqual(page.count('<th scope="row">'), 20)
-        self.assertIn('not a new benchmark run or an official ranking', page)
-        self.assertIn('Report 01</a> uses different model-facing inputs', page)
-        self.assertEqual(page.count('Report 02</a>'), 11)
-        self.assertEqual(page.count('Report 03</a>'), 9)
+        self.assertTrue(re.search(r'<h1>[^<]*<em>[^<]+</em>[^<]*</h1>', page), "missing emphasized report headline")
+        self.assertRegex(page, r'<p class="deck">.*not a new benchmark run or an official ranking')
+        sections = dict(re.findall(r'<section id="([^"]+)" class="sec">(.*?)</section>', page, re.S))
+        self.assertEqual(list(sections), ["standings", "roles", "table", "method"])
+        standings = re.findall(r'<li class="fr">(.*?)</li>', sections["standings"], re.S)
+        self.assertEqual(len(standings), 20)
+        names = [name for row in standings for name in re.findall(r'<b>([^<]+)</b>', row)[:1]]
+        self.assertEqual(names[:5], ["GPT-6.2 Sol", "GPT-6.3 Astra", "Claude Fable 5.2",
+                                     "GPT-6.2 Sol", "GPT-6.3 Astra"])
+        self.assertEqual(names[8:12], ["Beam 1.0 501B", "LongCat 2.5", "Qwen 4-Max", "Claude Opus 5.5"])
+        self.assertIn("Frontier plans", standings[2])
+        self.assertIn("medium", standings[2])
+        self.assertIn("v0.7.0", standings[2])
+        self.assertIn("Report 03</a>", standings[2])
+        self.assertIn("Nous Portal", standings[8])
+        self.assertIn("v0.6.0", standings[8])
+        self.assertIn("Report 02</a>", standings[8])
+        self.assertIn("not free as of", standings[8])
+        roles = re.findall(r'<article class="prof".*?</article>', sections["roles"], re.S)
+        self.assertEqual(len(roles), 9)
+        for role in roles:
+            self.assertEqual(role.count('class="pv"'), 20)
+        self.assertRegex(sections["roles"], r'Claude Fable 5\.2 · medium</span>[^\n]*?<span class="pv">5/5</span>')
+        table = sections["table"]
+        self.assertIn("<h2>Every number</h2>", table)
+        self.assertEqual(table.count('<th scope="row">'), 20)
+        self.assertEqual(table.count('Report 02</a>'), 11)
+        self.assertEqual(table.count('Report 03</a>'), 9)
+        self.assertEqual(table.count('task-oracle-v7'), 20)
+        self.assertIn('Report 01</a> uses different model-facing inputs', sections["method"])
+        self.assertIn('not removal dates or current availability', sections["method"])
         self.assertIn('href="all-results/">All results</a>', self.read(out, "index.html"))
         self.assertIn('href="../../all-results/">All results</a>', self.read(out, "reports/frontier-models-v070-2026-12/index.html"))
 

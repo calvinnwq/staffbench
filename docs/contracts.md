@@ -82,7 +82,7 @@ Admission uses `results/model-facing-inputs.json`: its `reference` is the questi
 
 To attest another seal, verify the release's stored artifact digests and compare the bytes the model saw. The fingerprint is `sha256:` plus the SHA-256 of compact UTF-8 JSON (no trailing newline) of a task-ID-sorted array. Each entry is `[task_id, prompt_digest, packet_digest, visible_output_schema_digest_or_null, composed_question_digest, allowed_tools]`; digests include the `sha256:` prefix. Use the sealed replay composition and tool declarations, not the current release's defaults. Reports 02 and 03 match on all 18 tasks and the empty tool surface. Report 01 did not show models the output schema and has a different fingerprint.
 
-The page shows each source report's saved rates and per-role full passes over **comparable** attempts, including smaller denominators after exclusions. Rows are grouped by report and model name, not by score. Different request paths, benchmark versions and reasoning settings preclude treating this view as an official ranking.
+The page uses the report layout: standings, role cards, an Every number table, and method and notes. Standings and the table sort by saved full-pass rate descending, then hard-failure rate ascending, then the existing order (report number, model display name, requested setting). The standings show the pool, requested effort, source benchmark version and source report alongside each setting. Role cards and table counts show full passes over **comparable** attempts, including smaller denominators after exclusions. Different request paths, benchmark versions and reasoning settings preclude treating this view as an official ranking; there are no cross-report statistical ranking bands.
 
 ## Model input contract
 
