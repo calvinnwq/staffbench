@@ -12,6 +12,10 @@
     "sha256:a0bfc8b0615dfc6e6a9de0ab983767f422cf807f1d91d4c7c076c21a343463b0": {
       "questions": "sha256:076984eedb9a24861d5615374493de4cc7f565a76266a92743646a9520ec091f",
       "evaluator": "task-oracle-v3"
+    },
+    "sha256:eb5094582296ca3e7a962441b5093bca239d9e9b5214e0e29b2e9bb0e4b282c1": {
+      "questions": "sha256:b23028058c31561e0ad674fcc9d32dfaa9cc74cbd205501b1d232466e698ebcb",
+      "evaluator": "task-oracle-v8"
     }
   }
 }

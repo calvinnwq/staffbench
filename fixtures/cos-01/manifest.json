@@ -18,8 +18,8 @@
   ],
   "evaluator": {
     "path": "../../scripts/evaluate_task.py",
-    "sha256": "sha256:6dee2f1d4c35bc6bc40340a9ba17f019cf3a66ec950bf69c145ecf4e61e772f4",
-    "version": "task-oracle-v7"
+    "sha256": "sha256:a2f462bdb77cfd49dba5f5bd386e7d269189e6cecb4e41279d073b28dcd0ebe6",
+    "version": "task-oracle-v8"
   },
   "fixture": {
     "id": "cos-plan-extraction-v1",
@@ -45,7 +45,7 @@
   "role_id": "cos",
   "run_record_schema": {
     "path": "../../schemas/task-run-record.schema.json",
-    "sha256": "sha256:2099689848ca44a5f2ad772411557ff01cb477cf25642eed515e37274ff86e86"
+    "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
   },
   "status": "benchmark-ready",
   "task_id": "COS-01"

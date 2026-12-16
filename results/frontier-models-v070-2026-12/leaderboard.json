@@ -24290,5 +24290,10 @@
   },
   "roster_snapshot_id": "frontier-models-v070-2026-12-all-settings",
   "schema_version": "leaderboard-v2",
-  "scope": "benchmark-specific model leaderboard and routing aid"
+  "scope": "benchmark-specific model leaderboard and routing aid",
+  "scorer_provenance": {
+    "benchmark_version": "0.7.0",
+    "evaluator_version": "task-oracle-v8",
+    "release_lock_fingerprint": "sha256:eb5094582296ca3e7a962441b5093bca239d9e9b5214e0e29b2e9bb0e4b282c1"
+  }
 }

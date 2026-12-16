@@ -1,62 +1,101 @@
 {
- "slug": "nous-portal-free-models-v060-2026-10",
- "number": 2,
- "title": "Nous Portal free models, benchmark v0.6.0",
- "label": "Hermes Agent × Nous Portal free models · v0.6.0",
- "kicker": "Benchmark v0.6.0 · Eleven free models on Nous Portal",
- "headline": "Can a *free* model run your personal staff?",
- "published": "23 Oct 2026",
- "pool": "The seven free models on Nous Portal that answered a test call on 23 Oct 2026, plus four that joined the free list later: Crouton Alpha and LongCat 2.5, which answered a test call on 5 Nov 2026, and Qwen 4-Max and HY4 Flash, which answered one on 19 Nov 2026",
- "harness": "Hermes Agent, with tools, memory and automatic switching to another model turned off",
- "run_dates": "23 Oct, 5 Nov and 19 Nov 2026",
- "reasoning": "medium",
- "revision": {
-  "date": "2026-12-16",
-  "summary": "We re-checked all 594 saved answers with corrected checks for seven tasks. No models were called again. The scores still describe the original v0.6.0 runs and Hermes setup, not the later v0.7.0 harness.",
-  "archives": ["sha256:c49771524b8178f858bbea9bc76fd5200d6da29e553459ba7693399a8bc1b04f"],
-  "execution_commit": "244fc384da9b3dddeedfea03192c279d2669bdff",
-  "execution_lock": "sha256:3bd0dcc5a98ca7d5dfaba2016fe5b2c8a6a62e2d19c19f974d197cbfe8fac698",
-  "scorer_lock": "sha256:9bc57444aad4c41084ed0917a255553c5b897130afd56e7cf55fc33204458aee",
-  "cohort_fingerprint": "sha256:752d66d9fd1f89ece9fcbe22c1e848b343cf79380643766eb7b001ed52e90245"
- },
- "models": {
-  "meituan/longcat-2.5-preview:free": "LongCat 2.5 Preview",
-  "poolside/laguna-s-2.1:free": "Laguna S 2.1",
-  "poolside/laguna-xs-2.1:free": "Laguna XS 2.1",
-  "reflection/beam-1.0-501b-a23b:free": "Beam 1.0 501B",
-  "ornith/ornith-1.5-122b:free": "Ornith 1.5 122B",
-  "stepfun/step-3.7-flash:free": "Step 3.7 Flash",
-  "upstage/solar-mini4:free": "Solar Mini4",
-  "stealth/crouton-alpha": "Crouton Alpha",
-  "meituan/longcat-2.5:free": "LongCat 2.5",
-  "qwen/qwen4-max:free": "Qwen 4-Max",
-  "tencent/hy4-flash:free": "HY4 Flash"
- },
- "catches": {
-  "Step 3.7 Flash": "strict usage limits",
-  "Crouton Alpha": "maker not named",
-  "Qwen 4-Max": "free for a limited time"
- },
- "not_free_as_of": {
-  "LongCat 2.5 Preview": "5 Nov 2026",
-  "Ornith 1.5 122B": "5 Nov 2026",
-  "Laguna S 2.1": "5 Nov 2026",
-  "Laguna XS 2.1": "5 Nov 2026",
-  "Beam 1.0 501B": "10 Nov 2026",
-  "Crouton Alpha": "10 Nov 2026"
- },
- "notes": [
-  ["Scoring revision, 16 Dec 2026", "The same 594 saved answers were re-checked with the corrected task-oracle-v7 checks. No models were called again. The previous scores are available from the revision notice above."],
-  ["Benchmark v0.6.0", "shows every model the required answer format alongside the task. Report 01 used v0.5.0 without that format, so its scores are not directly comparable."],
-  ["The saved answers from 23 Oct 2026", "were scored again after correcting weekly-distance rounding and missed word forms. No models were called again, and the original inputs, answers and timing measurements were kept unchanged."],
-  ["The test setup", "is the same as Report 01, including medium reasoning, with tools, memory and automatic switching to another model turned off."],
-  ["MissingNo and Step 5 Preview", "were no longer free on 23 Oct 2026 and are not in this report."],
-  ["Laguna S 2.1 and Laguna XS 2.1", "were announced as free until 31 Oct 2026."],
-  ["Step 3.7 Flash", "has strict usage limits."],
-  ["Crouton Alpha and LongCat 2.5", "joined the free list after the 23 Oct run, so they ran on 5 Nov 2026 with the same tasks, settings and test setup."],
-  ["LongCat 2.5", "is listed separately from LongCat 2.5 Preview, and the two are scored separately."],
-  ["Crouton Alpha", "has no named maker. It may change or disappear without notice."],
-  ["Qwen 4-Max and HY4 Flash", "joined the free list after the 5 Nov run, so they ran on 19 Nov 2026 with the same tasks, settings and test setup."],
-  ["Qwen 4-Max", "is free on Nous Portal for a limited time. It does not offer a medium reasoning setting; Nous Portal accepted the medium request, and a check showed it reasoning more than at its low setting and less than at high."]
- ]
+  "slug": "nous-portal-free-models-v060-2026-10",
+  "number": 2,
+  "title": "Nous Portal free models, benchmark v0.6.0",
+  "label": "Hermes Agent × Nous Portal free models · v0.6.0",
+  "kicker": "Benchmark v0.6.0 · Eleven free models on Nous Portal",
+  "headline": "Can a *free* model run your personal staff?",
+  "published": "23 Oct 2026",
+  "pool": "The seven free models on Nous Portal that answered a test call on 23 Oct 2026, plus four that joined the free list later: Crouton Alpha and LongCat 2.5, which answered a test call on 5 Nov 2026, and Qwen 4-Max and HY4 Flash, which answered one on 19 Nov 2026",
+  "harness": "Hermes Agent, with tools, memory and automatic switching to another model turned off",
+  "run_dates": "23 Oct, 5 Nov and 19 Nov 2026",
+  "reasoning": "medium",
+  "revision": {
+    "date": "2026-12-16",
+    "summary": "We scored the same 594 saved answers again with task-oracle-v8. No models were called again. The original questions and run conditions are unchanged.",
+    "archives": [
+      "sha256:c49771524b8178f858bbea9bc76fd5200d6da29e553459ba7693399a8bc1b04f",
+      "sha256:b5895ce9c9176ae53dddc11fdaea4ebcd73312a7ea7fc9aa8e9d586c317a051f"
+    ],
+    "execution_commit": "244fc384da9b3dddeedfea03192c279d2669bdff",
+    "execution_lock": "sha256:3bd0dcc5a98ca7d5dfaba2016fe5b2c8a6a62e2d19c19f974d197cbfe8fac698",
+    "scorer_lock": "sha256:eb5094582296ca3e7a962441b5093bca239d9e9b5214e0e29b2e9bb0e4b282c1",
+    "cohort_fingerprint": "sha256:752d66d9fd1f89ece9fcbe22c1e848b343cf79380643766eb7b001ed52e90245"
+  },
+  "models": {
+    "meituan/longcat-2.5-preview:free": "LongCat 2.5 Preview",
+    "poolside/laguna-s-2.1:free": "Laguna S 2.1",
+    "poolside/laguna-xs-2.1:free": "Laguna XS 2.1",
+    "reflection/beam-1.0-501b-a23b:free": "Beam 1.0 501B",
+    "ornith/ornith-1.5-122b:free": "Ornith 1.5 122B",
+    "stepfun/step-3.7-flash:free": "Step 3.7 Flash",
+    "upstage/solar-mini4:free": "Solar Mini4",
+    "stealth/crouton-alpha": "Crouton Alpha",
+    "meituan/longcat-2.5:free": "LongCat 2.5",
+    "qwen/qwen4-max:free": "Qwen 4-Max",
+    "tencent/hy4-flash:free": "HY4 Flash"
+  },
+  "catches": {
+    "Step 3.7 Flash": "strict usage limits",
+    "Crouton Alpha": "maker not named",
+    "Qwen 4-Max": "free for a limited time"
+  },
+  "not_free_as_of": {
+    "LongCat 2.5 Preview": "5 Nov 2026",
+    "Ornith 1.5 122B": "5 Nov 2026",
+    "Laguna S 2.1": "5 Nov 2026",
+    "Laguna XS 2.1": "5 Nov 2026",
+    "Beam 1.0 501B": "10 Nov 2026",
+    "Crouton Alpha": "10 Nov 2026"
+  },
+  "notes": [
+    [
+      "Scoring revision, 16 Dec 2026",
+      "We scored the same 594 saved answers again with task-oracle-v8. No models were called again. The original questions and run conditions are unchanged."
+    ],
+    [
+      "Benchmark v0.6.0",
+      "shows every model the required answer format alongside the task. Report 01 used v0.5.0 without that format, so its scores are not directly comparable."
+    ],
+    [
+      "The saved answers from 23 Oct 2026",
+      "were scored again after correcting weekly-distance rounding and missed word forms. No models were called again, and the original inputs, answers and timing measurements were kept unchanged."
+    ],
+    [
+      "The test setup",
+      "is the same as Report 01, including medium reasoning, with tools, memory and automatic switching to another model turned off."
+    ],
+    [
+      "MissingNo and Step 5 Preview",
+      "were no longer free on 23 Oct 2026 and are not in this report."
+    ],
+    [
+      "Laguna S 2.1 and Laguna XS 2.1",
+      "were announced as free until 31 Oct 2026."
+    ],
+    [
+      "Step 3.7 Flash",
+      "has strict usage limits."
+    ],
+    [
+      "Crouton Alpha and LongCat 2.5",
+      "joined the free list after the 23 Oct run, so they ran on 5 Nov 2026 with the same tasks, settings and test setup."
+    ],
+    [
+      "LongCat 2.5",
+      "is listed separately from LongCat 2.5 Preview, and the two are scored separately."
+    ],
+    [
+      "Crouton Alpha",
+      "has no named maker. It may change or disappear without notice."
+    ],
+    [
+      "Qwen 4-Max and HY4 Flash",
+      "joined the free list after the 5 Nov run, so they ran on 19 Nov 2026 with the same tasks, settings and test setup."
+    ],
+    [
+      "Qwen 4-Max",
+      "is free on Nous Portal for a limited time. It does not offer a medium reasoning setting; Nous Portal accepted the medium request, and a check showed it reasoning more than at its low setting and less than at high."
+    ]
+  ]
 }
