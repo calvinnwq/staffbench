@@ -758,7 +758,7 @@ class Site:
 
   <section id="speed" class="sec">
     <div class="sec-h"><span class="no">04</span><div><h2>Speed against score</h2>
-      <p>Up is better, left is faster. The line joins models that no faster model beats on score. {frontier}</p></div></div>
+      <p>Up is better, left is faster. The line joins models that no faster model matches or beats on score. {frontier}</p></div></div>
     {charts.scatter(s)}
   </section>
 

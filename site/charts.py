@@ -197,6 +197,8 @@ _NEAR = [("start", 12, 4.5, 0), ("end", -12, 4.5, 1), ("start", 10, -9, 2), ("st
 _FAR = [(anchor, dx, dy, 20 + abs(dy) / 4) for dy in (-28, 34, -42, 48, -56, 62)
         for anchor, dx in (("start", 16), ("end", -16))]
 CANDIDATES = [(a, dx, dy, c, False) for a, dx, dy, c in _NEAR] + [(a, dx, dy, c, True) for a, dx, dy, c in _FAR]
+_CROWDED = [(anchor, dx, dy, 20 + dy / 4, True) for dy in range(76, 181, 14)
+            for anchor, dx in (("start", 16), ("end", -16), ("middle", 0))]
 
 
 def _box(x: float, baseline: float, anchor: str, width: float) -> tuple[float, float, float, float]:
@@ -255,11 +257,11 @@ def place_labels(points: list[dict], bounds: tuple[float, float, float, float],
         soft += sum(6 for a, b in lines if _segment_hits_box(a, b, box))
         return hard, soft, box
 
-    def layout(order):
+    def layout(order, candidates):
         placed, chosen, total, failures = [], {}, 0.0, 0
         for i in order:
             best = None
-            for cand in CANDIDATES:
+            for cand in candidates:
                 hard, soft, box = spot_cost(i, cand, placed)
                 key = (hard, soft)
                 if best is None or key < best[0]:
@@ -278,11 +280,11 @@ def place_labels(points: list[dict], bounds: tuple[float, float, float, float],
               sorted(range(n), key=lambda i: (-points[i]["x"], i)),
               sorted(range(n), key=lambda i: (points[i]["y"], i)),
               sorted(range(n), key=lambda i: (-crowd[i], i))]
-    best = None
-    for order in orders:
-        score, chosen = layout(order)
-        if best is None or score < best[0]:
-            best = (score, chosen)
+    best = min((layout(order, CANDIDATES) for order in orders), key=lambda result: result[0])
+    # Equal scores can crowd the top edge. Try more leader-line positions
+    # only when the ordinary layout fails, without relaxing any hard rule.
+    if best[0][0]:
+        best = min((layout(order, CANDIDATES + _CROWDED) for order in orders), key=lambda result: result[0])
     out = []
     for i, p in enumerate(points):
         (anchor, dx, dy, _, far), box, ok = best[1][i]
@@ -359,7 +361,7 @@ def scatter(s: dict) -> str:
     return f'''
   <figure class="scatter-fig" aria-labelledby="sc-cap">
     <div class="scatter-wrap" role="region" aria-label="Speed against score chart" tabindex="0">{"".join(svg)}</div>
-    <figcaption id="sc-cap"><span class="key"><i class="k-on"></i>on the frontier</span><span class="key"><i class="k-off"></i>beaten by a faster, higher model</span>
+    <figcaption id="sc-cap"><span class="key"><i class="k-on"></i>on the frontier</span><span class="key"><i class="k-off"></i>matched or beaten by a faster model</span>
     <span class="key"><i class="k-wh"></i>95% range</span>Time is each model's median per task.</figcaption>
   </figure>'''
 
