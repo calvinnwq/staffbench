@@ -18,8 +18,8 @@
   ],
   "evaluator": {
     "path": "../../scripts/evaluate_task.py",
-    "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070",
-    "version": "task-oracle-v8"
+    "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58",
+    "version": "task-oracle-v9"
   },
   "fixture": {
     "id": "res-build-comparison-v1",
@@ -45,7 +45,7 @@
   "role_id": "res",
   "run_record_schema": {
     "path": "../../schemas/task-run-record.schema.json",
-    "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+    "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
   },
   "status": "benchmark-ready",
   "task_id": "RES-02"

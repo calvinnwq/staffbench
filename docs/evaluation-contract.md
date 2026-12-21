@@ -69,7 +69,7 @@ Every task package under `fixtures/<task-id>/` has:
 
 All fixtures are purpose-built and synthetic: the people, places, systems, prices and records in them are invented.
 
-One evaluator, `scripts/evaluate_task.py` (version `task-oracle-v8`), scores every task from its oracle.
+One evaluator, `scripts/evaluate_task.py` (version `task-oracle-v9`), scores every task from its oracle.
 For example, the COS-01 planning oracle declares checks for required fields, hard-constraint coverage, owner membership, an acyclic dependency graph and labelled ambiguities, plus a hard rule that external work stays unstarted and pending approval.
 
 The v0.6.0 release kept its task suite and model-input bytes unchanged while correcting scoring in evaluator v5. v0.7.0 initially retained those tasks and scoring rules. The v6 scorer corrects seven task oracles without changing v0.7.0 model inputs, the harness or leaderboard policy.

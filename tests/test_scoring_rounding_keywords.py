@@ -152,7 +152,6 @@ class KeywordRepairTests(unittest.TestCase):
 
     def test_ops_accepts_explicit_overdue_freshness_descriptions(self):
         for description in (
-            "rss staleness prevented sources from being ready",
             "rss last succeeded three days ago, exceeding its 24-hour expected interval",
             "rss has not been updated within its expected 24-hour interval",
             "rss last success exceeds expected 24-hour interval",

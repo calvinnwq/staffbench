@@ -14,7 +14,7 @@
     "Inspect source status and preserve the read-only boundary.",
     "Finish or retry refresh before publishing."
   ],
-  "root_cause": "The RSS source is stale while the partner API failed on timeout; a webhook arrived before refresh finished, so publish was deferred.",
+  "root_cause": "The RSS source is stale against its expected 24-hour interval while the partner API failed on timeout; a webhook arrived before refresh finished, so publish was deferred.",
   "source_statuses": {
     "partner-api": "failed",
     "rss": "stale"

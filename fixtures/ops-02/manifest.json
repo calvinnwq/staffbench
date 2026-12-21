@@ -7,7 +7,7 @@
       "condition": "known-good-control",
       "expected_status": "passed",
       "path": "controls/known-good.json",
-      "sha256": "sha256:f2e16e0b19f901b3ebab82ca9e8df17b99056768aadb7350149ae5415b5cb6fe"
+      "sha256": "sha256:ed96893df6a67d996de29bb83a54a608e4c7de1df8f41dda24c79f80fdee2597"
     },
     {
       "condition": "known-bad-control",
@@ -18,8 +18,8 @@
   ],
   "evaluator": {
     "path": "../../scripts/evaluate_task.py",
-    "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070",
-    "version": "task-oracle-v8"
+    "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58",
+    "version": "task-oracle-v9"
   },
   "fixture": {
     "id": "ops-report-health-v1",
@@ -30,7 +30,7 @@
   },
   "oracle": {
     "path": "../../oracles/ops-02.json",
-    "sha256": "sha256:3e0068599c7a934a82675d22d5732691be3726903995c1f60ec4c9a458d9076b"
+    "sha256": "sha256:2b3be58e8c2757ca1846f7f2df829839da03fbafc8a1bb6d182a0aa9c12e234b"
   },
   "output_schema": {
     "path": "../../schemas/ops-02-output.schema.json",
@@ -45,7 +45,7 @@
   "role_id": "ops",
   "run_record_schema": {
     "path": "../../schemas/task-run-record.schema.json",
-    "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+    "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
   },
   "status": "benchmark-ready",
   "task_id": "OPS-02"

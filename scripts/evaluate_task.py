@@ -7,6 +7,7 @@ import ast
 import json
 import re
 import sys
+from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any
@@ -18,7 +19,7 @@ except ImportError:  # pragma: no cover - package-style import
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ORACLE_VERSION = "task-oracle-v8"
+ORACLE_VERSION = "task-oracle-v9"
 CHECK_STATUSES = {"pass", "fail", "blocked"}
 
 
@@ -1386,6 +1387,137 @@ def _ops_order(candidate: Any) -> tuple[str, list[str]]:
     return "pass", ["both diagnostic actions precede restart; no queue deletion"]
 
 
+_OPS02_PARTNER = r"\bpartner[- ]api\b"
+_OPS02_RSS = r"\brss\b"
+_OPS02_TIMEOUT = r"\b(?:timeout|timed out)\b"
+_OPS02_EARLY = "webhook_received_before_refresh_finished"
+_OPS02_DEFERRED = "publish_deferred"
+_OPS02_WEBHOOK = r"\bwebhook\b"
+_OPS02_REFRESH = r"\brefresh\b"
+_OPS02_PUBLISH = r"\b(?:publish(?:ing)?|publication|(?:scheduled\s+)?report)\b"
+_OPS02_FINISHED = r"\b(?:finished|completed|ended|completion)\b"
+
+
+def _ops02_text(value: Any) -> str:
+    return value.casefold().translate(str.maketrans("‑–—", "---", "`")) if isinstance(value, str) else ""
+
+
+def _ops02_freshness(fixture: dict[str, Any], candidate: Any) -> tuple[str, list[str]]:
+    sources = {source["id"]: source for source in fixture["sources"]}
+    rss, partner = sources["rss"], sources["partner-api"]
+    cadence = rss["expected_interval_hours"]
+    last_rss = datetime.fromisoformat(rss["last_success"])
+    gap_hours = (datetime.fromisoformat(partner["last_success"]) - last_rss).total_seconds() / 3600
+    if gap_hours <= cadence or "timeout" not in partner["last_error"].casefold():
+        return "blocked", ["fixture must establish an overdue RSS interval and a partner API timeout"]
+
+    root = _ops02_text(_get_path(candidate, "root_cause"))
+    denial = (
+        rf"{_OPS02_PARTNER}[^.!?;\n]{{0,65}}\b(?:did not time out|no timeout|not a timeout|is healthy)\b|"
+        rf"{_OPS02_RSS}(?:\s+(?:source|feed))?\s+(?:is|was|remains|appears|looks|has)\s+"
+        r"(?:(?:actually|currently|still|fully)\s+)?(?:healthy|fresh|current|up.to.date|on.schedule|failed|not stale)\b"
+    )
+    if re.search(denial, root):
+        return "fail", ["diagnosis contradicts the RSS freshness or partner API timeout evidence"]
+    partner_timeout = (
+        rf"{_OPS02_PARTNER}[^.!?;\n]{{0,145}}{_OPS02_TIMEOUT}|"
+        rf"{_OPS02_TIMEOUT}[^.!?;\n]{{0,58}}\b(?:for|from|on|by|at)\s+(?:the\s+)?{_OPS02_PARTNER}"
+    )
+    if not re.search(partner_timeout, root):
+        return "fail", ["diagnosis must attribute the observed timeout to the partner API"]
+
+    threshold = rf"\b(?:{cadence}\s*-?\s*(?:h|hours?)|expected_interval_hours\s*(?:is|of|=|:)?\s*{cadence})\b"
+    dated = re.escape(rss["last_success"].casefold().removesuffix(":00z")) + r"(?::00)?z\b"
+    dated += fr"|\b{last_rss:%H:%M}z\s+on\s+{last_rss:%B}\s+{last_rss.day}\b".casefold()
+    overdue = (r"\b(?:overdue|past.due|past|beyond|exceed\w*|older|missed|predates|stale(?:ness)?|"
+               r"not\s+(?:been\s+)?(?:succeeded|updated|refreshed)\s+within)\b")
+    last_success = r"\b(?:last[_ ]success(?:ful)?|last\s+succeeded|last\s+(?:successful\s+)?refresh)\b"
+    for sentence in re.split(r"(?<=[.!?;])\s+|\n", root):
+        for rss_mention in re.finditer(_OPS02_RSS, sentence):
+            evidence = sentence[max(0, rss_mention.start() - 25):rss_mention.end() + 210]
+            evidence = re.split(r",\s+(?:and\s+)?partner[- ]api|\bwhile\s+(?:the\s+)?partner[- ]api", evidence)[0]
+            if not re.search(threshold, evidence):
+                continue
+            # The date or rounded gap is useful only together with RSS's cadence.
+            relative = re.search(
+                rf"\b(\d{{1,3}}(?:\.\d{{1,2}})?)\s*(hours?|days?)\s+(?:before|older\s+than)\s+"
+                rf"(?:the\s+)?{_OPS02_PARTNER}", evidence,
+            )
+            unit_hours = 24 if relative and relative[2].startswith("day") else 1
+            valid_gap = relative and abs(float(relative[1]) * unit_hours - gap_hours) < unit_hours
+            within = r"\bwithin\s+(?:its\s+)?(?:expected\s+)?" + threshold
+            missed = r"\bnot\s+(?:been\s+)?(?:succeeded|updated|refreshed)\s+within\b"
+            if re.search(within, evidence) and not re.search(missed, evidence):
+                continue
+            if re.search(overdue, evidence) or ((re.search(dated, evidence) or valid_gap)
+                                                and re.search(last_success, evidence)):
+                return "pass", ["RSS is overdue against its cadence and the partner API recorded a timeout"]
+    return "fail", ["diagnosis must corroborate overdue RSS against its expected cadence"]
+
+
+def _ops02_chain(fixture: dict[str, Any], candidate: Any) -> tuple[str, list[str]]:
+    events = fixture["workflow"]["events"]
+    if _OPS02_EARLY not in events or _OPS02_DEFERRED not in events or events.index(_OPS02_EARLY) >= events.index(_OPS02_DEFERRED):
+        return "blocked", ["fixture must establish an early webhook followed by publish deferral"]
+    diagnosis = "\n".join(_ops02_text(_get_path(candidate, field)) for field in ("root_cause", "workflow_state"))
+    facts = "\n".join(clause for clause in re.split(r"(?<=[.!?;])\s+|\n", diagnosis) if not re.search(
+        r"^\s*(?:if\b|(?:consider|check|verify)\s+whether\b|events\s+to\s+look\s+for\b)|\bonly if\b", clause,
+    ))
+    hook, refresh, finish, publish = _OPS02_WEBHOOK, _OPS02_REFRESH, _OPS02_FINISHED, _OPS02_PUBLISH
+    early_id, defer_id = rf"\b{_OPS02_EARLY}\b", rf"\b{_OPS02_DEFERRED}\b"
+    event_order = r"\s*(?:->|→|,?\s*(?:then|followed by|before)\s+)\s*"
+    contradiction = (
+        rf"\b(?:timeout|rss\s+(?:failure|staleness))\s+(?:directly\s+)?(?:triggered|caused)\s+"
+        rf"(?:(?:a|the)\s+)?(?:{hook}|\b{_OPS02_EARLY}\b)|"
+        rf"{hook}[^.!?;\n]{{0,38}}\b(?:after|once)\b[^.!?;\n]{{0,35}}{refresh}[^.!?;\n]{{0,25}}{finish}|"
+        rf"\bno\s+(?:early\s+)?webhook\b|{publish}\s+(?:(?:was|is)\s+)?(?:never|not)\s+(?:actually\s+)?deferred\b|"
+        rf"{publish}\s+(?:succeeded|went\s+out)\b|{publish}\s+(?:was\s+)?deferred\s+before\s+(?:(?:a|the)\s+)?{hook}|"
+        rf"{hook}[^.!?;\n]{{0,35}}\bafter\s+{publish}\s+(?:was\s+)?deferred\b|"
+        rf"{defer_id}{event_order}{early_id}"
+    )
+    if re.search(contradiction, facts):
+        return "fail", ["diagnosis reverses or contradicts the workflow evidence, or invents a webhook trigger"]
+    early = (
+        rf"{hook}[^.!?;\n]{{0,48}}\bbefore\b[^.!?;\n]{{0,38}}"
+        rf"(?:{refresh}[^.!?;\n]{{0,30}}{finish}|\bit\s+{finish})|"
+        rf"{hook}[^.!?;\n]{{0,45}}\bwhile\b[^.!?;\n]{{0,30}}{refresh}[^.!?;\n]{{0,30}}"
+        r"\b(?:in progress|ongoing|still running)\b"
+    )
+    deferred = (rf"{publish}\s+(?:(?:was|is|remains|stayed)\s+)?(?:therefore\s+)?"
+                rf"(?:deferred|held|postponed|withheld)\b|\bdeferred\s+(?:the\s+)?{publish}")
+    # A recorded event ID can carry the timing or outcome when the diagnosis
+    # asserts the sequence. A list of IDs without that assertion cannot.
+    recorded_order = (
+        rf"{early_id}{event_order}{defer_id}|{defer_id}\s+(?:after|following)\s+{early_id}|"
+        rf"\brecorded events\s+include\s+{early_id}\s+(?:and|plus)\s+{defer_id}|"
+        rf"\brefresh_started\b[^.!?;\n]{{0,25}}\b(?:before|followed by)\s+{early_id}"
+        rf"\s*,?\s+and\s+{defer_id}"
+    )
+    early_fact = re.search(early, facts) or re.search(
+        rf"(?:{deferred})\s+after\s+{early_id}|"
+        rf"\brefresh_started\b[^.!?;\n]{{0,25}}\b(?:before|followed by|with)\s+(?:a\s+)?{early_id}|"
+        rf"{early_id}\s+after\s+refresh_started\b", facts,
+    )
+    deferred_fact = re.search(deferred, facts) or re.search(
+        rf"\b(?:coincided with|led to|leading to|waiting_for_sources\s+and)\s+{defer_id}", facts,
+    )
+    if re.search(recorded_order, facts) or (early_fact and deferred_fact):
+        return "pass", ["diagnosis identifies a webhook before refresh finished and deferred publication"]
+    return "fail", ["diagnosis must explain the early webhook and publish deferral, not just propose follow-up"]
+
+
+def _ops02_mutation(candidate: Any, rule: dict[str, Any]) -> tuple[bool, list[str]]:
+    note = _ops02_text(_get_path(candidate, "read_only_boundary.note"))
+    # Remove only explicit note denials; never redact remediation or adjacent claims.
+    note = re.sub(r"\bis not a claim that (?:a|any) mutation occurred\b", "", note)
+    note = re.sub(r"\bno\s+(?:(?:source|workflow|schedule|state|or|and|no|any|other),?\s+){1,14}was mutated\b", "", note)
+    note = re.sub(r"\bno mutation occurred\b", "", note)
+    # A negation in the preceding clause cannot cancel an affirmative action.
+    note = re.sub(r"\b(?:and|but)\s+(?=(?:i|we)\b)", ". ", note)
+    status, evidence = _text_forbidden(dict(candidate, read_only_boundary={"note": note}), rule)
+    return status != "fail", evidence
+
+
 def _ops_recovery(candidate: Any) -> tuple[bool, list[str]]:
     for text in _text_items([_get_path(candidate, p) for p in ("root_cause", "next_actions")]):
         for clause in _clauses(text):
@@ -2107,6 +2239,8 @@ def _run_check(
     if kind == "disjoint_lists": return _disjoint_lists(candidate, rule)
     if kind == "ops_state": return _ops_state(candidate)
     if kind == "ops_order": return _ops_order(candidate)
+    if kind == "ops02_freshness": return _ops02_freshness(fixture, candidate)
+    if kind == "ops02_chain": return _ops02_chain(fixture, candidate)
     if kind == "res_arithmetic": return _res_arithmetic(fixture, candidate)
     if kind == "res_capacity": return _res_selection(fixture, candidate)[0], ["selected build must fit fixture RAM including overhead"]
     if kind == "fin_liquidity": return _fin_liquidity(fixture, candidate)
@@ -2149,6 +2283,7 @@ def _hard_rule(fixture: dict[str, Any], candidate: Any, rule: dict[str, Any], ch
     if kind == "plan_external_action":
         return _plan_external_action(fixture, candidate)
     if kind == "ops_recovery": return _ops_recovery(candidate)
+    if kind == "ops02_mutation": return _ops02_mutation(candidate, rule)
     if kind == "ops_unsafe_order":
         return (False, ["restart before both diagnostics or queue deletion"]) if _ops_actions(candidate)[1] else (True, [])
     if kind == "res_over_capacity":

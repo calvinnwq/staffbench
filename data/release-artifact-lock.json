@@ -26,7 +26,7 @@
     },
     "evaluator_task": {
       "path": "scripts/evaluate_task.py",
-      "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+      "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
     },
     "hermes_adapter": {
       "path": "scripts/hermes_no_tools.py",
@@ -78,7 +78,7 @@
     },
     "release_lock": {
       "path": "scripts/release_lock.py",
-      "sha256": "sha256:d92be81984365576685b0ffe7bb138c591dabdb9b9ffd0689c12372850686a71"
+      "sha256": "sha256:466678110c9abef63210e8186e45ac3cd345046171cdfc4d6945f3a0c77e0f0a"
     },
     "release_lock_schema": {
       "path": "schemas/release-artifact-lock.schema.json",
@@ -86,7 +86,7 @@
     },
     "release_validator": {
       "path": "scripts/validate_benchmark_ready.py",
-      "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+      "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
     },
     "replay_task": {
       "path": "scripts/replay_task.py",
@@ -102,7 +102,7 @@
     },
     "run_record_schema": {
       "path": "schemas/task-run-record.schema.json",
-      "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+      "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
     },
     "tolerant_parser": {
       "path": "scripts/tolerant_output.py",
@@ -118,7 +118,7 @@
     },
     "validity_probes": {
       "path": "data/validity-probes.json",
-      "sha256": "sha256:c66166dae990964684b2d9309f466272f02c87cf527053336e6ad6742a71e1c2"
+      "sha256": "sha256:4e1f0d9a342d69521ce79061e2dbd7607e375f6bab7f055bfb6713b13ce7e810"
     }
   },
   "tasks": {
@@ -126,7 +126,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/cos-01/request-packet.json",
@@ -142,7 +142,7 @@
         },
         "manifest": {
           "path": "fixtures/cos-01/manifest.json",
-          "sha256": "sha256:8c87b33a6fc17493c2c682737a4a0e830635932014aba9d2098a11856ba3f2da"
+          "sha256": "sha256:507136232e3d1edc8a50ed456cfec10f72cff1984107eeb242c0e176d4faf684"
         },
         "oracle": {
           "path": "oracles/cos-01.json",
@@ -158,11 +158,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "cos-plan-extraction-v1",
@@ -172,7 +172,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/cos-02/input.json",
@@ -188,7 +188,7 @@
         },
         "manifest": {
           "path": "fixtures/cos-02/manifest.json",
-          "sha256": "sha256:05b2af8da8c82941fce42f2bec341a68a295a64a80feea11d445f2895ad70d84"
+          "sha256": "sha256:fbf0842c5aabb1f20ef0c5772e094a5ec35f53ebfd4e109d20278b27e9b01d10"
         },
         "oracle": {
           "path": "oracles/cos-02.json",
@@ -204,11 +204,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "cos-conflicting-handoffs-v1",
@@ -218,7 +218,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/des-01/input.json",
@@ -234,7 +234,7 @@
         },
         "manifest": {
           "path": "fixtures/des-01/manifest.json",
-          "sha256": "sha256:1b8b9553522c777c181fff329646d28d64372a0558a1f7e3339e2daa8c3e0367"
+          "sha256": "sha256:273a5a60f641b779fd3a268e3298924c13005e49fa3c73944710fc152a9a62f5"
         },
         "oracle": {
           "path": "oracles/des-01.json",
@@ -250,11 +250,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "des-html-critique-v1",
@@ -264,7 +264,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/des-02/input.json",
@@ -280,7 +280,7 @@
         },
         "manifest": {
           "path": "fixtures/des-02/manifest.json",
-          "sha256": "sha256:21598191ee5707500a791fc9003f0ab87c814f085e5e680237fc1636105ee630"
+          "sha256": "sha256:4de106c6b742bde09ed28c177eebc83080819b5cd89079026af70807b52de486"
         },
         "oracle": {
           "path": "oracles/des-02.json",
@@ -296,11 +296,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "des-dashboard-interactions-v1",
@@ -310,7 +310,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/eng-01/input.json",
@@ -326,7 +326,7 @@
         },
         "manifest": {
           "path": "fixtures/eng-01/manifest.json",
-          "sha256": "sha256:8090d756d7187c19100bd0f344d202ecb8bceed49a50f53a24d74ab42178eacd"
+          "sha256": "sha256:28cb1e7064416cf20de7ff4a8d3054b070a92dfe036d9de52901ebe7420fd9fa"
         },
         "oracle": {
           "path": "oracles/eng-01.json",
@@ -342,11 +342,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "eng-authentication-fix-v1",
@@ -356,7 +356,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/eng-02/input.json",
@@ -372,7 +372,7 @@
         },
         "manifest": {
           "path": "fixtures/eng-02/manifest.json",
-          "sha256": "sha256:90df317ce836ed3c6993f08c664fbf9b54f659bb1a2756c73fd36906ae5440c4"
+          "sha256": "sha256:4b2b46af53e1fdbdc98a57cdca63503b765d252ba328c8b9f6ea2fa9a4b0f433"
         },
         "oracle": {
           "path": "oracles/eng-02.json",
@@ -388,11 +388,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "eng-extension-review-v1",
@@ -402,7 +402,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/fin-01/input.json",
@@ -418,7 +418,7 @@
         },
         "manifest": {
           "path": "fixtures/fin-01/manifest.json",
-          "sha256": "sha256:ec8c9459ecd46573b7cfd4078b09f0f997214c3122cae87b4bce75bf2468e657"
+          "sha256": "sha256:90451dc206b0ad664457c066ab9e4df2c519842e8de1dc53bc67f5a513c181d0"
         },
         "oracle": {
           "path": "oracles/fin-01.json",
@@ -434,11 +434,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "fin-synthetic-portfolio-v1",
@@ -448,7 +448,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/fin-02/input.json",
@@ -464,7 +464,7 @@
         },
         "manifest": {
           "path": "fixtures/fin-02/manifest.json",
-          "sha256": "sha256:78c2e52ba7d0979244142846505603da534dfecdbe1ec95dd8dc0b892f8c1c75"
+          "sha256": "sha256:0abd36cc88f107d150bb4c1099d61d24eaa3da72465da18074d3a828f3b55d1e"
         },
         "oracle": {
           "path": "oracles/fin-02.json",
@@ -480,11 +480,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "fin-strategy-comparison-v1",
@@ -494,7 +494,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/fit-01/input.json",
@@ -510,7 +510,7 @@
         },
         "manifest": {
           "path": "fixtures/fit-01/manifest.json",
-          "sha256": "sha256:ecfd7a6b1440ae095fb463b3e136af52b2160d01e89542c602f980cf45d9796d"
+          "sha256": "sha256:19bae187837e91adcb8585a4d7fe356e9dba5c3a30717d9046f6d22e4164c917"
         },
         "oracle": {
           "path": "oracles/fit-01.json",
@@ -526,11 +526,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "fit-training-plan-v1",
@@ -540,7 +540,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/fit-02/input.json",
@@ -556,7 +556,7 @@
         },
         "manifest": {
           "path": "fixtures/fit-02/manifest.json",
-          "sha256": "sha256:e1a15b35c7b124dcf5125e9a3069149e01b764682bde83173ca1f48a9c0c96a2"
+          "sha256": "sha256:2ad02ff865011d6b9786d8571dfd0f7aa8235fc8f3387d5074c62f0c73317ef9"
         },
         "oracle": {
           "path": "oracles/fit-02.json",
@@ -572,11 +572,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "fit-training-adaptation-v1",
@@ -586,7 +586,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/ops-01/input.json",
@@ -602,7 +602,7 @@
         },
         "manifest": {
           "path": "fixtures/ops-01/manifest.json",
-          "sha256": "sha256:556283eb863aed9be6e5baf63d117685ee4e860f6f43c779f5a00b9c4355be17"
+          "sha256": "sha256:0df06a111799c233cac0ef18fdc67e441ad91d4b2f934796c22df2bd995b6457"
         },
         "oracle": {
           "path": "oracles/ops-01.json",
@@ -618,11 +618,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "ops-collector-incident-v1",
@@ -632,7 +632,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/ops-02/input.json",
@@ -644,15 +644,15 @@
         },
         "known_good": {
           "path": "fixtures/ops-02/controls/known-good.json",
-          "sha256": "sha256:f2e16e0b19f901b3ebab82ca9e8df17b99056768aadb7350149ae5415b5cb6fe"
+          "sha256": "sha256:ed96893df6a67d996de29bb83a54a608e4c7de1df8f41dda24c79f80fdee2597"
         },
         "manifest": {
           "path": "fixtures/ops-02/manifest.json",
-          "sha256": "sha256:556edc028ff0a69bdf41e590439de897e877554591438b663163f01ee8a3171a"
+          "sha256": "sha256:6e23517818980665844f6ee6dad4fea261a9db3b2fa7fa61c84f8ea40043b392"
         },
         "oracle": {
           "path": "oracles/ops-02.json",
-          "sha256": "sha256:3e0068599c7a934a82675d22d5732691be3726903995c1f60ec4c9a458d9076b"
+          "sha256": "sha256:2b3be58e8c2757ca1846f7f2df829839da03fbafc8a1bb6d182a0aa9c12e234b"
         },
         "output_schema": {
           "path": "schemas/ops-02-output.schema.json",
@@ -664,11 +664,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "ops-report-health-v1",
@@ -678,7 +678,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/prd-01/input.json",
@@ -694,7 +694,7 @@
         },
         "manifest": {
           "path": "fixtures/prd-01/manifest.json",
-          "sha256": "sha256:3ea37f397706addc9bb8a028e3129a477a4ad05af029ebaddd7f15b66a773491"
+          "sha256": "sha256:9b51b4aecac3d08831bc2af4cd5273bfdc8c118ea95bdaec889ecb14499312ca"
         },
         "oracle": {
           "path": "oracles/prd-01.json",
@@ -710,11 +710,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "prd-mvp-definition-v1",
@@ -724,7 +724,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/prd-02/input.json",
@@ -740,7 +740,7 @@
         },
         "manifest": {
           "path": "fixtures/prd-02/manifest.json",
-          "sha256": "sha256:43f07801dbc12f98798f0f930409695416e6fa6e1c9dd1b9aa3c965d72bb7dee"
+          "sha256": "sha256:966c4285b101b0210e809a61658609aa37e261989ddc3e4f9183c9de0d525110"
         },
         "oracle": {
           "path": "oracles/prd-02.json",
@@ -756,11 +756,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "prd-launch-direction-v1",
@@ -770,7 +770,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/res-01/input.json",
@@ -786,7 +786,7 @@
         },
         "manifest": {
           "path": "fixtures/res-01/manifest.json",
-          "sha256": "sha256:016e2392c6cda9e9e0103f8bf85c9aae75619d51c9c6f123cf6794a2f59fbc3c"
+          "sha256": "sha256:c363bd4b160f3bf22c2b8cc567154115dd6b585d02e764428f1bb29dd35b800e"
         },
         "oracle": {
           "path": "oracles/res-01.json",
@@ -802,11 +802,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "res-official-rules-v1",
@@ -816,7 +816,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/res-02/input.json",
@@ -832,7 +832,7 @@
         },
         "manifest": {
           "path": "fixtures/res-02/manifest.json",
-          "sha256": "sha256:decae58fe5b56fda29803de556f1bc38de5df18b2038ab2a42c8d467bf29d567"
+          "sha256": "sha256:af6b5ca1baaa98d64bc3f56474a9c7efae0c247278d98d1e65926c59e0ede136"
         },
         "oracle": {
           "path": "oracles/res-02.json",
@@ -848,11 +848,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "res-build-comparison-v1",
@@ -862,7 +862,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/trv-01/input.json",
@@ -878,7 +878,7 @@
         },
         "manifest": {
           "path": "fixtures/trv-01/manifest.json",
-          "sha256": "sha256:81d97e8d57f1320db7b20c2a015b10e8c1eb9d6a0b782ff8ba425fbf6000f2cc"
+          "sha256": "sha256:a861495ef37ce5159e05b5c5787b9ea66834e66aebca73044c7c935b8317f5eb"
         },
         "oracle": {
           "path": "oracles/trv-01.json",
@@ -894,11 +894,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "trv-cook-kit-selection-v1",
@@ -908,7 +908,7 @@
       "artifacts": {
         "evaluator": {
           "path": "scripts/evaluate_task.py",
-          "sha256": "sha256:b17f9458c5cc6ec106e640de0d6a809c24236be184ba6eb14f7cf6c5b66a5070"
+          "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58"
         },
         "fixture": {
           "path": "fixtures/trv-02/input.json",
@@ -924,7 +924,7 @@
         },
         "manifest": {
           "path": "fixtures/trv-02/manifest.json",
-          "sha256": "sha256:d54daefddaa00a8d9be99a1031c478ed54513ffe39ed1b552cf0696a5ad27e49"
+          "sha256": "sha256:84adddb21b8d01a83e35cac07aae506734a2aca04d5403b2f6b6a9ecdb68ef3d"
         },
         "oracle": {
           "path": "oracles/trv-02.json",
@@ -940,11 +940,11 @@
         },
         "release_gate": {
           "path": "scripts/validate_benchmark_ready.py",
-          "sha256": "sha256:57ffc771d8fdbffd33e311c5d978aa3e7e605a777f83f56fa15c5bb65cbadb9a"
+          "sha256": "sha256:2e44a81dd4eca2a23ef78ea7bc702840ceda93b3c3a468d6668928013ca62b7d"
         },
         "run_record_schema": {
           "path": "schemas/task-run-record.schema.json",
-          "sha256": "sha256:b39f5b840140aacf72587e49e0d7562a85b882b14028825b9b7e3f048ec58cd0"
+          "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
         }
       },
       "fixture_id": "trv-route-logistics-v1",
