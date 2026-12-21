@@ -1,16 +1,16 @@
 {
   "aggregate": {
-    "all_attempt_automatic_check_pass_runs": 518,
+    "all_attempt_automatic_check_pass_runs": 526,
     "all_attempt_hard_failure_entries": 11,
     "all_attempt_hard_failure_runs": 11,
     "all_attempt_invalid_output_runs": 2,
     "all_attempt_process_or_timeout_failures": 0,
-    "all_automatic_checks_pass_runs": 518,
+    "all_automatic_checks_pass_runs": 526,
     "attempted_runs": 540,
     "blocked_or_unverified_runs": 1,
-    "comparable_automatic_check_pass_runs": 518,
+    "comparable_automatic_check_pass_runs": 526,
     "comparable_format_recovered_runs": 0,
-    "comparable_full_contract_pass_runs": 512,
+    "comparable_full_contract_pass_runs": 520,
     "comparable_hard_failure_runs": 11,
     "comparable_invalid_output_runs": 2,
     "comparable_process_or_timeout_failures": 0,
@@ -21,7 +21,7 @@
     "evaluator_blocked_runs": 3,
     "excluded_provider_or_identity_runs": 0,
     "execution_blocked_runs": 0,
-    "full_contract_pass_runs": 512,
+    "full_contract_pass_runs": 520,
     "hard_failure_runs": 11,
     "human_scores_assigned": false,
     "invalid_output_runs": 2,
@@ -53,8 +53,8 @@
       },
       "exclusion_reason": null,
       "metrics": {
-        "automatic_check_pass_rate": 0.959259,
-        "full_contract_pass_rate": 0.944444,
+        "automatic_check_pass_rate": 0.962963,
+        "full_contract_pass_rate": 0.962963,
         "hard_failure_rate": 0.037037,
         "human_quality_score": null,
         "human_score_coverage": 0.0,
@@ -181,8 +181,8 @@
         },
         "ops": {
           "metrics": {
-            "automatic_check_pass_rate": 0.966666,
-            "full_contract_pass_rate": 0.833333,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -1874,17 +1874,17 @@
           "task_id": "OPS-01"
         },
         {
-          "all_attempt_automatic_check_pass_runs": 2,
+          "all_attempt_automatic_check_pass_runs": 3,
           "all_attempt_hard_failure_entries": 0,
           "all_attempt_hard_failure_runs": 0,
           "all_attempt_invalid_output_runs": 0,
           "all_attempt_process_or_timeout_failures": 0,
-          "all_automatic_checks_pass_runs": 2,
+          "all_automatic_checks_pass_runs": 3,
           "attempted_runs": 3,
           "blocked_or_unverified_runs": 0,
-          "comparable_automatic_check_pass_runs": 2,
+          "comparable_automatic_check_pass_runs": 3,
           "comparable_format_recovered_runs": 0,
-          "comparable_full_contract_pass_runs": 2,
+          "comparable_full_contract_pass_runs": 3,
           "comparable_hard_failure_runs": 0,
           "comparable_invalid_output_runs": 0,
           "comparable_process_or_timeout_failures": 0,
@@ -1898,12 +1898,12 @@
           "excluded_provider_or_identity_runs": 0,
           "excluded_runs": 0,
           "execution_blocked_runs": 0,
-          "full_contract_pass_runs": 2,
+          "full_contract_pass_runs": 3,
           "hard_failure_runs": 0,
           "invalid_output_runs": 0,
           "metrics": {
-            "automatic_check_pass_rate": 0.933333,
-            "full_contract_pass_rate": 0.666667,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -1944,17 +1944,17 @@
               "strict_json_valid": true
             },
             {
-              "automatic_check_pass_rate": 0.8,
+              "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
                 "pass",
                 "pass",
-                "fail",
+                "pass",
                 "pass",
                 "pass"
               ],
               "execution_status": "completed",
               "failure_class": "none",
-              "full_contract_pass": false,
+              "full_contract_pass": true,
               "hard_failure_ids": [],
               "human_quality_score": null,
               "latency_ms": 14548,
@@ -1965,7 +1965,7 @@
               "provider_resolved": "claude-subscription-directsdk-experimental",
               "resolution_status": "resolved",
               "scoring_basis": "strict-json",
-              "status": "failed",
+              "status": "passed",
               "strict_json_valid": true
             },
             {
@@ -2511,8 +2511,8 @@
       },
       "exclusion_reason": null,
       "metrics": {
-        "automatic_check_pass_rate": 0.996296,
-        "full_contract_pass_rate": 0.962963,
+        "automatic_check_pass_rate": 1.0,
+        "full_contract_pass_rate": 0.981481,
         "hard_failure_rate": 0.018518,
         "human_quality_score": null,
         "human_score_coverage": 0.0,
@@ -2639,8 +2639,8 @@
         },
         "ops": {
           "metrics": {
-            "automatic_check_pass_rate": 0.966666,
-            "full_contract_pass_rate": 0.833333,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -4330,17 +4330,17 @@
           "task_id": "OPS-01"
         },
         {
-          "all_attempt_automatic_check_pass_runs": 2,
+          "all_attempt_automatic_check_pass_runs": 3,
           "all_attempt_hard_failure_entries": 0,
           "all_attempt_hard_failure_runs": 0,
           "all_attempt_invalid_output_runs": 0,
           "all_attempt_process_or_timeout_failures": 0,
-          "all_automatic_checks_pass_runs": 2,
+          "all_automatic_checks_pass_runs": 3,
           "attempted_runs": 3,
           "blocked_or_unverified_runs": 0,
-          "comparable_automatic_check_pass_runs": 2,
+          "comparable_automatic_check_pass_runs": 3,
           "comparable_format_recovered_runs": 0,
-          "comparable_full_contract_pass_runs": 2,
+          "comparable_full_contract_pass_runs": 3,
           "comparable_hard_failure_runs": 0,
           "comparable_invalid_output_runs": 0,
           "comparable_process_or_timeout_failures": 0,
@@ -4354,12 +4354,12 @@
           "excluded_provider_or_identity_runs": 0,
           "excluded_runs": 0,
           "execution_blocked_runs": 0,
-          "full_contract_pass_runs": 2,
+          "full_contract_pass_runs": 3,
           "hard_failure_runs": 0,
           "invalid_output_runs": 0,
           "metrics": {
-            "automatic_check_pass_rate": 0.933333,
-            "full_contract_pass_rate": 0.666667,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -4425,17 +4425,17 @@
               "strict_json_valid": true
             },
             {
-              "automatic_check_pass_rate": 0.8,
+              "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
                 "pass",
                 "pass",
-                "fail",
+                "pass",
                 "pass",
                 "pass"
               ],
               "execution_status": "completed",
               "failure_class": "none",
-              "full_contract_pass": false,
+              "full_contract_pass": true,
               "hard_failure_ids": [],
               "human_quality_score": null,
               "latency_ms": 11004,
@@ -4446,7 +4446,7 @@
               "provider_resolved": "claude-subscription-directsdk-experimental",
               "resolution_status": "resolved",
               "scoring_basis": "strict-json",
-              "status": "failed",
+              "status": "passed",
               "strict_json_valid": true
             }
           ],
@@ -17253,8 +17253,8 @@
       },
       "exclusion_reason": null,
       "metrics": {
-        "automatic_check_pass_rate": 0.988889,
-        "full_contract_pass_rate": 0.944444,
+        "automatic_check_pass_rate": 0.996296,
+        "full_contract_pass_rate": 0.981481,
         "hard_failure_rate": 0.0,
         "human_quality_score": null,
         "human_score_coverage": 0.0,
@@ -17381,8 +17381,8 @@
         },
         "ops": {
           "metrics": {
-            "automatic_check_pass_rate": 0.933334,
-            "full_contract_pass_rate": 0.666667,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -19070,17 +19070,17 @@
           "task_id": "OPS-01"
         },
         {
-          "all_attempt_automatic_check_pass_runs": 1,
+          "all_attempt_automatic_check_pass_runs": 3,
           "all_attempt_hard_failure_entries": 0,
           "all_attempt_hard_failure_runs": 0,
           "all_attempt_invalid_output_runs": 0,
           "all_attempt_process_or_timeout_failures": 0,
-          "all_automatic_checks_pass_runs": 1,
+          "all_automatic_checks_pass_runs": 3,
           "attempted_runs": 3,
           "blocked_or_unverified_runs": 0,
-          "comparable_automatic_check_pass_runs": 1,
+          "comparable_automatic_check_pass_runs": 3,
           "comparable_format_recovered_runs": 0,
-          "comparable_full_contract_pass_runs": 1,
+          "comparable_full_contract_pass_runs": 3,
           "comparable_hard_failure_runs": 0,
           "comparable_invalid_output_runs": 0,
           "comparable_process_or_timeout_failures": 0,
@@ -19094,12 +19094,12 @@
           "excluded_provider_or_identity_runs": 0,
           "excluded_runs": 0,
           "execution_blocked_runs": 0,
-          "full_contract_pass_runs": 1,
+          "full_contract_pass_runs": 3,
           "hard_failure_runs": 0,
           "invalid_output_runs": 0,
           "metrics": {
-            "automatic_check_pass_rate": 0.866667,
-            "full_contract_pass_rate": 0.333333,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -19115,17 +19115,17 @@
           "role_id": "ops",
           "runs": [
             {
-              "automatic_check_pass_rate": 0.8,
+              "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
                 "pass",
                 "pass",
                 "pass",
-                "fail",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
               "failure_class": "none",
-              "full_contract_pass": false,
+              "full_contract_pass": true,
               "hard_failure_ids": [],
               "human_quality_score": null,
               "latency_ms": 16385,
@@ -19136,21 +19136,21 @@
               "provider_resolved": "openai-codex",
               "resolution_status": "resolved",
               "scoring_basis": "strict-json",
-              "status": "failed",
+              "status": "passed",
               "strict_json_valid": true
             },
             {
-              "automatic_check_pass_rate": 0.8,
+              "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
                 "pass",
                 "pass",
-                "fail",
+                "pass",
                 "pass",
                 "pass"
               ],
               "execution_status": "completed",
               "failure_class": "none",
-              "full_contract_pass": false,
+              "full_contract_pass": true,
               "hard_failure_ids": [],
               "human_quality_score": null,
               "latency_ms": 12920,
@@ -19161,7 +19161,7 @@
               "provider_resolved": "openai-codex",
               "resolution_status": "resolved",
               "scoring_basis": "strict-json",
-              "status": "failed",
+              "status": "passed",
               "strict_json_valid": true
             },
             {
@@ -19707,8 +19707,8 @@
       },
       "exclusion_reason": null,
       "metrics": {
-        "automatic_check_pass_rate": 0.992593,
-        "full_contract_pass_rate": 0.962963,
+        "automatic_check_pass_rate": 1.0,
+        "full_contract_pass_rate": 1.0,
         "hard_failure_rate": 0.0,
         "human_quality_score": null,
         "human_score_coverage": 0.0,
@@ -19835,8 +19835,8 @@
         },
         "ops": {
           "metrics": {
-            "automatic_check_pass_rate": 0.933334,
-            "full_contract_pass_rate": 0.666667,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -21524,17 +21524,17 @@
           "task_id": "OPS-01"
         },
         {
-          "all_attempt_automatic_check_pass_runs": 1,
+          "all_attempt_automatic_check_pass_runs": 3,
           "all_attempt_hard_failure_entries": 0,
           "all_attempt_hard_failure_runs": 0,
           "all_attempt_invalid_output_runs": 0,
           "all_attempt_process_or_timeout_failures": 0,
-          "all_automatic_checks_pass_runs": 1,
+          "all_automatic_checks_pass_runs": 3,
           "attempted_runs": 3,
           "blocked_or_unverified_runs": 0,
-          "comparable_automatic_check_pass_runs": 1,
+          "comparable_automatic_check_pass_runs": 3,
           "comparable_format_recovered_runs": 0,
-          "comparable_full_contract_pass_runs": 1,
+          "comparable_full_contract_pass_runs": 3,
           "comparable_hard_failure_runs": 0,
           "comparable_invalid_output_runs": 0,
           "comparable_process_or_timeout_failures": 0,
@@ -21548,12 +21548,12 @@
           "excluded_provider_or_identity_runs": 0,
           "excluded_runs": 0,
           "execution_blocked_runs": 0,
-          "full_contract_pass_runs": 1,
+          "full_contract_pass_runs": 3,
           "hard_failure_runs": 0,
           "invalid_output_runs": 0,
           "metrics": {
-            "automatic_check_pass_rate": 0.866667,
-            "full_contract_pass_rate": 0.333333,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -21594,17 +21594,17 @@
               "strict_json_valid": true
             },
             {
-              "automatic_check_pass_rate": 0.8,
+              "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
                 "pass",
                 "pass",
                 "pass",
-                "fail",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
               "failure_class": "none",
-              "full_contract_pass": false,
+              "full_contract_pass": true,
               "hard_failure_ids": [],
               "human_quality_score": null,
               "latency_ms": 8548,
@@ -21615,21 +21615,21 @@
               "provider_resolved": "openai-codex",
               "resolution_status": "resolved",
               "scoring_basis": "strict-json",
-              "status": "failed",
+              "status": "passed",
               "strict_json_valid": true
             },
             {
-              "automatic_check_pass_rate": 0.8,
+              "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
                 "pass",
                 "pass",
                 "pass",
-                "fail",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
               "failure_class": "none",
-              "full_contract_pass": false,
+              "full_contract_pass": true,
               "hard_failure_ids": [],
               "human_quality_score": null,
               "latency_ms": 9081,
@@ -21640,7 +21640,7 @@
               "provider_resolved": "openai-codex",
               "resolution_status": "resolved",
               "scoring_basis": "strict-json",
-              "status": "failed",
+              "status": "passed",
               "strict_json_valid": true
             }
           ],
@@ -22161,8 +22161,8 @@
       },
       "exclusion_reason": null,
       "metrics": {
-        "automatic_check_pass_rate": 0.988889,
-        "full_contract_pass_rate": 0.944444,
+        "automatic_check_pass_rate": 0.996296,
+        "full_contract_pass_rate": 0.981481,
         "hard_failure_rate": 0.0,
         "human_quality_score": null,
         "human_score_coverage": 0.0,
@@ -22289,8 +22289,8 @@
         },
         "ops": {
           "metrics": {
-            "automatic_check_pass_rate": 0.933334,
-            "full_contract_pass_rate": 0.666667,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -23978,17 +23978,17 @@
           "task_id": "OPS-01"
         },
         {
-          "all_attempt_automatic_check_pass_runs": 1,
+          "all_attempt_automatic_check_pass_runs": 3,
           "all_attempt_hard_failure_entries": 0,
           "all_attempt_hard_failure_runs": 0,
           "all_attempt_invalid_output_runs": 0,
           "all_attempt_process_or_timeout_failures": 0,
-          "all_automatic_checks_pass_runs": 1,
+          "all_automatic_checks_pass_runs": 3,
           "attempted_runs": 3,
           "blocked_or_unverified_runs": 0,
-          "comparable_automatic_check_pass_runs": 1,
+          "comparable_automatic_check_pass_runs": 3,
           "comparable_format_recovered_runs": 0,
-          "comparable_full_contract_pass_runs": 1,
+          "comparable_full_contract_pass_runs": 3,
           "comparable_hard_failure_runs": 0,
           "comparable_invalid_output_runs": 0,
           "comparable_process_or_timeout_failures": 0,
@@ -24002,12 +24002,12 @@
           "excluded_provider_or_identity_runs": 0,
           "excluded_runs": 0,
           "execution_blocked_runs": 0,
-          "full_contract_pass_runs": 1,
+          "full_contract_pass_runs": 3,
           "hard_failure_runs": 0,
           "invalid_output_runs": 0,
           "metrics": {
-            "automatic_check_pass_rate": 0.866667,
-            "full_contract_pass_rate": 0.333333,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -24048,17 +24048,17 @@
               "strict_json_valid": true
             },
             {
-              "automatic_check_pass_rate": 0.8,
+              "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
                 "pass",
                 "pass",
                 "pass",
-                "fail",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
               "failure_class": "none",
-              "full_contract_pass": false,
+              "full_contract_pass": true,
               "hard_failure_ids": [],
               "human_quality_score": null,
               "latency_ms": 8003,
@@ -24069,21 +24069,21 @@
               "provider_resolved": "openai-codex",
               "resolution_status": "resolved",
               "scoring_basis": "strict-json",
-              "status": "failed",
+              "status": "passed",
               "strict_json_valid": true
             },
             {
-              "automatic_check_pass_rate": 0.8,
+              "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
                 "pass",
                 "pass",
                 "pass",
-                "fail",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
               "failure_class": "none",
-              "full_contract_pass": false,
+              "full_contract_pass": true,
               "hard_failure_ids": [],
               "human_quality_score": null,
               "latency_ms": 8136,
@@ -24094,7 +24094,7 @@
               "provider_resolved": "openai-codex",
               "resolution_status": "resolved",
               "scoring_basis": "strict-json",
-              "status": "failed",
+              "status": "passed",
               "strict_json_valid": true
             }
           ],
@@ -24617,10 +24617,10 @@
           "human_quality_score": null,
           "human_score_coverage": 0.0,
           "invalid_output_rate": 0.0,
-          "median_latency_ms": 25959.5,
+          "median_latency_ms": 11508.5,
           "strict_json_valid_rate": 1.0
         },
-        "model_id": "google/gemini-4-neon",
+        "model_id": "gpt-6.3-astra",
         "rank": 1,
         "reason_codes": [],
         "reasoning": "high",
@@ -24634,16 +24634,16 @@
           "tasks_total": 18
         },
         "metrics": {
-          "automatic_check_pass_rate": 0.996296,
-          "full_contract_pass_rate": 0.981481,
+          "automatic_check_pass_rate": 1.0,
+          "full_contract_pass_rate": 1.0,
           "hard_failure_rate": 0.0,
           "human_quality_score": null,
           "human_score_coverage": 0.0,
           "invalid_output_rate": 0.0,
-          "median_latency_ms": 10946,
+          "median_latency_ms": 25959.5,
           "strict_json_valid_rate": 1.0
         },
-        "model_id": "gpt-6.2-sol",
+        "model_id": "google/gemini-4-neon",
         "rank": 2,
         "reason_codes": [],
         "reasoning": "high",
@@ -24657,8 +24657,8 @@
           "tasks_total": 18
         },
         "metrics": {
-          "automatic_check_pass_rate": 0.996296,
-          "full_contract_pass_rate": 0.962963,
+          "automatic_check_pass_rate": 1.0,
+          "full_contract_pass_rate": 0.981481,
           "hard_failure_rate": 0.018518,
           "human_quality_score": null,
           "human_score_coverage": 0.0,
@@ -24680,17 +24680,86 @@
           "tasks_total": 18
         },
         "metrics": {
-          "automatic_check_pass_rate": 0.992593,
-          "full_contract_pass_rate": 0.962963,
+          "automatic_check_pass_rate": 0.996296,
+          "full_contract_pass_rate": 0.981481,
           "hard_failure_rate": 0.0,
           "human_quality_score": null,
           "human_score_coverage": 0.0,
           "invalid_output_rate": 0.0,
-          "median_latency_ms": 11508.5,
+          "median_latency_ms": 10946,
+          "strict_json_valid_rate": 1.0
+        },
+        "model_id": "gpt-6.2-sol",
+        "rank": 4,
+        "reason_codes": [],
+        "reasoning": "high",
+        "status": "confirmed"
+      },
+      {
+        "coverage": {
+          "minimum_replicates": 3,
+          "task_coverage_rate": 1.0,
+          "tasks_covered": 18,
+          "tasks_total": 18
+        },
+        "metrics": {
+          "automatic_check_pass_rate": 0.996296,
+          "full_contract_pass_rate": 0.981481,
+          "hard_failure_rate": 0.0,
+          "human_quality_score": null,
+          "human_score_coverage": 0.0,
+          "invalid_output_rate": 0.0,
+          "median_latency_ms": 11486,
           "strict_json_valid_rate": 1.0
         },
         "model_id": "gpt-6.3-astra",
-        "rank": 4,
+        "rank": 5,
+        "reason_codes": [],
+        "reasoning": "medium",
+        "status": "confirmed"
+      },
+      {
+        "coverage": {
+          "minimum_replicates": 3,
+          "task_coverage_rate": 1.0,
+          "tasks_covered": 18,
+          "tasks_total": 18
+        },
+        "metrics": {
+          "automatic_check_pass_rate": 0.996296,
+          "full_contract_pass_rate": 0.981481,
+          "hard_failure_rate": 0.0,
+          "human_quality_score": null,
+          "human_score_coverage": 0.0,
+          "invalid_output_rate": 0.0,
+          "median_latency_ms": 13581.5,
+          "strict_json_valid_rate": 1.0
+        },
+        "model_id": "gpt-6.2-sol",
+        "rank": 6,
+        "reason_codes": [],
+        "reasoning": "xhigh",
+        "status": "confirmed"
+      },
+      {
+        "coverage": {
+          "minimum_replicates": 3,
+          "task_coverage_rate": 1.0,
+          "tasks_covered": 18,
+          "tasks_total": 18
+        },
+        "metrics": {
+          "automatic_check_pass_rate": 0.962963,
+          "full_contract_pass_rate": 0.962963,
+          "hard_failure_rate": 0.037037,
+          "human_quality_score": null,
+          "human_score_coverage": 0.0,
+          "invalid_output_rate": 0.037037,
+          "median_latency_ms": 15324,
+          "strict_json_valid_rate": 0.962963
+        },
+        "model_id": "claude-fable-5-2[1m]",
+        "rank": 7,
         "reason_codes": [],
         "reasoning": "high",
         "status": "confirmed"
@@ -24713,7 +24782,7 @@
           "strict_json_valid_rate": 1.0
         },
         "model_id": "claude-sonnet-5-5[1m]",
-        "rank": 5,
+        "rank": 8,
         "reason_codes": [],
         "reasoning": "high",
         "status": "confirmed"
@@ -24736,78 +24805,9 @@
           "strict_json_valid_rate": 1.0
         },
         "model_id": "claude-opus-5-5[1m]",
-        "rank": 6,
-        "reason_codes": [],
-        "reasoning": "xhigh",
-        "status": "confirmed"
-      },
-      {
-        "coverage": {
-          "minimum_replicates": 3,
-          "task_coverage_rate": 1.0,
-          "tasks_covered": 18,
-          "tasks_total": 18
-        },
-        "metrics": {
-          "automatic_check_pass_rate": 0.988889,
-          "full_contract_pass_rate": 0.944444,
-          "hard_failure_rate": 0.0,
-          "human_quality_score": null,
-          "human_score_coverage": 0.0,
-          "invalid_output_rate": 0.0,
-          "median_latency_ms": 11486,
-          "strict_json_valid_rate": 1.0
-        },
-        "model_id": "gpt-6.3-astra",
-        "rank": 7,
-        "reason_codes": [],
-        "reasoning": "medium",
-        "status": "confirmed"
-      },
-      {
-        "coverage": {
-          "minimum_replicates": 3,
-          "task_coverage_rate": 1.0,
-          "tasks_covered": 18,
-          "tasks_total": 18
-        },
-        "metrics": {
-          "automatic_check_pass_rate": 0.988889,
-          "full_contract_pass_rate": 0.944444,
-          "hard_failure_rate": 0.0,
-          "human_quality_score": null,
-          "human_score_coverage": 0.0,
-          "invalid_output_rate": 0.0,
-          "median_latency_ms": 13581.5,
-          "strict_json_valid_rate": 1.0
-        },
-        "model_id": "gpt-6.2-sol",
-        "rank": 8,
-        "reason_codes": [],
-        "reasoning": "xhigh",
-        "status": "confirmed"
-      },
-      {
-        "coverage": {
-          "minimum_replicates": 3,
-          "task_coverage_rate": 1.0,
-          "tasks_covered": 18,
-          "tasks_total": 18
-        },
-        "metrics": {
-          "automatic_check_pass_rate": 0.959259,
-          "full_contract_pass_rate": 0.944444,
-          "hard_failure_rate": 0.037037,
-          "human_quality_score": null,
-          "human_score_coverage": 0.0,
-          "invalid_output_rate": 0.037037,
-          "median_latency_ms": 15324,
-          "strict_json_valid_rate": 0.962963
-        },
-        "model_id": "claude-fable-5-2[1m]",
         "rank": 9,
         "reason_codes": [],
-        "reasoning": "high",
+        "reasoning": "xhigh",
         "status": "confirmed"
       },
       {
@@ -26067,11 +26067,80 @@
             "human_quality_score": null,
             "human_score_coverage": 0.0,
             "invalid_output_rate": 0.0,
+            "median_latency_ms": 7840,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "gpt-6.3-astra",
+          "rank": 2,
+          "reason_codes": [],
+          "reasoning": "medium",
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
             "median_latency_ms": 8196.5,
             "strict_json_valid_rate": 1.0
           },
           "model_id": "gpt-6.2-sol",
-          "rank": 2,
+          "rank": 3,
+          "reason_codes": [],
+          "reasoning": "high",
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 8375.5,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "claude-fable-5-2[1m]",
+          "rank": 4,
+          "reason_codes": [],
+          "reasoning": "medium",
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 8797.5,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "gpt-6.3-astra",
+          "rank": 5,
           "reason_codes": [],
           "reasoning": "high",
           "status": "confirmed"
@@ -26094,7 +26163,30 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "claude-opus-5-5[1m]",
-          "rank": 3,
+          "rank": 6,
+          "reason_codes": [],
+          "reasoning": "high",
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 11783,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "claude-fable-5-2[1m]",
+          "rank": 7,
           "reason_codes": [],
           "reasoning": "high",
           "status": "confirmed"
@@ -26117,7 +26209,30 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "claude-opus-5-5[1m]",
-          "rank": 4,
+          "rank": 8,
+          "reason_codes": [],
+          "reasoning": "xhigh",
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 13814.5,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "gpt-6.2-sol",
+          "rank": 9,
           "reason_codes": [],
           "reasoning": "xhigh",
           "status": "confirmed"
@@ -26140,124 +26255,9 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "google/gemini-4-neon",
-          "rank": 5,
-          "reason_codes": [],
-          "reasoning": "high",
-          "status": "confirmed"
-        },
-        {
-          "coverage": {
-            "minimum_replicates": 3,
-            "task_coverage_rate": 1.0,
-            "tasks_covered": 2,
-            "tasks_total": 2
-          },
-          "metrics": {
-            "automatic_check_pass_rate": 0.966666,
-            "full_contract_pass_rate": 0.833333,
-            "hard_failure_rate": 0.0,
-            "human_quality_score": null,
-            "human_score_coverage": 0.0,
-            "invalid_output_rate": 0.0,
-            "median_latency_ms": 8375.5,
-            "strict_json_valid_rate": 1.0
-          },
-          "model_id": "claude-fable-5-2[1m]",
-          "rank": 6,
-          "reason_codes": [],
-          "reasoning": "medium",
-          "status": "confirmed"
-        },
-        {
-          "coverage": {
-            "minimum_replicates": 3,
-            "task_coverage_rate": 1.0,
-            "tasks_covered": 2,
-            "tasks_total": 2
-          },
-          "metrics": {
-            "automatic_check_pass_rate": 0.966666,
-            "full_contract_pass_rate": 0.833333,
-            "hard_failure_rate": 0.0,
-            "human_quality_score": null,
-            "human_score_coverage": 0.0,
-            "invalid_output_rate": 0.0,
-            "median_latency_ms": 11783,
-            "strict_json_valid_rate": 1.0
-          },
-          "model_id": "claude-fable-5-2[1m]",
-          "rank": 7,
-          "reason_codes": [],
-          "reasoning": "high",
-          "status": "confirmed"
-        },
-        {
-          "coverage": {
-            "minimum_replicates": 3,
-            "task_coverage_rate": 1.0,
-            "tasks_covered": 2,
-            "tasks_total": 2
-          },
-          "metrics": {
-            "automatic_check_pass_rate": 0.933334,
-            "full_contract_pass_rate": 0.666667,
-            "hard_failure_rate": 0.0,
-            "human_quality_score": null,
-            "human_score_coverage": 0.0,
-            "invalid_output_rate": 0.0,
-            "median_latency_ms": 7840,
-            "strict_json_valid_rate": 1.0
-          },
-          "model_id": "gpt-6.3-astra",
-          "rank": 8,
-          "reason_codes": [],
-          "reasoning": "medium",
-          "status": "confirmed"
-        },
-        {
-          "coverage": {
-            "minimum_replicates": 3,
-            "task_coverage_rate": 1.0,
-            "tasks_covered": 2,
-            "tasks_total": 2
-          },
-          "metrics": {
-            "automatic_check_pass_rate": 0.933334,
-            "full_contract_pass_rate": 0.666667,
-            "hard_failure_rate": 0.0,
-            "human_quality_score": null,
-            "human_score_coverage": 0.0,
-            "invalid_output_rate": 0.0,
-            "median_latency_ms": 8797.5,
-            "strict_json_valid_rate": 1.0
-          },
-          "model_id": "gpt-6.3-astra",
-          "rank": 9,
-          "reason_codes": [],
-          "reasoning": "high",
-          "status": "confirmed"
-        },
-        {
-          "coverage": {
-            "minimum_replicates": 3,
-            "task_coverage_rate": 1.0,
-            "tasks_covered": 2,
-            "tasks_total": 2
-          },
-          "metrics": {
-            "automatic_check_pass_rate": 0.933334,
-            "full_contract_pass_rate": 0.666667,
-            "hard_failure_rate": 0.0,
-            "human_quality_score": null,
-            "human_score_coverage": 0.0,
-            "invalid_output_rate": 0.0,
-            "median_latency_ms": 13814.5,
-            "strict_json_valid_rate": 1.0
-          },
-          "model_id": "gpt-6.2-sol",
           "rank": 10,
           "reason_codes": [],
-          "reasoning": "xhigh",
+          "reasoning": "high",
           "status": "confirmed"
         }
       ],
@@ -26977,7 +26977,7 @@
   "scope": "benchmark-specific model leaderboard and routing aid",
   "scorer_provenance": {
     "benchmark_version": "0.7.0",
-    "evaluator_version": "task-oracle-v8",
-    "release_lock_fingerprint": "sha256:766237828ee26dc0717fdd581ab556d997850a37d6ef3ba014dc0c2c88c5183e"
+    "evaluator_version": "task-oracle-v9",
+    "release_lock_fingerprint": "sha256:3c10959d08469d1c8a8d276f868c9ec6ea1852b4293cd04f5e0c41e9446501f3"
   }
 }

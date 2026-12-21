@@ -195,15 +195,16 @@ class AllResults(BuildCase):
         self.assertEqual([int(rank) for rank in re.findall(r'<span class="fr-rank">(\d+)</span>', sections["standings"])],
                          list(range(1, 23)))
         names = [name for row in standings for name in re.findall(r'<b>([^<]+)</b>', row)[:1]]
-        self.assertEqual(names[:4], ["Gemini 4 Neon", "GPT-6.2 Sol", "GPT-6.3 Astra", "Claude Fable 5.2"])
-        self.assertEqual(names[12:16], ["Claude Opus 5.5", "Solar Mini 4.5", "HY4 Flash", "LongCat 2.5 Preview"])
-        self.assertIn("high &middot; 16 Dec 2026 &middot;", standings[0])
-        self.assertIn("Report 03</a>", standings[0])
-        self.assertIn("medium &middot; 15 Dec 2026 &middot;", standings[3])
-        self.assertIn("Nous Portal", standings[13])
-        self.assertIn("medium &middot; 16 Dec 2026 &middot;", standings[13])
-        self.assertIn("Report 02</a>", standings[13])
-        self.assertIn("not free as of", standings[11])
+        self.assertEqual(names[:4], ["Gemini 4 Neon", "GPT-6.3 Astra", "GPT-6.2 Sol", "GPT-6.2 Sol"])
+        gemini = standings[names.index("Gemini 4 Neon")]
+        solar = standings[names.index("Solar Mini 4.5")]
+        beam = standings[names.index("Beam 1.0 501B")]
+        self.assertIn("high &middot; 16 Dec 2026 &middot;", gemini)
+        self.assertIn("Report 03</a>", gemini)
+        self.assertIn("Nous Portal", solar)
+        self.assertIn("medium &middot; 16 Dec 2026 &middot;", solar)
+        self.assertIn("Report 02</a>", solar)
+        self.assertIn("not free as of", beam)
         roles = re.findall(r'<article class="prof".*?</article>', sections["roles"], re.S)
         self.assertEqual(len(roles), 9)
         for role in roles:
@@ -214,7 +215,7 @@ class AllResults(BuildCase):
         self.assertEqual(table.count('<th scope="row">'), 22)
         self.assertEqual(table.count('Report 02</a>'), 12)
         self.assertEqual(table.count('Report 03</a>'), 10)
-        self.assertEqual(table.count('task-oracle-v8'), 22)
+        self.assertEqual(table.count('task-oracle-v9'), 22)
         self.assertEqual(table.count('<td>16 Dec 2026</td>'), 2)
         self.assertIn('<th scope="row">Solar Mini4<', table)
         self.assertIn('<th scope="row">Solar Mini 4.5<', table)

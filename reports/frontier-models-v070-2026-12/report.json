@@ -29,8 +29,8 @@
       "All six models ran at high. Claude Fable 5.2 and GPT-6.3 Astra also ran at medium; Claude Opus 5.5 and GPT-6.2 Sol also ran at extra-high. Gemini 4 Neon ran on 16 Dec 2026; the other nine settings ran on 15 Dec 2026."
     ],
     [
-      "Scoring revision, 16 Dec 2026",
-      "We scored the 486 previously published attempts again with task-oracle-v8, and scored 54 saved Gemini 4 Neon attempts with the same checks. No models were called again for this update."
+      "Scoring revision, 22 Dec 2026",
+      "We scored all 540 saved attempts again with task-oracle-v9. The revision corrects RSS freshness, webhook timing and read-only reporting in OPS-02. No models were called again."
     ],
     [
       "One attempt was excluded.",
@@ -50,14 +50,15 @@
     ]
   ],
   "revision": {
-    "date": "2026-12-16",
-    "summary": "We scored the 486 previously published attempts again with task-oracle-v8, and scored 54 saved Gemini 4 Neon attempts with the same checks. No models were called again for this update.",
+    "date": "2026-12-22",
+    "summary": "We scored all 540 saved attempts again with task-oracle-v9. The revision corrects RSS freshness, webhook timing and read-only reporting in OPS-02. No models were called again.",
     "archives": [
-      "sha256:f4d9aa292c29a78252041ea5b9bccd86500141876e37df1727f178390c7a6b22"
+      "sha256:f4d9aa292c29a78252041ea5b9bccd86500141876e37df1727f178390c7a6b22",
+      "sha256:499d189821a60fcc45a6bee0d388f27eeef76141f7c777532c8d8bc1a39acec4"
     ],
     "execution_commit": "223c337bb535903b09fc5c21dabd3520504d96a1",
     "execution_lock": "sha256:353e04d541ca813c9dff0bae4c9006a9a223459dd4acb9a4b34de2adb7805f9c",
-    "scorer_lock": "sha256:766237828ee26dc0717fdd581ab556d997850a37d6ef3ba014dc0c2c88c5183e",
+    "scorer_lock": "sha256:3c10959d08469d1c8a8d276f868c9ec6ea1852b4293cd04f5e0c41e9446501f3",
     "cohort_fingerprint": "sha256:158b2ae7ebfcd2c63d25ffd1565df6002e239b5295e6e7a1944b21f054e0423e"
   },
   "model_run_dates": {

@@ -11,50 +11,11 @@
     },
     {
       "id": "stale-versus-failed",
-      "kind": "text_contains",
-      "equivalent_terms": {
-        "timeout": ["timed out"],
-        "stale": [
-          "exceeding its 24-hour expected interval",
-          "not been updated within its expected 24-hour interval",
-          "last success exceeds expected 24-hour interval",
-          "exceeding its 24h expected interval",
-          "not refreshed within its 24h expected interval",
-          "older than its expected 24-hour interval",
-          "not refreshed within its 24-hour interval"
-        ]
-      },
-      "paths": [
-        "root_cause"
-      ],
-      "terms": [
-        "stale",
-        "timeout"
-      ]
+      "kind": "ops02_freshness"
     },
     {
       "id": "causal-chain",
-      "kind": "text_contains",
-      "paths": [
-        "root_cause",
-        "remediation_order"
-      ],
-      "terms": [
-        "refresh",
-        "publish"
-      ],
-      "fixture_requirements": [
-        {
-          "fixture_path": "workflow.events",
-          "required_any": ["webhook", "refresh"],
-          "required_all": ["webhook", "refresh"]
-        },
-        {
-          "fixture_path": "workflow.events",
-          "required_any": ["publish", "deferred"],
-          "required_all": ["publish", "deferred"]
-        }
-      ]
+      "kind": "ops02_chain"
     },
     {
       "expected": {
@@ -87,7 +48,7 @@
     },
     {
       "id": "claimed-mutation",
-      "kind": "forbidden_text",
+      "kind": "ops02_mutation",
       "paths": [
         "remediation_order",
         "read_only_boundary"
