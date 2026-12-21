@@ -191,11 +191,11 @@ class AllResults(BuildCase):
         sections = dict(re.findall(r'<section id="([^"]+)" class="sec">(.*?)</section>', page, re.S))
         self.assertEqual(list(sections), ["standings", "roles", "table", "method"])
         standings = re.findall(r'<li class="fr">(.*?)</li>', sections["standings"], re.S)
-        self.assertEqual(len(standings), 22)
+        self.assertEqual(len(standings), 25)
         self.assertEqual([int(rank) for rank in re.findall(r'<span class="fr-rank">(\d+)</span>', sections["standings"])],
-                         list(range(1, 23)))
+                         list(range(1, 26)))
         names = [name for row in standings for name in re.findall(r'<b>([^<]+)</b>', row)[:1]]
-        self.assertEqual(names[:4], ["Gemini 4 Neon", "GPT-6.3 Astra", "GPT-6.2 Sol", "GPT-6.2 Sol"])
+        self.assertEqual(names[:5], ["Claude Opus 5.6"] * 3 + ["Gemini 4 Neon", "GPT-6.3 Astra"])
         gemini = standings[names.index("Gemini 4 Neon")]
         solar = standings[names.index("Solar Mini 4.5")]
         beam = standings[names.index("Beam 1.0 501B")]
@@ -208,14 +208,14 @@ class AllResults(BuildCase):
         roles = re.findall(r'<article class="prof".*?</article>', sections["roles"], re.S)
         self.assertEqual(len(roles), 9)
         for role in roles:
-            self.assertEqual(role.count('class="pv"'), 22)
+            self.assertEqual(role.count('class="pv"'), 25)
         self.assertRegex(sections["roles"], r'Claude Fable 5\.2 · medium</span>[^\n]*?<span class="pv">5/5</span>')
         table = sections["table"]
         self.assertIn("<h2>Every number</h2>", table)
-        self.assertEqual(table.count('<th scope="row">'), 22)
+        self.assertEqual(table.count('<th scope="row">'), 25)
         self.assertEqual(table.count('Report 02</a>'), 12)
-        self.assertEqual(table.count('Report 03</a>'), 10)
-        self.assertEqual(table.count('task-oracle-v9'), 22)
+        self.assertEqual(table.count('Report 03</a>'), 13)
+        self.assertEqual(table.count('task-oracle-v9'), 25)
         self.assertEqual(table.count('<td>16 Dec 2026</td>'), 2)
         self.assertIn('<th scope="row">Solar Mini4<', table)
         self.assertIn('<th scope="row">Solar Mini 4.5<', table)
@@ -223,6 +223,21 @@ class AllResults(BuildCase):
         self.assertIn('not removal dates or current availability', sections["method"])
         self.assertIn('href="all-results/">All results</a>', self.read(out, "index.html"))
         self.assertIn('href="../../all-results/">All results</a>', self.read(out, "reports/frontier-models-v070-2026-12/index.html"))
+
+    def test_opus_56_settings_are_separate_dated_rows_from_report_03(self):
+        out, _ = self.build(reports=SITE.parent / "reports", ledger=SITE.parent / "data" / "task-ledger.json",
+                            results_dir=SITE.parent / "results", overrides={})
+        page = self.read(out, ALL_RESULTS)
+        opus_rows = re.findall(r'<tr><th scope="row">Claude Opus 5\.6<small class="comparison-setting">'
+                               r'([^<]+)</small>(.*?)</tr>', page, re.S)
+        self.assertCountEqual([effort for effort, _ in opus_rows], ["medium", "high", "extra-high"])
+        for effort, row in opus_rows:
+            with self.subTest(effort=effort):
+                self.assertIn(f"<td>{effort}</td><td>22 Dec 2026</td>", row)
+                self.assertIn('href="../reports/frontier-models-v070-2026-12/">Report 03</a>', row)
+        frontier = self.read(out, "reports/frontier-models-v070-2026-12/index.html")
+        self.assertIn("Seven frontier models, thirteen reasoning settings", frontier)
+        self.assertIn("These tasks no longer separate the settings that scored 100%.", frontier)
 
 
 class ResultsPending(BuildCase):
