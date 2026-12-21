@@ -238,6 +238,8 @@ class AllResults(BuildCase):
         frontier = self.read(out, "reports/frontier-models-v070-2026-12/index.html")
         self.assertIn("Seven frontier models, thirteen reasoning settings", frontier)
         self.assertIn("These tasks no longer separate the settings that scored 100%.", frontier)
+        self.assertIn("matched or beaten by a faster model", frontier)
+        self.assertIn("The line joins models that no faster model matches or beats on score.", frontier)
 
 
 class ResultsPending(BuildCase):

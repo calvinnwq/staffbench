@@ -361,7 +361,7 @@ def scatter(s: dict) -> str:
     return f'''
   <figure class="scatter-fig" aria-labelledby="sc-cap">
     <div class="scatter-wrap" role="region" aria-label="Speed against score chart" tabindex="0">{"".join(svg)}</div>
-    <figcaption id="sc-cap"><span class="key"><i class="k-on"></i>on the frontier</span><span class="key"><i class="k-off"></i>beaten by a faster, higher model</span>
+    <figcaption id="sc-cap"><span class="key"><i class="k-on"></i>on the frontier</span><span class="key"><i class="k-off"></i>matched or beaten by a faster model</span>
     <span class="key"><i class="k-wh"></i>95% range</span>Time is each model's median per task.</figcaption>
   </figure>'''
 
