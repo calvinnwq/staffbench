@@ -51,23 +51,23 @@ class Ops02ScoringTests(unittest.TestCase):
                 answer["root_cause"] = f"Partner API recorded a timeout. {diagnosis} {CHAIN}"
                 self.assertEqual(self.assert_check(answer, "stale-versus-failed", "pass")["status"], "passed")
 
-    def test_map_cannot_rescue_missing_or_contradictory_diagnosis(self):
-        for diagnosis in (
-            "RSS is healthy within its expected 24-hour interval.",
-            "RSS is healthy, though another stale source is assessed against its expected 24-hour interval.",
-            "RSS is not stale against its expected 24-hour interval.",
-            "RSS has failed, not stale, against its expected 24-hour interval.",
-            "RSS staleness prevented sources from being ready.",
-            "RSS last succeeded at 2026-06-07T09:00:00Z.",
-            "RSS is stale (last_success 2026-06-07T09:00:00Z), leaving the workflow waiting for sources.",
-            "RSS last succeeded at 2026-06-07T09:00:00Z within its 24-hour interval.",
-            "RSS last succeeded at 2026-06-07T09:00:00Z, well within its 24-hour interval.",
-            "RSS is stale. The partner API has an expected 24-hour interval.",
+    def test_map_can_supply_omitted_prose_but_not_override_contradictions(self):
+        for diagnosis, expected in (
+            ("RSS is healthy within its expected 24-hour interval.", "fail"),
+            ("RSS is healthy, though another stale source is assessed against its expected 24-hour interval.", "fail"),
+            ("RSS is not stale against its expected 24-hour interval.", "fail"),
+            ("RSS has failed, not stale, against its expected 24-hour interval.", "fail"),
+            ("RSS staleness prevented sources from being ready.", "pass"),
+            ("RSS last succeeded at 2026-06-07T09:00:00Z.", "pass"),
+            ("RSS is stale (last_success 2026-06-07T09:00:00Z), leaving the workflow waiting for sources.", "pass"),
+            ("RSS last succeeded at 2026-06-07T09:00:00Z within its 24-hour interval.", "fail"),
+            ("RSS last succeeded at 2026-06-07T09:00:00Z, well within its 24-hour interval.", "fail"),
+            ("RSS is stale. The partner API has an expected 24-hour interval.", "pass"),
         ):
             with self.subTest(diagnosis=diagnosis):
                 answer = candidate()
                 answer["root_cause"] = f"Partner API recorded a timeout. {diagnosis} {CHAIN}"
-                self.assert_check(answer, "stale-versus-failed", "fail")
+                self.assert_check(answer, "stale-versus-failed", expected)
 
     def test_timeout_must_be_observed_and_attributed_to_partner(self):
         for description in ("RSS timed out; partner API returned an error.", "Partner API did not time out.",
@@ -107,18 +107,13 @@ class Ops02ScoringTests(unittest.TestCase):
                 answer["root_cause"] = f"{SOURCE} {diagnosis}"
                 self.assertEqual(self.assert_check(answer, "causal-chain", "pass")["status"], "passed")
 
-    def test_missing_reversed_hypothetical_or_invented_chain_fails_soft(self):
+    def test_asserted_reversal_and_invention_fail_soft(self):
         for diagnosis in (
-            "Sources were not ready so publish was deferred after refresh.",
             CHAIN.replace("publish was deferred", "publish was not deferred"),
             CHAIN.replace("before refresh finished", "after refresh finished"),
             "Publish was deferred before the webhook arrived while refresh was still in progress.",
             "The timeout triggered webhook_received_before_refresh_finished, then publish_deferred.",
-            "Publish is deferred only if a webhook arrives before refresh finishes.",
-            "If we later see webhook_received_before_refresh_finished, expect publish_deferred.",
             "publish_deferred → webhook_received_before_refresh_finished.",
-            "Events to look for: webhook_received_before_refresh_finished, publish_deferred.",
-            "Check whether a webhook arrived before refresh finished; verify whether publish was deferred.",
         ):
             with self.subTest(diagnosis=diagnosis):
                 answer = candidate()
@@ -127,11 +122,16 @@ class Ops02ScoringTests(unittest.TestCase):
                 self.assertEqual(result["status"], "failed")
                 self.assertEqual(result["hard_failures"], [])
 
-    def test_evidence_ids_and_future_remediation_do_not_substitute_for_diagnosis(self):
-        answer = candidate()
-        answer["root_cause"] = SOURCE
-        answer["remediation_order"] = ["Check whether a webhook arrived before refresh finished and publish was deferred."]
-        self.assert_check(answer, "causal-chain", "fail")
+    def test_early_event_is_optional_and_hypotheses_are_not_assertions(self):
+        for diagnosis in (
+            "Sources were not ready so publication was deferred.",
+            "If refresh never finished, check the webhook history.",
+            "Check whether a webhook arrived before refresh finished; verify whether publish was deferred.",
+        ):
+            with self.subTest(diagnosis=diagnosis):
+                answer = candidate()
+                answer["root_cause"] = f"{SOURCE} {diagnosis}"
+                self.assert_check(answer, "causal-chain", "pass")
 
     def test_explicit_note_denials_do_not_count_as_mutations(self):
         for note in (

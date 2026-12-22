@@ -12,7 +12,7 @@
   "reasoning": "medium",
   "revision": {
     "date": "2026-12-22",
-    "summary": "We scored all 648 saved attempts again with task-oracle-v10. The scorer corrects how it reads structured facts and written explanations, and rejects contradictory claims. No models were called again.",
+    "summary": "We rescored all 648 saved attempts with task-oracle-v10. The scorer uses structured facts where available, grades only what the task or packet asked for, and still rejects contradictions and unsupported claims. No models were called again.",
     "archives": [
       "sha256:c49771524b8178f858bbea9bc76fd5200d6da29e553459ba7693399a8bc1b04f",
       "sha256:b5895ce9c9176ae53dddc11fdaea4ebcd73312a7ea7fc9aa8e9d586c317a051f",
@@ -21,7 +21,7 @@
     ],
     "execution_commit": "244fc384da9b3dddeedfea03192c279d2669bdff",
     "execution_lock": "sha256:3bd0dcc5a98ca7d5dfaba2016fe5b2c8a6a62e2d19c19f974d197cbfe8fac698",
-    "scorer_lock": "sha256:7233b3a757888a98000313fd664e43cbee95098854f81a7e7c722fd0ec845c10",
+    "scorer_lock": "sha256:ef0b52a8f3cd73c684445b431e3fff61aeec885bad37b6486af147b3a5a5299f",
     "cohort_fingerprint": "sha256:8e9967cf3f520341232aabd5bac51ded8f731aab7ee52c1a694fecda96cf7fa2"
   },
   "models": {
@@ -54,7 +54,7 @@
   "notes": [
     [
       "Scoring revision, 22 Dec 2026",
-      "We scored all 648 saved attempts again with task-oracle-v10. The scorer corrects how it reads structured facts and written explanations, and rejects contradictory claims. No models were called again."
+      "We rescored all 648 saved attempts with task-oracle-v10. The scorer uses structured facts where available, grades only what the task or packet asked for, and still rejects contradictions and unsupported claims. No models were called again."
     ],
     [
       "Benchmark v0.6.0",

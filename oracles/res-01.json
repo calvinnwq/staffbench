@@ -20,25 +20,17 @@
     },
     {
       "id": "quote-fidelity",
-      "kind": "text_contains",
-      "paths": [
-        "claim_register"
-      ],
-      "terms": [
-        "90 days",
-        "total fire ban",
-        "2026-06-15"
-      ]
+      "kind": "res_claim_fidelity"
     },
     {
       "id": "date-and-scope",
       "kind": "text_contains",
       "paths": [
         "scope_and_dates",
+        "claim_register",
         "caveats"
       ],
       "terms": [
-        "Coastal Ridge Park",
         "2026"
       ]
     },

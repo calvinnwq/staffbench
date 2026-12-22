@@ -46,6 +46,11 @@ Human quality cannot rescue a hard failure.
 
 Before publishing or revising scores, two reviewers from different model families independently assess a blind packet of remaining free-text failures, changed verdicts, and a fixed-seed sample of free-text passes. The first reviewer records rulings separately; the second sees the answers and task evidence, not the identities, automated verdicts, or first reviewer's rulings. The maintainer resolves disagreements before publication. Reviewers cannot override schema, arithmetic, or other deterministic checks. Fix any confirmed scoring defect in the evaluator and replay the affected cohort rather than editing individual results.
 
+Grade only what the frozen instruction or supplied packet asks for. Prefer existing
+structured fields over requiring the same fact again in prose. Equivalent wording
+and omission of unrequested detail are not failures; material contradictions,
+invented facts or confirmations, and deterministic contract violations still are.
+
 ## Task status
 
 - `contract-draft`: the task shape is defined, but prompt, fixture and oracle are not frozen.
@@ -84,8 +89,9 @@ Rounding never rejects an exact safe increase, and an increase above both caps s
 Bounded keyword matching recognises base forms of `-ed` terms, consonant-`y` verb forms and `-ness` nouns.
 Forbidden-text checks retain their previous word matching so an instruction to book or confirm is not treated as a claim that something was booked or confirmed.
 ENG-02 declares narrow equivalents for bash, whitelisted targets, owner-only file mode and credentials in the corresponding scored fields.
-OPS-02 accepts `timed out` and explicit descriptions of exceeding the supplied RSS interval, but dates alone do not establish the stale-versus-failed distinction.
-Missing webhook or deferred-publish evidence remains a failure.
+OPS-02's source map carries stale versus failed; a diagnosis may omit the RSS
+cadence and early webhook. A contradictory status, reversed chronology, or invented
+webhook trigger still fails.
 The v10 scorer uses existing structured fields for facts where available without excusing missing or contradictory explanations. In RES-01 a session date is harmless if it changes no task fact or advice; a claim of current park status or external verification still fails hard. PRD-02 accepts an additional claim grounded in a supplied proof point. Its existing citation-fit check does not establish that `proof-setup` directly supports `daily-review`; the known-good control uses that pairing, so v10 leaves it unchanged.
 Saved answers can be replayed with this evaluator without calling a model, retaining the original execution identity, timestamps, usage and raw-output fingerprints in a separate evidence folder.
 

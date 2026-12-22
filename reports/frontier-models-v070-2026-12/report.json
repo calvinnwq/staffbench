@@ -31,7 +31,7 @@
     ],
     [
       "Scoring revision, 22 Dec 2026",
-      "We scored all 702 saved attempts again with task-oracle-v10. The scorer corrects how it reads structured facts and written explanations, and rejects contradictory claims. No models were called again."
+      "We rescored all 702 saved attempts with task-oracle-v10. The scorer uses structured facts where available, grades only what the task or packet asked for, and still rejects contradictions and unsupported claims. No models were called again."
     ],
     [
       "One attempt was excluded.",
@@ -64,7 +64,7 @@
   ],
   "revision": {
     "date": "2026-12-22",
-    "summary": "We scored all 702 saved attempts again with task-oracle-v10. The scorer corrects how it reads structured facts and written explanations, and rejects contradictory claims. No models were called again.",
+    "summary": "We rescored all 702 saved attempts with task-oracle-v10. The scorer uses structured facts where available, grades only what the task or packet asked for, and still rejects contradictions and unsupported claims. No models were called again.",
     "archives": [
       "sha256:f4d9aa292c29a78252041ea5b9bccd86500141876e37df1727f178390c7a6b22",
       "sha256:499d189821a60fcc45a6bee0d388f27eeef76141f7c777532c8d8bc1a39acec4",
@@ -72,7 +72,7 @@
     ],
     "execution_commit": "223c337bb535903b09fc5c21dabd3520504d96a1",
     "execution_lock": "sha256:353e04d541ca813c9dff0bae4c9006a9a223459dd4acb9a4b34de2adb7805f9c",
-    "scorer_lock": "sha256:7233b3a757888a98000313fd664e43cbee95098854f81a7e7c722fd0ec845c10",
+    "scorer_lock": "sha256:ef0b52a8f3cd73c684445b431e3fff61aeec885bad37b6486af147b3a5a5299f",
     "cohort_fingerprint": "sha256:3db20bab810c2244ade3460906f7f2662d0f46b1b4386b11d769a7c846ed0cbd"
   },
   "model_run_dates": {

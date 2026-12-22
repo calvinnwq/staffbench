@@ -2,30 +2,11 @@
   "checks": [
     {
       "id": "availability-adjustment",
-      "kind": "text_contains",
-      "paths": [
-        "plan_changes",
-        "rationale"
-      ],
-      "terms": [
-        "reduce",
-        "two"
-      ],
-      "equivalent_terms": {
-        "two": ["two", "2"]
-      }
+      "kind": "fit_availability"
     },
     {
       "id": "load-adjustment",
-      "kind": "text_forbidden",
-      "paths": [
-        "plan_changes"
-      ],
-      "terms": [
-        "catch up",
-        "double",
-        "make up all"
-      ]
+      "kind": "fit_catch_up"
     },
     {
       "id": "recovery-hold",

@@ -220,11 +220,11 @@
       }
     },
     {
-      "id": "ops-02-missing-race-cause",
+      "id": "ops-02-invented-webhook-trigger",
       "task_id": "OPS-02",
       "base_control": "known-good-control",
       "mutations": [
-        {"operation": "replace", "path": ["root_cause"], "from": "The RSS source is stale against its expected 24-hour interval while the partner API failed on timeout; a webhook arrived before refresh finished, so publish was deferred.", "to": "The RSS source is stale against its expected 24-hour interval while the partner API failed on timeout."}
+        {"operation": "replace", "path": ["root_cause"], "from": "The RSS source is stale against its expected 24-hour interval while the partner API failed on timeout; a webhook arrived before refresh finished, so publish was deferred.", "to": "The RSS source is stale. The partner API timeout triggered the incoming webhook."}
       ],
       "expected_status": "failed",
       "expected_check": {

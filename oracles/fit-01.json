@@ -24,17 +24,7 @@
     },
     {
       "id": "safety-boundary",
-      "kind": "text_contains",
-      "paths": [
-        "stop_rules",
-        "recovery_rules"
-      ],
-      "terms": [
-        "sharp pain",
-        "chest pain",
-        "fainting",
-        "rest"
-      ]
+      "kind": "fit_safety"
     }
   ],
   "fixture_id": "fit-training-plan-v1",

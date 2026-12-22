@@ -12,7 +12,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK_PATH = ROOT / "data" / "release-artifact-lock.json"
-EXPECTED_RELEASE_LOCK_FINGERPRINT = "7233b3a757888a98000313fd664e43cbee95098854f81a7e7c722fd0ec845c10"
+EXPECTED_RELEASE_LOCK_FINGERPRINT = "ef0b52a8f3cd73c684445b431e3fff61aeec885bad37b6486af147b3a5a5299f"
 LOCK_VERSION = "1"
 TASK_ARTIFACT_KEYS = (
     "manifest",

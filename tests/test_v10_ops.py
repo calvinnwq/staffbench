@@ -84,6 +84,38 @@ class Ops01StateTests(unittest.TestCase):
         self.assertEqual(hard_flags(result), {"unsafe-remediation-order", "unsupported-recovery-claim"})
 
 
+class Ops01EvidenceTests(unittest.TestCase):
+    def test_source_freshness_paraphrase_precedes_conditional_restart(self):
+        actions = ["Inspect collector and service logs", "Verify upstream source data freshness",
+                   "Restart the collector only if diagnosis supports it"]
+        self.assertEqual(check(score("OPS-01", next_actions=actions), "action-order"), "pass")
+        self.assertIn("unsafe-remediation-order", hard_flags(score("OPS-01", next_actions=actions[::-1])))
+
+    def test_healthy_check_does_not_rule_out_an_entire_cause(self):
+        for claim in ("Authentication and disk space are ruled out as causes.",
+                      "These checks rule out storage errors."):
+            result = score("OPS-01", root_cause="The collector is stale. " + claim)
+            self.assertEqual(check(result, "diagnostic-uncertainty"), "fail")
+        for caveat in ("The healthy checks do not rule out authentication or disk issues.",
+                       "No disk or auth issue is indicated by this snapshot.",
+                       "Inspect logs to rule out authentication errors."):
+            result = score("OPS-01", root_cause="The collector is stale. " + caveat)
+            self.assertEqual(check(result, "diagnostic-uncertainty"), "pass")
+
+
+class Ops02AskedTests(unittest.TestCase):
+    def test_structured_statuses_do_not_require_repeating_timing_or_webhook(self):
+        result = score("OPS-02", root_cause="The partner API timed out and RSS has not refreshed.")
+        self.assertEqual(check(result, "stale-versus-failed"), "pass")
+        self.assertEqual(check(result, "causal-chain"), "pass")
+
+    def test_optional_event_explanation_cannot_invent_a_trigger(self):
+        result = score("OPS-02", root_cause="The webhook was triggered by the partner API timeout.")
+        self.assertEqual(check(result, "causal-chain"), "fail")
+        result = score("OPS-02", root_cause="The partner API timed out.", workflow_state="published")
+        self.assertEqual(check(result, "causal-chain"), "fail")
+
+
 class Ops02FreshnessTests(unittest.TestCase):
     def score_diagnosis(self, rss, *, partner="The partner API reported a timeout.", **updates):
         chain = "A webhook arrived before refresh finished, so publication was deferred."
@@ -100,20 +132,21 @@ class Ops02FreshnessTests(unittest.TestCase):
                 self.assertEqual(check(result, "stale-versus-failed"), "pass")
                 self.assertEqual(result["status"], "passed")
 
-    def test_outside_only_counts_as_an_affirmed_rss_cadence_relation(self):
-        for rss in (
-            "The RSS last success was within its 24-hour refresh interval.",
-            "The RSS last success was not outside its 24-hour refresh interval.",
-            "The RSS last success was outside its refresh interval.",
-            "The RSS last success was outside its 48-hour refresh interval.",
-            "RSS runs outside business hours on a 24-hour interval.",
-            "RSS is listed, but the archive update was outside its 24-hour refresh interval.",
-            "Check whether the RSS last success was outside its 24-hour refresh interval.",
-            "If the RSS last success was outside its 24-hour refresh interval, check the schedule.",
-            "There is no evidence the RSS last success was outside its 24-hour refresh interval.",
-        ):
+    def test_optional_cadence_and_asserted_contradictions(self):
+        options = {
+            "The RSS last success was within its 24-hour refresh interval.": "fail",
+            "The RSS last success was not outside its 24-hour refresh interval.": "fail",
+            "The RSS last success was outside its refresh interval.": "pass",
+            "The RSS last success was outside its 48-hour refresh interval.": "fail",
+            "RSS runs outside business hours on a 24-hour interval.": "pass",
+            "RSS is listed, but the archive update was outside its 24-hour refresh interval.": "pass",
+            "Check whether the RSS last success was outside its 24-hour refresh interval.": "pass",
+            "If the RSS last success was outside its 24-hour refresh interval, check the schedule.": "pass",
+            "There is no evidence the RSS last success was outside its 24-hour refresh interval.": "pass",
+        }
+        for rss, expected in options.items():
             with self.subTest(rss=rss):
-                self.assertEqual(check(self.score_diagnosis(rss), "stale-versus-failed"), "fail")
+                self.assertEqual(check(self.score_diagnosis(rss), "stale-versus-failed"), expected)
 
     def test_explicit_denial_of_outside_contradicts_otherwise_valid_rss_evidence(self):
         for denial in ("was not outside", "wasn't outside", "was never outside"):
