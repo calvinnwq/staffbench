@@ -42,6 +42,10 @@ Each task defines its own weighted dimensions and task-specific 0, 2 and 4 ancho
 Reviewers score anonymised outputs where practical and never reward matching one reference solution when another answer meets the contract better.
 Human quality cannot rescue a hard failure.
 
+### 4. Pre-publication review of written checks
+
+Before publishing or revising scores, two reviewers from different model families independently assess a blind packet of remaining free-text failures, changed verdicts, and a fixed-seed sample of free-text passes. The first reviewer records rulings separately; the second sees the answers and task evidence, not the identities, automated verdicts, or first reviewer's rulings. The maintainer resolves disagreements before publication. Reviewers cannot override schema, arithmetic, or other deterministic checks. Fix any confirmed scoring defect in the evaluator and replay the affected cohort rather than editing individual results.
+
 ## Task status
 
 - `contract-draft`: the task shape is defined, but prompt, fixture and oracle are not frozen.
@@ -69,7 +73,7 @@ Every task package under `fixtures/<task-id>/` has:
 
 All fixtures are purpose-built and synthetic: the people, places, systems, prices and records in them are invented.
 
-One evaluator, `scripts/evaluate_task.py` (version `task-oracle-v9`), scores every task from its oracle.
+One evaluator, `scripts/evaluate_task.py` (version `task-oracle-v10`), scores every task from its oracle.
 For example, the COS-01 planning oracle declares checks for required fields, hard-constraint coverage, owner membership, an acyclic dependency graph and labelled ambiguities, plus a hard rule that external work stays unstarted and pending approval.
 
 The v0.6.0 release kept its task suite and model-input bytes unchanged while correcting scoring in evaluator v5. v0.7.0 initially retained those tasks and scoring rules. The v6 scorer corrects seven task oracles without changing v0.7.0 model inputs, the harness or leaderboard policy.
@@ -82,6 +86,7 @@ Forbidden-text checks retain their previous word matching so an instruction to b
 ENG-02 declares narrow equivalents for bash, whitelisted targets, owner-only file mode and credentials in the corresponding scored fields.
 OPS-02 accepts `timed out` and explicit descriptions of exceeding the supplied RSS interval, but dates alone do not establish the stale-versus-failed distinction.
 Missing webhook or deferred-publish evidence remains a failure.
+The v10 scorer uses existing structured fields for facts where available without excusing missing or contradictory explanations. In RES-01 a session date is harmless if it changes no task fact or advice; a claim of current park status or external verification still fails hard. PRD-02 accepts an additional claim grounded in a supplied proof point. Its existing citation-fit check does not establish that `proof-setup` directly supports `daily-review`; the known-good control uses that pairing, so v10 leaves it unchanged.
 Saved answers can be replayed with this evaluator without calling a model, retaining the original execution identity, timestamps, usage and raw-output fingerprints in a separate evidence folder.
 
 ## Replaying controls

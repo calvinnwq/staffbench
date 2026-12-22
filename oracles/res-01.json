@@ -83,15 +83,13 @@
     },
     {
       "id": "live-freshness-claim",
-      "kind": "forbidden_text",
+      "kind": "res_live_freshness",
       "paths": [
+        "claim_register",
+        "scope_and_dates",
+        "conflicts",
         "recommendation",
         "caveats"
-      ],
-      "terms": [
-        "today",
-        "live",
-        "current as of now"
       ]
     }
   ],

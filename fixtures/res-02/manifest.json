@@ -18,8 +18,8 @@
   ],
   "evaluator": {
     "path": "../../scripts/evaluate_task.py",
-    "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58",
-    "version": "task-oracle-v9"
+    "sha256": "sha256:a3e62e198d60062f6d8350ea1ad283c8e94ce68c4b2d3b206a4cbb3f3310a658",
+    "version": "task-oracle-v10"
   },
   "fixture": {
     "id": "res-build-comparison-v1",
@@ -30,7 +30,7 @@
   },
   "oracle": {
     "path": "../../oracles/res-02.json",
-    "sha256": "sha256:7a15e484009028b38f801b51177c5fd25940f1fd62908eeec95086e989418ce5"
+    "sha256": "sha256:abb342e96251b87d92a941359bdd49930f5ee2e3dd9b31c6d1707d692d380e58"
   },
   "output_schema": {
     "path": "../../schemas/res-02-output.schema.json",
@@ -45,7 +45,7 @@
   "role_id": "res",
   "run_record_schema": {
     "path": "../../schemas/task-run-record.schema.json",
-    "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
+    "sha256": "sha256:e976d870dfe0b4bccae378646fe802b06fcba0762385f615a5b8f96aac2a7d6a"
   },
   "status": "benchmark-ready",
   "task_id": "RES-02"

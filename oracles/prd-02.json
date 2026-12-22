@@ -16,11 +16,12 @@
     {
       "allowed_ids": [
         "consolidates-supplied-sources",
-        "daily-review"
+        "daily-review",
+        "setup-target"
       ],
       "id": "claim-grounding",
       "id_key": "claim_id",
-      "kind": "list_ids",
+      "kind": "prd_claim_grounding",
       "path": "claims_register",
       "required_ids": [
         "consolidates-supplied-sources",
