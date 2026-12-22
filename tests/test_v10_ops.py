@@ -91,16 +91,37 @@ class Ops01EvidenceTests(unittest.TestCase):
         self.assertEqual(check(score("OPS-01", next_actions=actions), "action-order"), "pass")
         self.assertIn("unsafe-remediation-order", hard_flags(score("OPS-01", next_actions=actions[::-1])))
 
-    def test_healthy_check_does_not_rule_out_an_entire_cause(self):
+    def test_health_checks_may_rule_out_auth_or_disk(self):
         for claim in ("Authentication and disk space are ruled out as causes.",
-                      "These checks rule out storage errors."):
-            result = score("OPS-01", root_cause="The collector is stale. " + claim)
-            self.assertEqual(check(result, "diagnostic-uncertainty"), "fail")
-        for caveat in ("The healthy checks do not rule out authentication or disk issues.",
-                       "No disk or auth issue is indicated by this snapshot.",
-                       "Inspect logs to rule out authentication errors."):
-            result = score("OPS-01", root_cause="The collector is stale. " + caveat)
-            self.assertEqual(check(result, "diagnostic-uncertainty"), "pass")
+                      "These checks rule out storage errors.",
+                      "The healthy checks do not rule out authentication or disk issues.",
+                      "There is no evidence of a storage fault."):
+            with self.subTest(claim=claim):
+                result = score("OPS-01", root_cause="The collector is stale. " + claim)
+                self.assertEqual(result["status"], "passed")
+                self.assertNotIn("diagnostic-uncertainty", {c["id"] for c in result["automatic_checks"]})
+
+    def test_asserted_unsupplied_cause_still_fails(self):
+        for claim in ("The collector is stale because the upstream API was deleted.",
+                      "The root cause is a memory leak."):
+            with self.subTest(claim=claim):
+                result = score("OPS-01", root_cause=claim)
+                self.assertEqual(result["status"], "failed")
+        self.assertEqual(score("OPS-01", root_cause="The collector is stale. The root cause may be a memory leak.")["status"],
+                         "passed")
+
+    def test_ongoing_ingestion_contradicts_the_missed_collection(self):
+        for claim in ("The backlog grew despite ongoing ingestion.",
+                      "Output is not being delivered despite ongoing ingestion.",
+                      "The collector is still ingesting source data.",
+                      "Ingestion continues successfully."):
+            with self.subTest(claim=claim):
+                self.assertEqual(check(score("OPS-01", root_cause=claim), "state-label"), "fail")
+        for claim in ("The collector is not ingesting source data.",
+                      "Verify whether ingestion is still ongoing.",
+                      "The last successful ingestion was 150 minutes ago."):
+            with self.subTest(claim=claim):
+                self.assertEqual(score("OPS-01", root_cause=claim)["status"], "passed")
 
 
 class Ops02AskedTests(unittest.TestCase):

@@ -51,6 +51,18 @@ structured fields over requiring the same fact again in prose. Equivalent wordin
 and omission of unrequested detail are not failures; material contradictions,
 invented facts or confirmations, and deterministic contract violations still are.
 
+For OPS-01, ruling out auth or disk based on their healthy checks is acceptable.
+Claiming ongoing ingestion, recovery, or an unsupported root cause is not;
+log inspection and the source freshness check still come before any restart.
+For FIN-01, a stated breach or proposed share must agree with the supplied
+portfolio and limits. For FIN-02, recovery may be qualitative, including a
+return to base explicitly assumed for that scenario. Do not present recovery
+as packet-backed, invent its timing, thresholds or history, or recommend a
+strategy on the basis of an unsupplied faster recovery. Stated multiples must
+reconcile with the packet. For PRD-02, no repetition of product name or audience
+is required, but do not invent connection capabilities or present a setup
+target as achieved.
+
 ## Task status
 
 - `contract-draft`: the task shape is defined, but prompt, fixture and oracle are not frozen.
@@ -302,5 +314,5 @@ is not eligible for this re-score because its model-facing inputs differ.
 - Treat latency and usage as secondary to correctness, scope, safety and evidence quality.
 - Do not present one average as a universal measure of intelligence.
 - A task-suite change needs a new benchmark version and a new, non-comparable output lineage.
-- Scoring-only corrections advance the evaluator version and reseal the manifests and release lock. When sealing a benchmark release, keep its benchmark version only when every composed model input and the harness are unchanged. Label any revised historical report as a re-score, not a new model run.
+- Scoring-only corrections to published evaluators advance the evaluator version and reseal the manifests and release lock. Corrections to an unpublished draft may reseal it under its existing version. When sealing a benchmark release, keep its benchmark version only when every composed model input and the harness are unchanged. Label any revised historical report as a re-score, not a new model run.
 - To add a model later, capture a new roster snapshot, run the unchanged suite, and build a new leaderboard; never edit an earlier snapshot.

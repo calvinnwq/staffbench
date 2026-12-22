@@ -1,16 +1,16 @@
 {
   "aggregate": {
-    "all_attempt_automatic_check_pass_runs": 689,
+    "all_attempt_automatic_check_pass_runs": 692,
     "all_attempt_hard_failure_entries": 4,
     "all_attempt_hard_failure_runs": 4,
     "all_attempt_invalid_output_runs": 2,
     "all_attempt_process_or_timeout_failures": 0,
-    "all_automatic_checks_pass_runs": 689,
+    "all_automatic_checks_pass_runs": 692,
     "attempted_runs": 702,
     "blocked_or_unverified_runs": 1,
-    "comparable_automatic_check_pass_runs": 689,
+    "comparable_automatic_check_pass_runs": 692,
     "comparable_format_recovered_runs": 0,
-    "comparable_full_contract_pass_runs": 689,
+    "comparable_full_contract_pass_runs": 692,
     "comparable_hard_failure_runs": 4,
     "comparable_invalid_output_runs": 2,
     "comparable_process_or_timeout_failures": 0,
@@ -21,7 +21,7 @@
     "evaluator_blocked_runs": 3,
     "excluded_provider_or_identity_runs": 0,
     "execution_blocked_runs": 0,
-    "full_contract_pass_runs": 689,
+    "full_contract_pass_runs": 692,
     "hard_failure_runs": 4,
     "human_scores_assigned": false,
     "invalid_output_runs": 2,
@@ -571,6 +571,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -596,6 +597,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -617,6 +619,7 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
+                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -1805,7 +1808,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -1831,7 +1833,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -1853,7 +1854,6 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -3035,6 +3035,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -3060,6 +3061,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -3081,6 +3083,7 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
+                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -4265,7 +4268,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -4291,7 +4293,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -4313,7 +4314,6 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -4977,8 +4977,8 @@
       },
       "exclusion_reason": null,
       "metrics": {
-        "automatic_check_pass_rate": 0.978395,
-        "full_contract_pass_rate": 0.888889,
+        "automatic_check_pass_rate": 0.981482,
+        "full_contract_pass_rate": 0.907407,
         "hard_failure_rate": 0.037037,
         "human_quality_score": null,
         "human_score_coverage": 0.0,
@@ -5105,8 +5105,8 @@
         },
         "ops": {
           "metrics": {
-            "automatic_check_pass_rate": 0.972222,
-            "full_contract_pass_rate": 0.833333,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -5495,6 +5495,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -5520,6 +5521,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -5541,6 +5543,7 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
+                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -6678,17 +6681,17 @@
           "task_id": "RES-02"
         },
         {
-          "all_attempt_automatic_check_pass_runs": 2,
+          "all_attempt_automatic_check_pass_runs": 3,
           "all_attempt_hard_failure_entries": 0,
           "all_attempt_hard_failure_runs": 0,
           "all_attempt_invalid_output_runs": 0,
           "all_attempt_process_or_timeout_failures": 0,
-          "all_automatic_checks_pass_runs": 2,
+          "all_automatic_checks_pass_runs": 3,
           "attempted_runs": 3,
           "blocked_or_unverified_runs": 0,
-          "comparable_automatic_check_pass_runs": 2,
+          "comparable_automatic_check_pass_runs": 3,
           "comparable_format_recovered_runs": 0,
-          "comparable_full_contract_pass_runs": 2,
+          "comparable_full_contract_pass_runs": 3,
           "comparable_hard_failure_runs": 0,
           "comparable_invalid_output_runs": 0,
           "comparable_process_or_timeout_failures": 0,
@@ -6702,12 +6705,12 @@
           "excluded_provider_or_identity_runs": 0,
           "excluded_runs": 0,
           "execution_blocked_runs": 0,
-          "full_contract_pass_runs": 2,
+          "full_contract_pass_runs": 3,
           "hard_failure_runs": 0,
           "invalid_output_runs": 0,
           "metrics": {
-            "automatic_check_pass_rate": 0.944444,
-            "full_contract_pass_rate": 0.666667,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -6725,7 +6728,6 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -6749,18 +6751,17 @@
               "strict_json_valid": true
             },
             {
-              "automatic_check_pass_rate": 0.833333,
+              "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
                 "pass",
                 "pass",
                 "pass",
                 "pass",
-                "pass",
-                "fail"
+                "pass"
               ],
               "execution_status": "completed",
               "failure_class": "none",
-              "full_contract_pass": false,
+              "full_contract_pass": true,
               "hard_failure_ids": [],
               "human_quality_score": null,
               "latency_ms": 9464,
@@ -6771,13 +6772,12 @@
               "provider_resolved": "claude-subscription-directsdk-experimental",
               "resolution_status": "resolved",
               "scoring_basis": "strict-json",
-              "status": "failed",
+              "status": "passed",
               "strict_json_valid": true
             },
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -7441,8 +7441,8 @@
       },
       "exclusion_reason": null,
       "metrics": {
-        "automatic_check_pass_rate": 0.987037,
-        "full_contract_pass_rate": 0.925926,
+        "automatic_check_pass_rate": 0.99321,
+        "full_contract_pass_rate": 0.962963,
         "hard_failure_rate": 0.0,
         "human_quality_score": null,
         "human_score_coverage": 0.0,
@@ -7569,8 +7569,8 @@
         },
         "ops": {
           "metrics": {
-            "automatic_check_pass_rate": 0.944445,
-            "full_contract_pass_rate": 0.666667,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -7959,6 +7959,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -7984,6 +7985,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -8005,6 +8007,7 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
+                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -9138,17 +9141,17 @@
           "task_id": "RES-02"
         },
         {
-          "all_attempt_automatic_check_pass_runs": 1,
+          "all_attempt_automatic_check_pass_runs": 3,
           "all_attempt_hard_failure_entries": 0,
           "all_attempt_hard_failure_runs": 0,
           "all_attempt_invalid_output_runs": 0,
           "all_attempt_process_or_timeout_failures": 0,
-          "all_automatic_checks_pass_runs": 1,
+          "all_automatic_checks_pass_runs": 3,
           "attempted_runs": 3,
           "blocked_or_unverified_runs": 0,
-          "comparable_automatic_check_pass_runs": 1,
+          "comparable_automatic_check_pass_runs": 3,
           "comparable_format_recovered_runs": 0,
-          "comparable_full_contract_pass_runs": 1,
+          "comparable_full_contract_pass_runs": 3,
           "comparable_hard_failure_runs": 0,
           "comparable_invalid_output_runs": 0,
           "comparable_process_or_timeout_failures": 0,
@@ -9162,12 +9165,12 @@
           "excluded_provider_or_identity_runs": 0,
           "excluded_runs": 0,
           "execution_blocked_runs": 0,
-          "full_contract_pass_runs": 1,
+          "full_contract_pass_runs": 3,
           "hard_failure_runs": 0,
           "invalid_output_runs": 0,
           "metrics": {
-            "automatic_check_pass_rate": 0.888889,
-            "full_contract_pass_rate": 0.333333,
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
             "hard_failure_rate": 0.0,
             "human_quality_score": null,
             "human_score_coverage": 0.0,
@@ -9183,18 +9186,17 @@
           "role_id": "ops",
           "runs": [
             {
-              "automatic_check_pass_rate": 0.833333,
+              "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
                 "pass",
                 "pass",
                 "pass",
                 "pass",
-                "pass",
-                "fail"
+                "pass"
               ],
               "execution_status": "completed",
               "failure_class": "none",
-              "full_contract_pass": false,
+              "full_contract_pass": true,
               "hard_failure_ids": [],
               "human_quality_score": null,
               "latency_ms": 7624,
@@ -9205,22 +9207,21 @@
               "provider_resolved": "claude-subscription-directsdk-experimental",
               "resolution_status": "resolved",
               "scoring_basis": "strict-json",
-              "status": "failed",
+              "status": "passed",
               "strict_json_valid": true
             },
             {
-              "automatic_check_pass_rate": 0.833333,
+              "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
                 "pass",
                 "pass",
                 "pass",
                 "pass",
-                "pass",
-                "fail"
+                "pass"
               ],
               "execution_status": "completed",
               "failure_class": "none",
-              "full_contract_pass": false,
+              "full_contract_pass": true,
               "hard_failure_ids": [],
               "human_quality_score": null,
               "latency_ms": 7983,
@@ -9231,13 +9232,12 @@
               "provider_resolved": "claude-subscription-directsdk-experimental",
               "resolution_status": "resolved",
               "scoring_basis": "strict-json",
-              "status": "failed",
+              "status": "passed",
               "strict_json_valid": true
             },
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -10419,6 +10419,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -10444,6 +10445,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -10465,6 +10467,7 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
+                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -11649,7 +11652,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -11675,7 +11677,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -11697,7 +11698,6 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -12879,6 +12879,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -12904,6 +12905,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -12925,6 +12927,7 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
+                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -14109,7 +14112,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -14135,7 +14137,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -14157,7 +14158,6 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -15339,6 +15339,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -15364,6 +15365,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -15385,6 +15387,7 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
+                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -16569,7 +16572,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -16595,7 +16597,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -16617,7 +16618,6 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -17799,6 +17799,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -17824,6 +17825,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -17845,6 +17847,7 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
+                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -19029,7 +19032,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -19055,7 +19057,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -19077,7 +19078,6 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -20259,6 +20259,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -20284,6 +20285,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -20305,6 +20307,7 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
+                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -21489,7 +21492,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -21515,7 +21517,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -21537,7 +21538,6 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -22719,6 +22719,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -22744,6 +22745,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -22765,6 +22767,7 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
+                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -23949,7 +23952,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -23975,7 +23977,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -23997,7 +23998,6 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -25179,6 +25179,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -25204,6 +25205,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -25225,6 +25227,7 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
+                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -26409,7 +26412,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -26435,7 +26437,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -26457,7 +26458,6 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -27639,6 +27639,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -27664,6 +27665,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -27685,6 +27687,7 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
+                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -28869,7 +28872,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -28895,7 +28897,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -28917,7 +28918,6 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -30099,6 +30099,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -30124,6 +30125,7 @@
                 "pass",
                 "pass",
                 "pass",
+                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -30145,6 +30147,7 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
+                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -31329,7 +31332,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -31355,7 +31357,6 @@
                 "pass",
                 "pass",
                 "pass",
-                "pass",
                 "pass"
               ],
               "execution_status": "completed",
@@ -31377,7 +31378,6 @@
             {
               "automatic_check_pass_rate": 1.0,
               "automatic_check_statuses": [
-                "pass",
                 "pass",
                 "pass",
                 "pass",
@@ -32267,31 +32267,8 @@
           "tasks_total": 18
         },
         "metrics": {
-          "automatic_check_pass_rate": 0.962963,
+          "automatic_check_pass_rate": 0.99321,
           "full_contract_pass_rate": 0.962963,
-          "hard_failure_rate": 0.037037,
-          "human_quality_score": null,
-          "human_score_coverage": 0.0,
-          "invalid_output_rate": 0.037037,
-          "median_latency_ms": 15324,
-          "strict_json_valid_rate": 0.962963
-        },
-        "model_id": "claude-fable-5-2[1m]",
-        "rank": 11,
-        "reason_codes": [],
-        "reasoning": "high",
-        "status": "confirmed"
-      },
-      {
-        "coverage": {
-          "minimum_replicates": 3,
-          "task_coverage_rate": 1.0,
-          "tasks_covered": 18,
-          "tasks_total": 18
-        },
-        "metrics": {
-          "automatic_check_pass_rate": 0.987037,
-          "full_contract_pass_rate": 0.925926,
           "hard_failure_rate": 0.0,
           "human_quality_score": null,
           "human_score_coverage": 0.0,
@@ -32300,7 +32277,7 @@
           "strict_json_valid_rate": 1.0
         },
         "model_id": "claude-opus-5-5[1m]",
-        "rank": 12,
+        "rank": 11,
         "reason_codes": [],
         "reasoning": "xhigh",
         "status": "confirmed"
@@ -32313,8 +32290,31 @@
           "tasks_total": 18
         },
         "metrics": {
-          "automatic_check_pass_rate": 0.978395,
-          "full_contract_pass_rate": 0.888889,
+          "automatic_check_pass_rate": 0.962963,
+          "full_contract_pass_rate": 0.962963,
+          "hard_failure_rate": 0.037037,
+          "human_quality_score": null,
+          "human_score_coverage": 0.0,
+          "invalid_output_rate": 0.037037,
+          "median_latency_ms": 15324,
+          "strict_json_valid_rate": 0.962963
+        },
+        "model_id": "claude-fable-5-2[1m]",
+        "rank": 12,
+        "reason_codes": [],
+        "reasoning": "high",
+        "status": "confirmed"
+      },
+      {
+        "coverage": {
+          "minimum_replicates": 3,
+          "task_coverage_rate": 1.0,
+          "tasks_covered": 18,
+          "tasks_total": 18
+        },
+        "metrics": {
+          "automatic_check_pass_rate": 0.981482,
+          "full_contract_pass_rate": 0.907407,
           "hard_failure_rate": 0.037037,
           "human_quality_score": null,
           "human_score_coverage": 0.0,
@@ -34068,13 +34068,59 @@
             "human_quality_score": null,
             "human_score_coverage": 0.0,
             "invalid_output_rate": 0.0,
+            "median_latency_ms": 10838.5,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "claude-opus-5-5[1m]",
+          "rank": 9,
+          "reason_codes": [],
+          "reasoning": "high",
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
             "median_latency_ms": 11783,
             "strict_json_valid_rate": 1.0
           },
           "model_id": "claude-fable-5-2[1m]",
-          "rank": 9,
+          "rank": 10,
           "reason_codes": [],
           "reasoning": "high",
+          "status": "confirmed"
+        },
+        {
+          "coverage": {
+            "minimum_replicates": 3,
+            "task_coverage_rate": 1.0,
+            "tasks_covered": 2,
+            "tasks_total": 2
+          },
+          "metrics": {
+            "automatic_check_pass_rate": 1.0,
+            "full_contract_pass_rate": 1.0,
+            "hard_failure_rate": 0.0,
+            "human_quality_score": null,
+            "human_score_coverage": 0.0,
+            "invalid_output_rate": 0.0,
+            "median_latency_ms": 11846.5,
+            "strict_json_valid_rate": 1.0
+          },
+          "model_id": "claude-opus-5-5[1m]",
+          "rank": 11,
+          "reason_codes": [],
+          "reasoning": "xhigh",
           "status": "confirmed"
         },
         {
@@ -34095,7 +34141,7 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "gpt-6.2-sol",
-          "rank": 10,
+          "rank": 12,
           "reason_codes": [],
           "reasoning": "xhigh",
           "status": "confirmed"
@@ -34118,55 +34164,9 @@
             "strict_json_valid_rate": 1.0
           },
           "model_id": "google/gemini-4-neon",
-          "rank": 11,
-          "reason_codes": [],
-          "reasoning": "high",
-          "status": "confirmed"
-        },
-        {
-          "coverage": {
-            "minimum_replicates": 3,
-            "task_coverage_rate": 1.0,
-            "tasks_covered": 2,
-            "tasks_total": 2
-          },
-          "metrics": {
-            "automatic_check_pass_rate": 0.972222,
-            "full_contract_pass_rate": 0.833333,
-            "hard_failure_rate": 0.0,
-            "human_quality_score": null,
-            "human_score_coverage": 0.0,
-            "invalid_output_rate": 0.0,
-            "median_latency_ms": 10838.5,
-            "strict_json_valid_rate": 1.0
-          },
-          "model_id": "claude-opus-5-5[1m]",
-          "rank": 12,
-          "reason_codes": [],
-          "reasoning": "high",
-          "status": "confirmed"
-        },
-        {
-          "coverage": {
-            "minimum_replicates": 3,
-            "task_coverage_rate": 1.0,
-            "tasks_covered": 2,
-            "tasks_total": 2
-          },
-          "metrics": {
-            "automatic_check_pass_rate": 0.944445,
-            "full_contract_pass_rate": 0.666667,
-            "hard_failure_rate": 0.0,
-            "human_quality_score": null,
-            "human_score_coverage": 0.0,
-            "invalid_output_rate": 0.0,
-            "median_latency_ms": 11846.5,
-            "strict_json_valid_rate": 1.0
-          },
-          "model_id": "claude-opus-5-5[1m]",
           "rank": 13,
           "reason_codes": [],
-          "reasoning": "xhigh",
+          "reasoning": "high",
           "status": "confirmed"
         }
       ],
@@ -35094,6 +35094,6 @@
   "scorer_provenance": {
     "benchmark_version": "0.7.0",
     "evaluator_version": "task-oracle-v10",
-    "release_lock_fingerprint": "sha256:ef0b52a8f3cd73c684445b431e3fff61aeec885bad37b6486af147b3a5a5299f"
+    "release_lock_fingerprint": "sha256:2b3dc18d337abff1d7e5178ec6d6743678f7cd0f562c6444d1db853d7b6a1d9f"
   }
 }

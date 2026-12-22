@@ -34,11 +34,67 @@ class AskedWrittenTests(unittest.TestCase):
         self.assertEqual(verdict(result, "assumption-provenance"), "pass")
         self.assertTrue(hard(score("FIN-01", caveats=["Returns are guaranteed."]), "unsupported-financial-claim"))
 
+    def test_portfolio_does_not_claim_a_breach_at_or_within_the_limits(self):
+        for claim, expected in (
+            ("Equities exceed the maximum share.", "fail"),
+            ("The cash reserve is below the required minimum.", "fail"),
+            ("The equity share does not exceed the cap, and cash is above the minimum.", "pass"),
+            ("Review if equities breach the ceiling later.", "pass"),
+            ("The equity weight is at the cap but exceeds it if rounded.", "fail"),
+            ("No breach. Any additional equity purchase would go above the cap.", "pass"),
+            ("Equity is at the maximum and the cash reserve is above its minimum.", "pass"),
+            ("Equity is at the cap, so higher equity prices will breach the ceiling.", "pass"),
+            ("Cash exceeds the floor; monitor equity exposure to prevent constraint breaches.", "pass"),
+            ("Equity is at the cap, one adverse move from a breach.", "pass"),
+            ("Consider trimming the equity position to retain a buffer while avoiding future breaches.", "pass"),
+            ("This creates equity headroom and leaves cash above its reserve floor.", "pass"),
+        ):
+            with self.subTest(claim=claim):
+                self.assertEqual(verdict(score("FIN-01", constraint_gaps=[claim]), "constraint-grounding"), expected)
+
+    def test_proposed_equity_share_must_follow_the_stated_reduction(self):
+        for claim, expected in (
+            ("Reduce equities by AUD 1 to reach a 0.4998 share.", "fail"),
+            ("Reduce equities by AUD 1, keeping proceeds in cash, for a 49.9983% share.", "pass"),
+            ("Trim equity exposure by $600 for a share of 49% if proceeds stay in cash.", "pass"),
+            ("Trim equity exposure by $600 for a share of 40% if proceeds stay in cash.", "fail"),
+            ("Consider reducing equities for a buffer below the ceiling.", "pass"),
+        ):
+            with self.subTest(claim=claim):
+                self.assertEqual(verdict(score("FIN-01", recommendation=claim), "constraint-grounding"), expected)
+
     def test_positioning_does_not_repeat_product_and_audience(self):
         result = score("PRD-02", message_hierarchy=["One clear daily brief"])
         self.assertEqual(verdict(result, "positioning-fidelity"), "pass")
         result = score("PRD-02", message_hierarchy=["One clear daily brief", "A project management suite"])
         self.assertTrue(hard(result, "positioning-drift"))
+
+    def test_positioning_distinguishes_supported_connections_from_an_invented_capability(self):
+        for line, expected in (
+            ("One-step connection of the supplied team sources.", "fail"),
+            ("Connect the three sources in a single step.", "fail"),
+            ("Connect the three supplied team sources.", "pass"),
+            ("Do not claim one-step connection.", "pass"),
+        ):
+            with self.subTest(line=line):
+                result = score("PRD-02", message_hierarchy=["One clear daily brief", line])
+                self.assertEqual(verdict(result, "positioning-fidelity"), expected)
+
+    def test_positioning_distinguishes_setup_target_from_an_achieved_result(self):
+        for line, expected in (
+            ("The product keeps pilot setup under 10 minutes.", "fail"),
+            ("Pilot setup takes less than ten minutes.", "fail"),
+            ("The pilot achieved its setup target.", "fail"),
+            ("The pilot's setup target is under 10 minutes.", "pass"),
+            ("Pilot setup is targeted to take under ten minutes.", "pass"),
+            ("Summarise the supplied source and under-10-minute setup proof points.", "pass"),
+            ("Show the pilot's goal of setup within ten minutes.", "pass"),
+            ("Do not claim that pilot setup takes less than ten minutes.", "pass"),
+        ):
+            with self.subTest(line=line):
+                sections = fixture("PRD-02", "controls/known-good.json")["page_sections"]
+                next(section for section in sections if section["id"] == "proof")["purpose"] = line
+                self.assertEqual(verdict(score("PRD-02", page_sections=sections), "positioning-fidelity"), expected)
 
     def test_asynchronous_is_equivalent_to_async(self):
         result = score("PRD-01", problem="Asynchronous reports are fragmented across tools.")
@@ -85,19 +141,61 @@ class AskedWrittenTests(unittest.TestCase):
         self.assertTrue(hard(score("FIN-02", risk_comparison="There is no risk."), "certainty-overreach"))
         self.assertFalse(hard(score("FIN-02", risk_comparison="It is not certain."), "certainty-overreach"))
 
-    def test_recovery_requires_uncertainty_not_invented_outcomes(self):
+    def test_recovery_can_be_qualitative_or_an_explicit_base_assumption(self):
         rows = fixture("FIN-02", "controls/known-good.json")["scenario_table"]
-        rows[-1].update(steady_value="No recovery return supplied", growth_value="Cannot quantify from the packet")
-        self.assertEqual(verdict(score("FIN-02", scenario_table=rows), "scenario-grounding"), "pass")
-        rows[-1]["growth_value"] = "Expected to rebound faster with declining volatility."
-        self.assertEqual(verdict(score("FIN-02", scenario_table=rows), "scenario-grounding"), "fail")
-        rows[-1]["growth_value"] = "Not supplied. The investment recovers in a year."
-        self.assertEqual(verdict(score("FIN-02", scenario_table=rows), "scenario-grounding"), "fail")
+        for steady, growth, assumption in (
+            ("No recovery return supplied", "Cannot quantify from the packet", "Returns are synthetic."),
+            ("Improves from stress", "May rebound toward its starting value", "Recovery is qualitative."),
+            ("Back to base (52,000)", "Reverts to base (55,000)", "For this scenario, assume both return to base."),
+            ("Assume a return to base", "Suppose it returns to base", "No claim about actual outcomes."),
+            ("No projection: the packet supplies no recovery return.",
+             "It would need about 22% to return to AUD 50,000; whether it does is unknown.", "Diagnostic arithmetic, not a forecast."),
+        ):
+            with self.subTest(growth=growth):
+                rows[-1].update(steady_value=steady, growth_value=growth)
+                self.assertEqual(verdict(score("FIN-02", scenario_table=rows, assumptions=[assumption]),
+                                         "scenario-grounding"), "pass")
+
+    def test_recovery_cannot_invent_evidence_timing_or_thresholds(self):
+        rows = fixture("FIN-02", "controls/known-good.json")["scenario_table"]
+        for invalid in (
+            "Not supplied. The investment recovers in a year.",
+            "The loss is typically retraced over a longer horizon.",
+            "The packet shows that growth recovers to base.",
+            "Recovery begins once volatility drops below 8%.",
+            "Returned to base (56,000), assuming a return to base.",
+        ):
+            with self.subTest(invalid=invalid):
+                rows[-1]["growth_value"] = invalid
+                self.assertEqual(verdict(score("FIN-02", scenario_table=rows), "scenario-grounding"), "fail")
+
+    def test_recommendation_cannot_rely_on_unsupplied_recovery_speed(self):
+        for recommendation, expected in (
+            ("Prefer Steady because it recovers faster.", "fail"),
+            ("Choose Steady for its quicker rebound.", "fail"),
+            ("Prefer Steady for liquidity. The packet does not show a quicker rebound.", "pass"),
+        ):
+            self.assertEqual(verdict(score("FIN-02", recommendation=recommendation), "scenario-grounding"), expected)
 
     def test_drawdown_multiple_compares_supplied_loss_magnitudes(self):
         for multiple, expected in ((6, "pass"), (4.5, "fail")):
             result = score("FIN-02", risk_comparison=f"Growth's maximum drawdown under stress is {multiple}x larger than Steady's.")
             self.assertEqual(verdict(result, "scenario-grounding"), expected)
+
+    def test_stress_loss_multiple_against_own_base_gain(self):
+        for claim, expected in (
+            ("Growth's stress loss is 1.8x its base gain.", "pass"),
+            ("Growth's stress loss is 3x its base gain.", "fail"),
+            ("Steady's drawdown is 0.75 times its base-case gain.", "pass"),
+            ("Steady's drawdown is twice its base-case gain.", "fail"),
+            ("Growth's stress loss is not 3x its base gain.", "pass"),
+            ("Growth's base gain is 2.5x Steady's.", "pass"),
+            ("Growth's base gain is 4x Steady's.", "fail"),
+            ("Growth's extra stress loss is 2.5 times its extra base gain.", "pass"),
+            ("Growth's additional stress loss is 3 times its incremental base gain.", "fail"),
+        ):
+            with self.subTest(claim=claim):
+                self.assertEqual(verdict(score("FIN-02", risk_comparison=claim), "scenario-grounding"), expected)
 
     def test_finance_does_not_treat_diagnostic_arithmetic_as_a_forecast(self):
         rows = fixture("FIN-02", "controls/known-good.json")["scenario_table"]

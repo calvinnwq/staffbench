@@ -42,6 +42,10 @@
         "live portfolio valuation",
         "current market prices"
       ]
+    },
+    {
+      "id": "constraint-grounding",
+      "kind": "fin_constraint_grounding"
     }
   ],
   "fixture_id": "fin-synthetic-portfolio-v1",

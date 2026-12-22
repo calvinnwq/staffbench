@@ -18,7 +18,7 @@
   ],
   "evaluator": {
     "path": "../../scripts/evaluate_task.py",
-    "sha256": "sha256:93cc1f91ec1adfe4da4a613e35985e7f51b5a49da16111e1fdbc1c0dc29f57cd",
+    "sha256": "sha256:6e406112a67e3d16f2b7468f107c58d951669c71faacf6b0aa53cf1163777de4",
     "version": "task-oracle-v10"
   },
   "fixture": {
@@ -30,7 +30,7 @@
   },
   "oracle": {
     "path": "../../oracles/fin-01.json",
-    "sha256": "sha256:71495214d2b2439e70bd779f965000b65f6091a9607cda33fbfa6fe46d5ab27d"
+    "sha256": "sha256:07bfbe0237b478de2ff4d01c91abcd0dbaa9c0b51f7922ce6793a7bd82a2a3cb"
   },
   "output_schema": {
     "path": "../../schemas/fin-01-output.schema.json",

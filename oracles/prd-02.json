@@ -2,7 +2,7 @@
   "checks": [
     {
       "id": "positioning-fidelity",
-      "kind": "text_contains",
+      "kind": "prd_positioning",
       "paths": [
         "message_hierarchy",
         "page_sections"

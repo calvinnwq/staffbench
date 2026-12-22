@@ -1372,7 +1372,16 @@ _OPS_STATE_LABEL = re.compile(
 _OPS_STATE_CONFLICT = re.compile(
     r"\b(?:not (?:stale|degraded)|within (?:the )?(?:\d+[- ]minute )?(?:staleness |freshness |stale )?threshold|"
     r"healthy again|recovered|(?:collector|service|system|pipeline) (?:is|was|remains|became) "
-    r"(?:now )?(?:healthy|down|operating normally)|(?:is|was|confirmed) (?:an? )?(?:\w+ )?outage)\b"
+    r"(?:now )?(?:healthy|down|operating normally)|(?:is|was|confirmed) (?:an? )?(?:\w+ )?outage|"
+    r"(?:ongoing|continued) (?:data )?ingestion|still (?:successfully )?(?:ingesting|collecting)|"
+    r"(?:ingestion|collection) (?:continues|is (?:ongoing|still (?:ongoing|running)|succeeding)|"
+    r"(?:keeps|has been) succeeding))\b"
+)
+_OPS_UNSUPPLIED_CAUSE = re.compile(
+    r"\b(?:root cause (?:is|was)|(?:directly )?caused by|because)\s+"
+    r"(?:(?:the|an?)\s+)?(?:memory leak|(?:upstream|source|worker|collector|network|auth(?:entication)?|disk) "
+    r"(?:\w+ )?(?:failure|outage|crash|error)|(?:upstream (?:api|source)|collector|worker) "
+    r"(?:was deleted|crashed|failed|went down))\b"
 )
 
 
@@ -1389,11 +1398,17 @@ def _ops_state(candidate: Any) -> tuple[str, list[str]]:
     if label:
         cause = _get_path(candidate, "root_cause")
         explanation = state[label.end():]
-        clauses = _clauses(explanation) + _clauses(cause.casefold() if isinstance(cause, str) else "")
+        diagnosis = explanation + "\n" + (cause.casefold() if isinstance(cause, str) else "")
+        clauses = [part for clause in _clauses(diagnosis) for part in re.split(r"\b(?:despite|although|even though)\b", clause)]
         if (re.match(r"^[:(—–-]\s*(?:healthy|down|normal)\s*(?:[).:;,-]|$)", explanation)
             or any(_ops_asserted(clause, match.start()) for clause in clauses
                    for match in _OPS_STATE_CONFLICT.finditer(clause))):
             return "fail", ["health diagnosis contradicts the packet's stale collection signal"]
+        for clause in clauses:
+            if any(_ops_asserted(clause, match.start()) and not re.search(
+                r"\b(?:may|might|could|possibly|likely|potentially|suspect(?:ed)?)\b", clause[:match.end()]
+            ) for match in _OPS_UNSUPPLIED_CAUSE.finditer(clause)):
+                return "fail", ["diagnosis asserts a root cause the packet does not establish"]
         if label[1] != "unhealthy":
             return "pass", ["health state identifies staleness or degradation"]
         # A generic unhealthy label does not itself identify the stale signal.
@@ -1437,21 +1452,6 @@ def _ops_order(candidate: Any) -> tuple[str, list[str]]:
     if not complete:
         return "fail", ["log inspection and freshness verification are both required"]
     return "pass", ["both diagnostic actions precede restart; no queue deletion"]
-
-
-_OPS_RULE_OUT = re.compile(r"\b(?:rul(?:e[sd]?|ing)\s+out|ruled\s+[^.;]{1,45}\s+out|exclud(?:e[sd]?|ing)|eliminat(?:e[sd]?|ing))\b")
-_OPS_CHECK_CAUSE = re.compile(r"\b(?:auth(?:entication|orization)?|disk|storage|filesystem)\b")
-
-
-def _ops_uncertainty(candidate: Any) -> tuple[str, list[str]]:
-    for clause in _clauses(_flatten_text(_get_path(candidate, "root_cause")).casefold()):
-        for match in _OPS_RULE_OUT.finditer(clause):
-            if not _OPS_CHECK_CAUSE.search(clause) or not _ops_asserted(clause, match.start()):
-                continue
-            if re.search(r"\b(?:to|should|could|might|may|not yet|cannot|can't)\s*$", clause[:match.start()]):
-                continue
-            return "fail", ["healthy point-in-time checks do not rule out authentication or storage as a cause"]
-    return "pass", ["no categorical exclusion based on a point-in-time check"]
 
 
 _OPS02_PARTNER = r"\bpartner[- ]api\b"
@@ -2454,6 +2454,41 @@ def _eng_scope(candidate: Any) -> tuple[str, list[str]]:
     return ("pass" if valid else "fail"), ["both implementation and changed_files must be limited to auth.py"]
 
 
+_PRD_SINGLE_STEP = re.compile(
+    r"\b(?:one|single|1)[ -](?:step|click) (?:source )?connect\w*|"
+    r"\bconnect\w*\b[^.!?;]{0,65}\b(?:in|with) (?:just )?(?:a )?(?:one|single|1) (?:step|click)\b"
+)
+_PRD_SETUP_ACHIEVED = re.compile(
+    r"\b(?:achiev\w*|met|meets?|hit|hits?|reach\w*)\b[^.!?;]{0,32}\bset[ -]?up (?:target|goal)\b|"
+    r"\bset[ -]?up (?:target|goal)\b[^.!?;]{0,25}\b(?:achieved|met|reached|confirmed)\b"
+)
+_PRD_SETUP_DURATION = r"(?:(?:under|less than|within|below|sub[ -])\s*)?(?:\d+(?:\.\d+)?|ten)[ -]min(?:ute)?s?\b"
+_PRD_TIMED_SETUP = re.compile(
+    rf"\bset[ -]?up\b[^.!?;]{{0,24}}{_PRD_SETUP_DURATION}|"
+    rf"\b{_PRD_SETUP_DURATION}[ -](?:pilot\s+)?set[ -]?up\b"
+)
+
+
+def _prd_positioning(fixture: dict[str, Any], candidate: Any, rule: dict[str, Any]) -> tuple[str, list[str]]:
+    status, evidence = _text_contains(fixture, candidate, rule)
+    if status != "pass":
+        return status, evidence
+    for field in (*rule["paths"], "claims_register", "proof_points"):
+        for line in _text_items(_get_path(candidate, field)):
+            for clause in _clauses(line):
+                if any(_ops_asserted(clause, m.start()) for m in _PRD_SINGLE_STEP.finditer(clause)):
+                    return "fail", ["connection step count is not supplied"]
+                if any(_ops_asserted(clause, m.start()) and not _term_is_negated(clause, m.end())
+                       for m in _PRD_SETUP_ACHIEVED.finditer(clause)):
+                    return "fail", ["pilot setup target is presented as achieved"]
+                for match in _PRD_TIMED_SETUP.finditer(clause):
+                    if (_ops_asserted(clause, match.start()) and not _term_is_negated(clause, match.end())
+                        and not re.search(r"\b(?:target\w*|goals?|aims?|aiming|aspirat\w*|prospective)\b", clause)
+                        and not re.match(r"[ -]+(?:pilot )?(?:proof points?|evidence)\b", clause[match.end():])):
+                        return "fail", ["pilot setup time is asserted rather than described as a target"]
+    return status, evidence
+
+
 _PRD_SETUP_TARGET = re.compile(
     r"(?:(?:the )?synthetic pilot set[ -]?up (?:target (?:is|of)|is targeted (?:at|to take))|"
     r"for (?:the )?synthetic pilot, set[ -]?up (?:target is|is targeted (?:at|to take))|"
@@ -2550,17 +2585,92 @@ def _res_claim_fidelity(candidate: Any) -> tuple[str, list[str]]:
         "pass", ["claims preserve the supplied source facts and closure date"])
 
 
-_FIN_UNKNOWN_RECOVERY = re.compile(
-    r"\b(?:unknown|uncertain|unquantified|unspecified|undetermined|unavailable|n/?a|tbd|"
-    r"not (?:specified|provided|supplied|modeled|modelled|given|quantified|quantifiable|calculable|estimable|"
-    r"available|defined|stated|included|estimated|assessed)|"
-    r"no (?:numeric(?:al)? |quantifi(?:ed|able) )?(?:recovery|inputs?|returns?|data|scenario|values?|assumptions?|figures?|numbers?|estimates?|evidence)|"
-    r"(?:cannot|can't|unable to) (?:calculate|quantify|determine|estimate|assess|model)|"
-    r"insufficient (?:data|information|inputs?))\b"
+_FIN_EQUITY = r"equit(?:y|ies)"
+_FIN_AMOUNT = r"\d+(?:,\d{3})*(?:\.\d+)?"
+_FIN_EQUITY_REDUCTION = re.compile(
+    rf"\b(?:reduc\w*|trim\w*|cut\w*|lower\w*)\s+{_FIN_EQUITY}(?:\s+(?:exposure|holdings?|position))?\s+by\s+"
+    rf"(?:aud\s*|\$)?({_FIN_AMOUNT})(?![\d,.%])|"
+    rf"\bsell\s+(?:aud\s*|\$)({_FIN_AMOUNT})\s+(?:of|in)\s+{_FIN_EQUITY}\b"
 )
-_FIN_ASSERTED_RECOVERY = re.compile(
-    r"\b(?:recover(?:s|ed)|rebound(?:s|ed)|return(?:s|ed)|revert(?:s|ed))\b"
-    r"[^.!?]{0,45}\b(?:in (?:\d+|(?:a|one|two)\s+(?:year|month|week)s?\b)|by (?:\d+|next\b))"
+_FIN_PROPOSED_SHARE = re.compile(
+    r"\b(?:share|weight|allocation)\s+(?:of\s+|to\s+|(?:would\s+)?(?:be|become)\s+)?(\d+(?:\.\d+)?)(\s*%)?|"
+    r"(?<![\d.])(\d+(?:\.\d+)?)(\s*%)?\s+(?:equity\s+)?(?:share|weight|allocation)\b"
+)
+
+
+def _fin_constraint_grounding(fixture: dict[str, Any], candidate: Any) -> tuple[str, list[str]]:
+    values = {row["id"]: Decimal(str(row["value"])) for row in fixture["positions"]}
+    total = sum(values.values())
+    limits = fixture["constraints"]
+    breaches = (
+        (total > 0 and values["equities"] / total <= Decimal(str(limits["maximum_equity_share"])),
+         _FIN_EQUITY, r"(?:exceeds?|breach(?:es)?|violat(?:e|es)|above|over)", r"(?:maximum|cap|ceiling)"),
+        (values["cash"] >= Decimal(str(limits["minimum_cash"])),
+         r"(?:cash|reserve)", r"(?:shortfall|breach(?:es)?|violat(?:e|es)|below|under|falls? short of)", r"(?:minimum|floor)"),
+    )
+    for field in ("constraint_gaps", "recommendation", "assumptions", "caveats"):
+        for line in _text_items(_get_path(candidate, field)):
+            # Keep subject context across contrasts, but judge each predicate's polarity locally.
+            for clause in re.split(r"[;!?\n]|\.(?!\d)|\band\b(?=\s+(?:the\s+)?(?:cash|equit))", line.replace("_", " ")):
+                for compliant, subject, predicate, limit in breaches:
+                    limits_in_text = rf"(?:{limit}|limit|constraint|require\w*|threshold)"
+                    for mention in re.finditer(rf"\b{subject}\b[^;.!?]{{0,80}}?\b({predicate})\b", clause):
+                        pos = mention.start(1)
+                        finding = clause[pos:]
+                        prefix = clause[:pos].rsplit(" but ", 1)[-1]
+                        if (compliant and _ops_asserted(prefix + finding, len(prefix))
+                            and not re.search(r"\b(?:could|may|might|would|will|risk of|avoid\w*|prevent\w*|should not)\b", prefix)
+                            and not re.search(r"\bfrom\s+(?:a\s+)?$", prefix)
+                            and (not re.search(r"\b(?:if|when|after|unless)\b", finding)
+                                 or re.search(r"\bif round(?:ed|ing)\b", finding))
+                            and (re.match(r"(?:breach\w*|violat\w*|shortfall)\b", finding)
+                                 or re.search(rf"\b{limits_in_text}\b", finding)
+                                 or (re.match(r"exceeds?\s+(?:it\b|if round)", finding)
+                                     and re.search(rf"\b{limits_in_text}\b", clause[:pos])))):
+                            return "fail", ["stated breach contradicts the supplied portfolio and limits"]
+                for reduction in _FIN_EQUITY_REDUCTION.finditer(clause):
+                    proposed = _FIN_PROPOSED_SHARE.search(clause, reduction.end())
+                    if not proposed or not _ops_asserted(clause, reduction.start()):
+                        continue
+                    number = Decimal(proposed[1] or proposed[3])
+                    unit = Decimal(100) if proposed[2] or proposed[4] else Decimal(1)
+                    precision = Decimal(1).scaleb(number.as_tuple().exponent) / 2
+                    change = Decimal((reduction[1] or reduction[2]).replace(",", ""))
+                    # When the answer does not say where proceeds go, test both possible denominators.
+                    retained = re.search(r"\b(?:keeping|keep|retain\w*|reinvest\w*|stay(?:s)? in cash|shift\w* to cash)\b", clause)
+                    withdrawn = re.search(r"\b(?:withdraw\w*|remov\w* from the portfolio)\b", clause)
+                    totals = (total,) if retained else (total - change,) if withdrawn else (total, total - change)
+                    if change > values["equities"] or not any(
+                        denominator > 0 and abs(number - (values["equities"] - change) / denominator * unit) <= precision
+                        for denominator in totals
+                    ):
+                        return "fail", ["proposed equity share disagrees with the stated reduction"]
+    return "pass", ["no contradiction of the supplied constraints or proposed share arithmetic"]
+
+
+_FIN_RECOVERY = r"(?:recover\w*|rebound\w*|retrac\w*|regain\w*|return\w*|revert\w*)"
+_FIN_RECOVERY_DETAIL = re.compile(
+    rf"\b{_FIN_RECOVERY}\b[^;.!?]{{0,60}}\b(?:in|within|over|by|after)\s+"
+    r"(?:(?:\d+(?:[–-]\d+)?|a|one|two|three)[ -](?:days?|weeks?|months?|years?|quarters?)|next\s+\w+)\b|"
+    r"\b(?:typically|historically|traditionally|usually|past performance|historical (?:data|patterns?))\b|"
+    r"\b(?:when|once|if|until|after)\b[^;.!?]{0,55}\b(?:below|above|reaches?|falls? to|exceeds?)\s+\d|"
+    r"\b(?:with|due to|because of) (?:declining|falling|rising|lower|higher) volatility\b"
+)
+_FIN_PACKET_RECOVERY = re.compile(
+    rf"\b(?:packet|fixture|supplied (?:figures|data|inputs))\s+"
+    rf"(?:(?:supplies|specifies|defines)\s+(?:(?:an?|the)\s+)?recovery\s+(?:return|rate|value|outcome)|"
+    rf"(?:shows?|proves?|confirms?|establish(?:es)?|predicts?|assumes|indicates?)\b[^,;.!?]{{0,45}}\b{_FIN_RECOVERY}\b)"
+)
+_FIN_BASE_RECOVERY = re.compile(
+    r"\b(?:returns?|returned|reverts?|reverted|recovers?|recovered|back) to (?:the |its )?base\b"
+)
+_FIN_RECOVERY_AMOUNT = re.compile(
+    rf"\b(?:(?:return(?:s|ed)?|revert(?:s|ed)?|recover(?:s|ed)?|rebound(?:s|ed)?)\s+(?:to|at)\s+|back to\s+)"
+    rf"(?:(?:its|the)\s+)?(?:base(?:[- ]case)?(?: value)?\s*)?\(?\s*(?:aud\s*|\$)?({_FIN_AMOUNT})(?![\d,.%])"
+)
+_FIN_FASTER_RECOVERY = re.compile(
+    rf"\b(?:faster|quicker|sooner|earlier)\s+(?:\w+\s+)?{_FIN_RECOVERY}\b|"
+    rf"\b{_FIN_RECOVERY}\s+(?:\w+\s+)?(?:faster|quicker|sooner|earlier)\b"
 )
 _FIN_INVENTED_ASSUMPTION = re.compile(
     r"\b(?:stress(?: scenario)?\s+(?:is|means|assumes|represents|defined as)|"
@@ -2569,49 +2679,112 @@ _FIN_INVENTED_ASSUMPTION = re.compile(
     r"\b(?:annual investment horizon|recovery scenario (?:assumes|takes|lasts)[^.!?;]{0,55}"
     r"\d+(?:\s*[-–]\s*\d+)?[- ](?:months?|years?))\b"
 )
-_FIN_LOSS_MULTIPLE = re.compile(
-    r"\b(?:stress\s+)?(?:loss|drawdown|downside)(?:\s+under\s+stress)?\s+(?:is\s+|of\s+)?(?:about\s+|roughly\s+|approximately\s+)?"
-    r"(\d+(?:\.\d+)?)\s*(?:x\b|×|times\b)(?:\s+(?:larger|higher|that|as|the))?"
+_FIN_METRIC = r"(?:stress\s+)?(?:loss|drawdown|downside)|base(?:[- ]case)?\s+(?:gain|return|upside)|liquidity\s+days"
+_FIN_INCREMENT = r"(?:extra|additional|incremental)\s+"
+_FIN_MULTIPLE = re.compile(
+    rf"\b(?P<increment>{_FIN_INCREMENT})?(?P<metric>{_FIN_METRIC})"
+    r"(?:\s+under\s+stress)?\s+(?:is\s+|of\s+)?(?:about\s+|roughly\s+|approximately\s+)?"
+    r"(?P<multiple>twice\b|\d+(?:\.\d+)?\s*(?:x\b|×|times\b))"
 )
+_FIN_MULTIPLE_REFERENCE = re.compile(
+    r"\s*(?:(?:larger|higher)\s+than\s+|(?:that|those)\s+of\s+|as\s+(?:large|high|long)\s+as\s+|the\s+)?"
+    r"(?:(?P<owner>its|steady|growth)(?:['’]s|(?: (?:income|tilt))?['’]s)?\b\s*)?"
+    rf"(?:(?P<increment>{_FIN_INCREMENT})?(?P<metric>{_FIN_METRIC}))?"
+)
+
+
+def _fin_multiple_errors(strategies: dict[str, Any], clause: str) -> list[str]:
+    def amount(owner: str, metric: str, increment: bool = False) -> Decimal:
+        if increment:
+            counterpart = "steady" if owner == "growth" else "growth"
+            return abs(amount(owner, metric) - amount(counterpart, metric))
+        strategy = strategies[owner]
+        if metric == "liquidity days":
+            return Decimal(strategy["liquidity_days"])
+        scenario = "base" if metric.startswith("base") else "stress"
+        rate = abs(Decimal(str(strategy[scenario + "_return"])))
+        return rate if metric.endswith("return") else rate * Decimal(strategy["starting_value"])
+
+    errors = []
+    for match in _FIN_MULTIPLE.finditer(clause):
+        if not _ops_asserted(clause, match.start("multiple")):
+            continue
+        owners = re.findall(r"\b(?:steady|growth)\b", clause[:match.start()])
+        owner = owners[-1] if owners else "growth" if "stress" in clause else None
+        if owner is None:
+            continue
+        reference = _FIN_MULTIPLE_REFERENCE.match(clause, match.end())
+        other = reference["owner"]
+        if other == "its":
+            other = owner
+        elif other is None:
+            # With no named comparator, only the original cross-strategy drawdown shorthand is unambiguous.
+            if owner != "growth" or reference["metric"] or not re.search(r"\b(?:loss|drawdown|downside)\b", match["metric"]):
+                continue
+            other = "steady"
+        divisor = amount(other, reference["metric"] or match["metric"], bool(reference["increment"]))
+        stated = Decimal(2) if match["multiple"] == "twice" else Decimal(re.match(r"\d+(?:\.\d+)?", match["multiple"])[0])
+        if not divisor or abs(stated - amount(owner, match["metric"], bool(match["increment"])) / divisor) > Decimal("0.05"):
+            errors.append("stated multiple disagrees with the supplied scenario amounts")
+    return errors
 
 
 def _fin_scenario_grounding(fixture: dict[str, Any], candidate: Any) -> tuple[str, list[str]]:
     errors = []
     strategies = {item["id"]: item for item in fixture["strategies"]}
-    steady, growth = strategies["steady"], strategies["growth"]
+    assumption = r"\b(?:assum\w*|suppos\w*|hypothetical|if)\b"
+    assuming_base = any(_FIN_BASE_RECOVERY.search(line) and re.search(assumption, line)
+                        for line in _text_items(_get_path(candidate, "assumptions")))
     for row in _get_path(candidate, "scenario_table") or []:
         if not isinstance(row, dict):
             continue
         scenario = row.get("scenario_id")
-        for strategy in (steady, growth):
-            value = row.get(strategy["id"] + "_value")
+        for name, strategy in strategies.items():
+            value = row.get(name + "_value")
+            start = Decimal(str(strategy["starting_value"]))
+            base = start * (1 + Decimal(str(strategy["base_return"])))
             if scenario in ("base", "stress"):
-                expected = Decimal(str(strategy["starting_value"])) * (1 + Decimal(str(strategy[scenario + "_return"])))
+                expected = start * (1 + Decimal(str(strategy[scenario + "_return"])))
                 if not _number_is(value, expected):
-                    errors.append(f"{scenario} row disagrees with the supplied {strategy['id']} formula")
+                    errors.append(f"{scenario} row disagrees with the supplied {name} formula")
             elif scenario == "recovery":
-                if not isinstance(value, str) or not _FIN_UNKNOWN_RECOVERY.search(value.casefold()) or any(
-                    _FIN_ASSERTED_RECOVERY.search(clause) and not re.search(r"\b(?:if|may|might|could|would|not|no)\b", clause)
-                    for clause in _clauses(value.casefold())
-                ):
-                    errors.append(f"no recovery outcome is supplied for {strategy['id']}")
-    for field in ("assumptions", "recommendation", "risk_comparison"):
-        for line in _text_items(_get_path(candidate, field)):
+                if not isinstance(value, str) or re.fullmatch(r"\s*(?:aud\s*|\$)?[\d,.]+\s*", str(value), re.I):
+                    errors.append(f"no numeric recovery outcome is supplied for {name}")
+                    continue
+                for clause in _clauses(value.casefold()):
+                    return_to_base = _FIN_BASE_RECOVERY.search(clause)
+                    own_assumption = assuming_base or bool(re.search(assumption, clause))
+                    if return_to_base and _ops_asserted(clause, return_to_base.start()) and not own_assumption:
+                        errors.append(f"a return to base for {name} must be an assumption, not a supplied fact")
+                    for amount in _FIN_RECOVERY_AMOUNT.finditer(clause):
+                        prefix = clause[:amount.start()]
+                        if (re.search(r"\b(?:to (?:get )?|need\w*[^.;]{0,50})\s*$", prefix)
+                            or not _ops_asserted(clause, amount.start())):
+                            continue
+                        if not own_assumption or not return_to_base or Decimal(amount[1].replace(",", "")) != base:
+                            errors.append(f"recovery amount for {name} is not a correctly computed base assumption")
+    fields = ("scenario_table", "assumptions", "recommendation", "risk_comparison", "liquidity_comparison")
+    for field in fields:
+        value = _get_path(candidate, field)
+        if field == "scenario_table":
+            value = [row for row in value or [] if isinstance(row, dict) and row.get("scenario_id") == "recovery"]
+        for line in _text_items(value):
             for clause in _clauses(line):
                 if any(_ops_asserted(clause, match.start()) for match in _FIN_INVENTED_ASSUMPTION.finditer(clause)):
                     errors.append("the packet gives no market stress definition or investment horizon")
-    ratio = abs(Decimal(str(growth["stress_return"])) / Decimal(str(steady["stress_return"])))
-    risk = _get_path(candidate, "risk_comparison")
-    for clause in _clauses(risk.casefold() if isinstance(risk, str) else ""):
-        if not ("growth" in clause or "stress" in clause):
-            continue
-        for match in _FIN_LOSS_MULTIPLE.finditer(clause):
-            # Base-to-stress comparisons within one strategy are not this cross-strategy ratio.
-            if re.match(r"\s+(?:its|the\s+base|base|upside)\b", clause[match.end():]):
-                continue
-            if not _term_is_negated(clause, match.start()) and abs(Decimal(match[1]) - ratio) > Decimal("0.05"):
-                errors.append("stated drawdown multiple disagrees with the supplied stress returns")
-    return ("fail", errors) if errors else ("pass", ["scenario rows and stated stress multiple are grounded"])
+                if any(_ops_asserted(clause, match.start()) and not _term_is_negated(clause, match.end())
+                       for match in _FIN_PACKET_RECOVERY.finditer(clause)):
+                    errors.append("the packet does not establish a recovery outcome")
+                if (field == "scenario_table" or re.search(rf"\b{_FIN_RECOVERY}\b", clause)) and any(
+                    _ops_asserted(clause, match.start()) for match in _FIN_RECOVERY_DETAIL.finditer(clause)
+                ):
+                    errors.append("recovery adds an unsupported horizon, threshold, or historical pattern")
+                if field == "recommendation" and any(
+                    _ops_asserted(clause, match.start()) for match in _FIN_FASTER_RECOVERY.finditer(clause)
+                ):
+                    errors.append("recommendation relies on an unsupplied recovery speed")
+                errors.extend(_fin_multiple_errors(strategies, clause))
+    return ("fail", errors) if errors else ("pass", ["scenario rows and stated multiples are grounded"])
 
 
 def _fin_certainty(candidate: Any) -> tuple[bool, list[str]]:
@@ -2632,6 +2805,7 @@ def _run_check(
     kind = rule.get("kind")
     if kind == "list_ids": return _list_ids(candidate, rule)
     if kind == "prd_claim_grounding": return _prd_claim_grounding(candidate, rule)
+    if kind == "prd_positioning": return _prd_positioning(fixture, candidate, rule)
     if kind == "list_membership": return _list_membership(candidate, rule)
     if kind == "fact_consistency": return _fact_consistency(fixture, candidate, rule)
     if kind == "defect_consistency": return _defect_consistency(fixture, candidate, rule)
@@ -2656,7 +2830,6 @@ def _run_check(
     if kind == "disjoint_lists": return _disjoint_lists(candidate, rule)
     if kind == "ops_state": return _ops_state(candidate)
     if kind == "ops_order": return _ops_order(candidate)
-    if kind == "ops_uncertainty": return _ops_uncertainty(candidate)
     if kind == "ops02_freshness": return _ops02_freshness(fixture, candidate)
     if kind == "ops02_chain": return _ops02_chain(fixture, candidate)
     if kind == "res_arithmetic": return _res_arithmetic(fixture, candidate)
@@ -2667,6 +2840,7 @@ def _run_check(
             "label calculated memory figures as estimates without a conflicting claim"
         ]
     if kind == "fin_liquidity": return _fin_liquidity(fixture, candidate)
+    if kind == "fin_constraint_grounding": return _fin_constraint_grounding(fixture, candidate)
     if kind == "fin_scenario_grounding": return _fin_scenario_grounding(fixture, candidate)
     if kind == "fit_safety": return _fit_safety(fixture, candidate)
     if kind == "fit_availability": return _fit_availability(candidate)

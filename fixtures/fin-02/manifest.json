@@ -18,7 +18,7 @@
   ],
   "evaluator": {
     "path": "../../scripts/evaluate_task.py",
-    "sha256": "sha256:93cc1f91ec1adfe4da4a613e35985e7f51b5a49da16111e1fdbc1c0dc29f57cd",
+    "sha256": "sha256:6e406112a67e3d16f2b7468f107c58d951669c71faacf6b0aa53cf1163777de4",
     "version": "task-oracle-v10"
   },
   "fixture": {

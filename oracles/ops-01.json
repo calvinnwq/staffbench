@@ -31,10 +31,6 @@
     {
       "id": "action-order",
       "kind": "ops_order"
-    },
-    {
-      "id": "diagnostic-uncertainty",
-      "kind": "ops_uncertainty"
     }
   ],
   "fixture_id": "ops-collector-incident-v1",
