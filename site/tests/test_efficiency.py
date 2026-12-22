@@ -62,13 +62,14 @@ class PublishedPage(BuildCase):
     def test_rows_charts_and_table_show_speed_and_cost(self):
         page = self.read(self.build_public(), PAGE)
         sections = dict(re.findall(r'<section id="([^"]+)" class="sec">(.*?)</section>', page, re.S))
-        summaries = re.findall(r'<span class="fr-eff">(.*?)</span>', sections["standings"])
-        self.assertEqual(len(summaries), 25)
-        opus_high = next(row for row in re.findall(r'<li class="fr">(.*?)</li>', sections["standings"], re.S)
-                         if '<b>Claude Opus 5.6</b>' in row and 'high &middot; 22 Dec 2026' in row
-                         and 'extra-high &middot;' not in row)
-        self.assertIn("9.2s&nbsp;per&nbsp;task &middot; 120&nbsp;tok/s &middot; $0.035&nbsp;per&nbsp;task", opus_high)
-        self.assertEqual(sum("no&nbsp;list&nbsp;price" in text for text in summaries), 6)
+        rows = re.findall(r'<tr>(<td.*?)</tr>', sections["standings"], re.S)
+        metric_cells = r'<td class="num[^"]*">(.*?)</td>'
+        self.assertEqual(len(rows), 25)
+        opus_high, = [row for row in rows if '<b>Claude Opus 5.6</b>' in row
+                      and '<span class="bd-effort">high</span>' in row]
+        self.assertEqual(re.findall(metric_cells, opus_high)[1:], ["100.0%", "0.0%", "9.2s", "120", "$0.0347"])
+        self.assertEqual(sum(re.findall(metric_cells, row)[-1] == "&mdash;" for row in rows), 6)
+        self.assertIn("no paid listing was found, not that the model is free", sections["standings"])
         self.assertEqual(sections["speed-cost"].count("<circle"), 25 + 19)
         self.assertIn("Settings with no list price are not shown: 6.", sections["speed-cost"])
         fable = re.search(r'<tr><th scope="row">Claude Fable 5\.2<small[^>]*>high</small>.*?</tr>', sections["table"], re.S)

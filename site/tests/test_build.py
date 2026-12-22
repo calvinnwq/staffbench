@@ -161,7 +161,7 @@ class AllResults(BuildCase):
         preview = self.alpha_copy(release_lock_fingerprint="sha256:" + "3" * 64)
         out, _ = self.build(reports=reports, results_dir=results, overrides={ALPHA_SLUG: preview})
         page = self.read(out, ALL_RESULTS)
-        self.assertEqual(page.count('<th scope="row">'), 4)
+        self.assertEqual(page.count('<th scope="row">'), 8)  # four settings, in the standings and the full table
         self.assertIn("Included Quill 1", page)
         self.assertNotIn("Different Quill 1", page)
         self.assertNotIn("Unverified Quill 1", page)
@@ -190,21 +190,22 @@ class AllResults(BuildCase):
         self.assertIn("One ranking for results on the same questions and scorer.", page)
         sections = dict(re.findall(r'<section id="([^"]+)" class="sec">(.*?)</section>', page, re.S))
         self.assertEqual(list(sections), ["standings", "speed-cost", "roles", "table", "method"])
-        standings = re.findall(r'<li class="fr">(.*?)</li>', sections["standings"], re.S)
+        standings = re.findall(r'<tr>(<td.*?)</tr>', sections["standings"], re.S)
         self.assertEqual(len(standings), 25)
-        self.assertEqual([int(rank) for rank in re.findall(r'<span class="fr-rank">(\d+)</span>', sections["standings"])],
+        self.assertEqual([int(rank) for rank in re.findall(r'<td class="num bd-rank">(\d+)</td>', sections["standings"])],
                          list(range(1, 26)))
         names = [name for row in standings for name in re.findall(r'<b>([^<]+)</b>', row)[:1]]
         self.assertEqual(names[:5], ["Claude Fable 5.2"] + ["Claude Opus 5.6"] * 3 + ["Claude Sonnet 5.5"])
         gemini = standings[names.index("Gemini 4 Neon")]
         solar = standings[names.index("Solar Mini 4.5")]
         beam = standings[names.index("Beam 1.0 501B")]
-        self.assertIn("high &middot; 16 Dec 2026 &middot;", gemini)
+        self.assertIn('<span class="bd-effort">high</span>', gemini)
         self.assertIn("Report 03</a>", gemini)
-        self.assertIn("Nous Portal", solar)
-        self.assertIn("medium &middot; 16 Dec 2026 &middot;", solar)
+        self.assertIn("Report 02: Nous Portal.", sections["standings"])
+        self.assertIn('<span class="bd-effort">medium</span>', solar)
         self.assertIn("Report 02</a>", solar)
-        self.assertIn("not free as of", beam)
+        self.assertIn("&dagger;", beam)
+        self.assertRegex(sections["standings"], r"&dagger; No longer free when checked: [^<]*Beam 1\.0 501B[^<(]*\(10 Nov 2026\)")
         roles = re.findall(r'<article class="prof".*?</article>', sections["roles"], re.S)
         self.assertEqual(len(roles), 9)
         for role in roles:
