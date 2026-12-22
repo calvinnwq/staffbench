@@ -196,13 +196,15 @@ _NEAR = [("start", 12, 4.5, 0), ("end", -12, 4.5, 1), ("start", 10, -9, 2), ("st
 _FAR = [(anchor, dx, dy, 20 + abs(dy) / 4) for dy in (-28, 34, -42, 48, -56, 62)
         for anchor, dx in (("start", 16), ("end", -16))]
 CANDIDATES = [(a, dx, dy, c, False) for a, dx, dy, c in _NEAR] + [(a, dx, dy, c, True) for a, dx, dy, c in _FAR]
-_CROWDED = [(anchor, dx, dy, 20 + dy / 4, True) for dy in range(76, 181, 14)
+_CROWDED = [(anchor, dx, dy, 20 + dy / 4, True) for dy in range(76, 265, 14)
             for anchor, dx in (("start", 16), ("end", -16), ("middle", 0))]
 
 
 def _box(x: float, baseline: float, anchor: str, width: float) -> tuple[float, float, float, float]:
     x0 = {"start": x, "end": x - width, "middle": x - width / 2}[anchor]
-    return (x0, baseline - 0.76 * FONT, x0 + width, baseline + 0.24 * FONT)
+    # SVG bounding boxes include font ascent/descent, not just the em square.
+    # In the Avenir Next stack a 12.5-unit label occupies about 17 units.
+    return (x0, baseline - FONT, x0 + width, baseline + 0.4 * FONT)
 
 
 def _boxes_overlap(a, b, pad: float = GAP) -> bool:

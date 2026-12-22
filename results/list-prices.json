@@ -23,6 +23,11 @@
       "input_usd_per_million": 2.0,
       "output_usd_per_million": 10.0
     },
+    "claude-sonnet-5-6[1m]": {
+      "listing": "anthropic/claude-sonnet-5.6",
+      "input_usd_per_million": 2.0,
+      "output_usd_per_million": 10.0
+    },
     "google/gemini-4-neon": {
       "listing": "google/gemini-4-neon",
       "input_usd_per_million": 3.0,

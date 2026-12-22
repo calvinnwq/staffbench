@@ -6,7 +6,7 @@ import json
 import re
 import unittest
 
-from helpers import ALPHA, LEDGER, REPORTS, build  # noqa: F401  (helpers puts site/ on sys.path)
+from helpers import ALPHA, LEDGER, REPORTS, SITE, build  # helpers puts site/ on sys.path
 
 import charts
 import stats
@@ -87,6 +87,23 @@ class ScatterLabels(unittest.TestCase):
 
     def test_fixture_scatter_labels_are_clear(self):
         self.assert_clear(charts.scatter(summary()))
+
+    def test_frontier_chart_clears_rendered_font_bounds(self):
+        root = SITE.parent
+        ledger = build.load_ledger(root / "data/task-ledger.json")
+        slug = "frontier-models-v070-2026-12"
+        report = json.loads((root / "reports" / slug / "report.json").read_text())
+        board = json.loads((root / "results" / slug / "leaderboard.json").read_text())
+        svg = charts.scatter(stats.summarize(board, ledger["task_order"], ledger["roles"],
+                                            report["models"], report["reasoning"]))
+        rendered = []
+        for x, y, anchor, name in re.findall(r'<text class="lb" x="([\d.]+)" y="([\d.]+)" text-anchor="(\w+)">([^<]+)</text>', svg):
+            left, _, right, _ = charts._box(float(x), float(y), anchor, charts.text_width(name) / 1.08)
+            # Rounded outward from Chrome's 12.126-up/4.851-down Avenir Next bounds.
+            rendered.append((name, (left, float(y) - 12.2, right, float(y) + 4.9)))
+        self.assertEqual(len(rendered), 18)
+        for (a, ba), (b, bb) in itertools.combinations(rendered, 2):
+            self.assertFalse(charts._boxes_overlap(ba, bb, 0), f"{a} overlaps {b}")
 
     def test_crowded_cluster_is_still_placed_without_overlap(self):
         # Eight models packed into a small region of speed and score.

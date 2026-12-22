@@ -64,13 +64,13 @@ class PublishedPage(BuildCase):
         sections = dict(re.findall(r'<section id="([^"]+)" class="sec">(.*?)</section>', page, re.S))
         rows = re.findall(r'<tr>(<td.*?)</tr>', sections["standings"], re.S)
         metric_cells = r'<td class="num[^"]*">(.*?)</td>'
-        self.assertEqual(len(rows), 25)
+        self.assertEqual(len(rows), 30)
         opus_high, = [row for row in rows if '<b>Claude Opus 5.6</b>' in row
                       and '<span class="bd-effort">high</span>' in row]
         self.assertEqual(re.findall(metric_cells, opus_high)[1:], ["100.0%", "0.0%", "9.2s", "120", "$0.0347"])
         self.assertEqual(sum(re.findall(metric_cells, row)[-1] == "&mdash;" for row in rows), 6)
         self.assertIn("no paid listing was found, not that the model is free", sections["standings"])
-        self.assertEqual(sections["speed-cost"].count("<circle"), 25 + 19)
+        self.assertEqual(sections["speed-cost"].count("<circle"), 30 + 24)
         self.assertIn("Settings with no list price are not shown: 6.", sections["speed-cost"])
         fable = re.search(r'<tr><th scope="row">Claude Fable 5\.2<small[^>]*>high</small>.*?</tr>', sections["table"], re.S)
         self.assertIn('<td class="num">15.3s</td><td class="num">102</td><td class="num">1,920</td>'
