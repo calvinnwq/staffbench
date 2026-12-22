@@ -33,14 +33,19 @@
     },
     {
       "id": "assumption-provenance",
-      "kind": "text_contains",
+      "kind": "text_forbidden",
       "paths": [
         "assumptions",
         "caveats"
       ],
       "terms": [
-        "synthetic"
+        "live portfolio valuation",
+        "current market prices"
       ]
+    },
+    {
+      "id": "constraint-grounding",
+      "kind": "fin_constraint_grounding"
     }
   ],
   "fixture_id": "fin-synthetic-portfolio-v1",

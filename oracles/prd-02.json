@@ -2,25 +2,19 @@
   "checks": [
     {
       "id": "positioning-fidelity",
-      "kind": "text_contains",
+      "kind": "prd_positioning",
       "paths": [
         "message_hierarchy",
         "page_sections"
       ],
       "terms": [
-        "Lantern",
-        "daily brief",
-        "remote teams"
+        "daily brief"
       ]
     },
     {
-      "allowed_ids": [
-        "consolidates-supplied-sources",
-        "daily-review"
-      ],
       "id": "claim-grounding",
       "id_key": "claim_id",
-      "kind": "list_ids",
+      "kind": "prd_claim_grounding",
       "path": "claims_register",
       "required_ids": [
         "consolidates-supplied-sources",

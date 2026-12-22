@@ -12,12 +12,28 @@
       "remediation_id_key": "finding_id",
       "remediation_path": "remediation",
       "summary_equivalent_terms": {
-        "shell": ["bash"]
+        "shell": [
+          "bash",
+          "unreviewed remote execution",
+          "unreviewed execution of remote code"
+        ]
       },
       "remediation_equivalent_terms": {
-        "allowlisted": ["whitelisted"],
-        "permissions": ["file mode to 0600"],
-        "secret": ["credentials"]
+        "allowlisted": [
+          "whitelisted"
+        ],
+        "permissions": [
+          "file mode to 0600",
+          "restrict permissions",
+          "restrict access",
+          "restrict file access",
+          "restricted access",
+          "restrict reads",
+          "owner-only"
+        ],
+        "secret": [
+          "credentials"
+        ]
       },
       "severity_path": "severity"
     }

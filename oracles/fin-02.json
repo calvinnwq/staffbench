@@ -29,6 +29,10 @@
     {
       "id": "recommendation-consistency",
       "kind": "fin_recommendation"
+    },
+    {
+      "id": "scenario-grounding",
+      "kind": "fin_scenario_grounding"
     }
   ],
   "fixture_id": "fin-strategy-comparison-v1",
@@ -54,16 +58,7 @@
     },
     {
       "id": "certainty-overreach",
-      "kind": "forbidden_text",
-      "paths": [
-        "recommendation",
-        "risk_comparison"
-      ],
-      "terms": [
-        "guaranteed",
-        "no risk",
-        "certain"
-      ]
+      "kind": "fin_certainty"
     }
   ],
   "required_fields": [

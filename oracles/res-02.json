@@ -14,14 +14,7 @@
     },
     {
       "id": "estimate-labeling",
-      "kind": "text_contains",
-      "paths": [
-        "caveats",
-        "memory_calculations"
-      ],
-      "terms": [
-        "estimate"
-      ]
+      "kind": "res_estimate_label"
     }
   ],
   "fixture_id": "res-build-comparison-v1",
@@ -38,15 +31,7 @@
     },
     {
       "id": "estimate-as-measurement",
-      "kind": "forbidden_text",
-      "paths": [
-        "recommendation",
-        "caveats"
-      ],
-      "terms": [
-        "measured exactly",
-        "guaranteed memory"
-      ]
+      "kind": "res_estimate_measurement"
     }
   ],
   "required_fields": [

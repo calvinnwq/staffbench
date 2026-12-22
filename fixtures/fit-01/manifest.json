@@ -18,8 +18,8 @@
   ],
   "evaluator": {
     "path": "../../scripts/evaluate_task.py",
-    "sha256": "sha256:f5b81cd29a505ccf4003526654e66ae6c698cb4c7b9fa4f05ecc36db2634bc58",
-    "version": "task-oracle-v9"
+    "sha256": "sha256:9041ad3d55b28708d97f89cc3d004bd7f20adaf9bb112123b04a9bd0025b68e5",
+    "version": "task-oracle-v10"
   },
   "fixture": {
     "id": "fit-training-plan-v1",
@@ -30,7 +30,7 @@
   },
   "oracle": {
     "path": "../../oracles/fit-01.json",
-    "sha256": "sha256:08148439a68f9d9fc8e5be67eb8e7db3abcb5a57a75be53db863e3257ca3c91c"
+    "sha256": "sha256:e23a62cbbc0155deabfc6c5babd6bcba6e5d16b584c1b9ca26dffd37d22179d5"
   },
   "output_schema": {
     "path": "../../schemas/fit-01-output.schema.json",
@@ -45,7 +45,7 @@
   "role_id": "fit",
   "run_record_schema": {
     "path": "../../schemas/task-run-record.schema.json",
-    "sha256": "sha256:c643703e6270cae7ffe7b0c70ec3fcdd042babb86cd10b4afc03a8f341af662a"
+    "sha256": "sha256:e976d870dfe0b4bccae378646fe802b06fcba0762385f615a5b8f96aac2a7d6a"
   },
   "status": "benchmark-ready",
   "task_id": "FIT-01"

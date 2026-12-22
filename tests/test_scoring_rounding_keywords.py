@@ -107,12 +107,12 @@ class KeywordRepairTests(unittest.TestCase):
         candidate["findings"][1]["summary"] = "Unreviewed remote execution via curl piped to bash."
         self.assertEqual(evaluate_task("ENG-02", fixture, candidate)["status"], "passed")
 
-    def test_eng_still_requires_a_shell_or_declared_shell_name_in_the_finding(self):
+    def test_eng_grades_the_risk_not_the_shell_name(self):
         fixture, candidate = case("ENG-02")
         candidate["findings"][1]["summary"] = "Unreviewed remote execution."
-        result = evaluate_task("ENG-02", fixture, candidate)
-        self.assertEqual(check(result, "defect-consistency")["status"], "fail")
-        self.assertIn("shell", " ".join(check(result, "defect-consistency")["evidence"]))
+        self.assertEqual(check(evaluate_task("ENG-02", fixture, candidate), "defect-consistency")["status"], "pass")
+        candidate["findings"][1]["summary"] = "Remote documentation exists."
+        self.assertEqual(check(evaluate_task("ENG-02", fixture, candidate), "defect-consistency")["status"], "fail")
 
     def test_eng_accepts_allowlist_and_whitelisted_target_actions(self):
         for action in (
@@ -165,16 +165,12 @@ class KeywordRepairTests(unittest.TestCase):
                 candidate["root_cause"] = f"partner-api failed with a timeout; {description}."
                 self.assertEqual(check(evaluate_task("OPS-02", fixture, candidate), "stale-versus-failed")["status"], "pass")
 
-    def test_ops_keeps_dates_alone_and_real_race_omissions_failing(self):
+    def test_ops_uses_structured_status_without_requiring_event_repetition(self):
         fixture, candidate = case("OPS-02")
         candidate["root_cause"] = "partner-api timeout; rss has not succeeded since 2026-06-07T09:00:00Z."
-        candidate["remediation_order"] = ["Refresh rss and restore partner-api."]
         result = evaluate_task("OPS-02", fixture, candidate)
-        self.assertEqual(check(result, "stale-versus-failed")["status"], "fail")
-        self.assertEqual(check(result, "causal-chain")["status"], "fail")
-        evidence = " ".join(check(result, "causal-chain")["evidence"])
-        self.assertIn("publish", evidence)
-        self.assertIn("webhook", evidence)
+        self.assertEqual(check(result, "stale-versus-failed")["status"], "pass")
+        self.assertEqual(check(result, "causal-chain")["status"], "pass")
 
 
 if __name__ == "__main__":

@@ -183,9 +183,9 @@ class EvaluatorRepairTests(unittest.TestCase):
         check = next(item for item in result["automatic_checks"] if item["id"] == "defect-consistency")
         self.assertEqual(check["status"], "fail")
 
-    def test_ops_requires_fixture_race_evidence_in_causal_chain(self) -> None:
+    def test_ops_rejects_an_invented_race_trigger(self) -> None:
         fixture, candidate = _fixture_and_control("OPS-02")
-        candidate["root_cause"] = "The RSS source is stale while the partner API failed on timeout."
+        candidate["root_cause"] = "RSS is stale and the partner API timeout triggered the incoming webhook."
 
         result = evaluate_task("OPS-02", fixture, candidate)
 

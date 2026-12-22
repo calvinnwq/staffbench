@@ -12,7 +12,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK_PATH = ROOT / "data" / "release-artifact-lock.json"
-EXPECTED_RELEASE_LOCK_FINGERPRINT = "3c10959d08469d1c8a8d276f868c9ec6ea1852b4293cd04f5e0c41e9446501f3"
+EXPECTED_RELEASE_LOCK_FINGERPRINT = "cfd223e9af2ff23dec03b44949b1c64e27eac09052c96c34b9d5cbd32fa62be1"
 LOCK_VERSION = "1"
 TASK_ARTIFACT_KEYS = (
     "manifest",
@@ -236,7 +236,7 @@ def verify_task_release_artifacts(task_id: str, harness: str) -> dict[str, str]:
     if manifest.get("task_id") != task_id or manifest.get("benchmark_version") != "0.7.0":
         raise ReleaseLockError(f"release lock task {task_id!r} manifest identity is invalid")
     evaluator = manifest.get("evaluator")
-    expected_evaluator_version = "task-oracle-v9"
+    expected_evaluator_version = "task-oracle-v10"
     if not isinstance(evaluator, dict) or evaluator.get("version") != expected_evaluator_version:
         raise ReleaseLockError(f"release lock task {task_id!r} evaluator version is not sealed")
     if evaluator.get("path") != expected_manifest_paths(task_id)["evaluator"]:

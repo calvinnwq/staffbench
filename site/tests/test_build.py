@@ -195,7 +195,7 @@ class AllResults(BuildCase):
         self.assertEqual([int(rank) for rank in re.findall(r'<td class="num bd-rank">(\d+)</td>', sections["standings"])],
                          list(range(1, 26)))
         names = [name for row in standings for name in re.findall(r'<b>([^<]+)</b>', row)[:1]]
-        self.assertEqual(names[:5], ["Claude Opus 5.6"] * 3 + ["Gemini 4 Neon", "GPT-6.3 Astra"])
+        self.assertEqual(names[:5], ["Claude Fable 5.2"] + ["Claude Opus 5.6"] * 3 + ["Claude Sonnet 5.5"])
         gemini = standings[names.index("Gemini 4 Neon")]
         solar = standings[names.index("Solar Mini 4.5")]
         beam = standings[names.index("Beam 1.0 501B")]
@@ -216,7 +216,7 @@ class AllResults(BuildCase):
         self.assertEqual(table.count('<th scope="row">'), 25)
         self.assertEqual(table.count('Report 02</a>'), 12)
         self.assertEqual(table.count('Report 03</a>'), 13)
-        self.assertEqual(table.count('task-oracle-v9'), 25)
+        self.assertEqual(table.count('task-oracle-v10'), 25)
         self.assertEqual(table.count('<td>16 Dec 2026</td>'), 2)
         self.assertIn('<th scope="row">Solar Mini4<', table)
         self.assertIn('<th scope="row">Solar Mini 4.5<', table)

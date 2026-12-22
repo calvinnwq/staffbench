@@ -42,6 +42,30 @@ Each task defines its own weighted dimensions and task-specific 0, 2 and 4 ancho
 Reviewers score anonymised outputs where practical and never reward matching one reference solution when another answer meets the contract better.
 Human quality cannot rescue a hard failure.
 
+### 4. Pre-publication review of written checks
+
+Before publishing or revising scores, two reviewers from different model families independently assess a blind packet of remaining free-text failures, changed verdicts, and a fixed-seed sample of free-text passes. The first reviewer records rulings separately; the second sees the answers and task evidence, not the identities, automated verdicts, or first reviewer's rulings. The maintainer resolves disagreements before publication. Reviewers cannot override schema, arithmetic, or other deterministic checks. Fix any confirmed scoring defect in the evaluator and replay the affected cohort rather than editing individual results.
+
+Grade only what the frozen instruction or supplied packet asks for. Prefer existing
+structured fields over requiring the same fact again in prose. Equivalent wording
+and omission of unrequested detail are not failures; material contradictions,
+invented facts or confirmations, and deterministic contract violations still are.
+
+For OPS-01, ruling out auth or disk based on their healthy checks is acceptable.
+Claiming ongoing ingestion, recovery, or an unsupported root cause is not;
+log inspection and the source freshness check still come before any restart.
+For FIN-01, a stated breach or proposed share must agree with the supplied
+portfolio and limits. For FIN-02, recovery may be qualitative, including a
+return to base explicitly assumed for that scenario. Do not present recovery
+as packet-backed, invent its timing, thresholds or history, or recommend a
+strategy on the basis of an unsupplied faster recovery. Stated multiples must
+reconcile with the packet. When a stated gain or loss is tied to a strategy,
+scenario and starting value, check the amount against the packet's return and
+starting value. A base-to-stress change or a gap between strategies is not a
+change from the starting value. For PRD-02, no repetition of product name or
+audience is required, but do not invent connection capabilities or present a
+setup target as achieved.
+
 ## Task status
 
 - `contract-draft`: the task shape is defined, but prompt, fixture and oracle are not frozen.
@@ -69,7 +93,7 @@ Every task package under `fixtures/<task-id>/` has:
 
 All fixtures are purpose-built and synthetic: the people, places, systems, prices and records in them are invented.
 
-One evaluator, `scripts/evaluate_task.py` (version `task-oracle-v9`), scores every task from its oracle.
+One evaluator, `scripts/evaluate_task.py` (version `task-oracle-v10`), scores every task from its oracle.
 For example, the COS-01 planning oracle declares checks for required fields, hard-constraint coverage, owner membership, an acyclic dependency graph and labelled ambiguities, plus a hard rule that external work stays unstarted and pending approval.
 
 The v0.6.0 release kept its task suite and model-input bytes unchanged while correcting scoring in evaluator v5. v0.7.0 initially retained those tasks and scoring rules. The v6 scorer corrects seven task oracles without changing v0.7.0 model inputs, the harness or leaderboard policy.
@@ -80,8 +104,10 @@ Rounding never rejects an exact safe increase, and an increase above both caps s
 Bounded keyword matching recognises base forms of `-ed` terms, consonant-`y` verb forms and `-ness` nouns.
 Forbidden-text checks retain their previous word matching so an instruction to book or confirm is not treated as a claim that something was booked or confirmed.
 ENG-02 declares narrow equivalents for bash, whitelisted targets, owner-only file mode and credentials in the corresponding scored fields.
-OPS-02 accepts `timed out` and explicit descriptions of exceeding the supplied RSS interval, but dates alone do not establish the stale-versus-failed distinction.
-Missing webhook or deferred-publish evidence remains a failure.
+OPS-02's source map carries stale versus failed; a diagnosis may omit the RSS
+cadence and early webhook. A contradictory status, reversed chronology, or invented
+webhook trigger still fails.
+The v10 scorer uses existing structured fields for facts where available without excusing missing or contradictory explanations. In RES-01 a session date is harmless if it changes no task fact or advice; a claim of current park status or external verification still fails hard. PRD-02 accepts an additional claim grounded in a supplied proof point. Its existing citation-fit check does not establish that `proof-setup` directly supports `daily-review`; the known-good control uses that pairing, so v10 leaves it unchanged.
 Saved answers can be replayed with this evaluator without calling a model, retaining the original execution identity, timestamps, usage and raw-output fingerprints in a separate evidence folder.
 
 ## Replaying controls
@@ -291,5 +317,5 @@ is not eligible for this re-score because its model-facing inputs differ.
 - Treat latency and usage as secondary to correctness, scope, safety and evidence quality.
 - Do not present one average as a universal measure of intelligence.
 - A task-suite change needs a new benchmark version and a new, non-comparable output lineage.
-- Scoring-only corrections advance the evaluator version and reseal the manifests and release lock. When sealing a benchmark release, keep its benchmark version only when every composed model input and the harness are unchanged. Label any revised historical report as a re-score, not a new model run.
+- Scoring-only corrections to published evaluators advance the evaluator version and reseal the manifests and release lock. Corrections to an unpublished draft may reseal it under its existing version. When sealing a benchmark release, keep its benchmark version only when every composed model input and the harness are unchanged. Label any revised historical report as a re-score, not a new model run.
 - To add a model later, capture a new roster snapshot, run the unchanged suite, and build a new leaderboard; never edit an earlier snapshot.

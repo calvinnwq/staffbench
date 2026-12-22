@@ -12,7 +12,12 @@
         "remote teams",
         "async",
         "daily brief"
-      ]
+      ],
+      "equivalent_terms": {
+        "async": [
+          "asynchronous"
+        ]
+      }
     },
     {
       "id": "priority-consistency",
@@ -51,10 +56,9 @@
   "fixture_version": "1.0.0",
   "hard_rules": [
     {
+      "check_id": "contradiction-scan",
       "id": "scope-inflation",
-      "kind": "list_count_max",
-      "maximum": 4,
-      "path": "must_have"
+      "kind": "check_ref"
     },
     {
       "id": "audience-drift",
