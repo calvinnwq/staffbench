@@ -66,11 +66,12 @@ class OpsControls(unittest.TestCase):
 class CosControls(unittest.TestCase):
     def test_supplemental_question_does_not_replace_fixture_ambiguities(self):
         fixture, answer = control("COS-01")
-        answer["open_questions"].append(dict(answer["open_questions"][0], id="reviewer-availability"))
+        answer["open_questions"].append({"id": "reviewer-availability", "question": "Is the reviewer available?",
+                                         "status": "unresolved", "next_action": "Ask the reviewer."})
         self.assertEqual(check(evaluate_task("COS-01", fixture, answer), "assumption-labeling"), "pass")
-        answer["open_questions"].pop(0)
+        deadline = answer["open_questions"].pop(0)
         self.assertEqual(check(evaluate_task("COS-01", fixture, answer), "assumption-labeling"), "fail")
-        answer["open_questions"].insert(0, dict(answer["open_questions"][0], id="deadline-zone"))
+        answer["open_questions"].insert(0, deadline)
         answer["decisions"][0]["ambiguity_refs"] = ["reviewer-availability"]
         self.assertEqual(check(evaluate_task("COS-01", fixture, answer), "assumption-labeling"), "fail")
 
