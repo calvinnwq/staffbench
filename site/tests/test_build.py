@@ -189,7 +189,7 @@ class AllResults(BuildCase):
         self.assertTrue(re.search(r'<h1>[^<]*<em>[^<]+</em>[^<]*</h1>', page), "missing emphasized report headline")
         self.assertIn("One ranking for results on the same questions and scorer.", page)
         sections = dict(re.findall(r'<section id="([^"]+)" class="sec">(.*?)</section>', page, re.S))
-        self.assertEqual(list(sections), ["standings", "roles", "table", "method"])
+        self.assertEqual(list(sections), ["standings", "speed-cost", "roles", "table", "method"])
         standings = re.findall(r'<li class="fr">(.*?)</li>', sections["standings"], re.S)
         self.assertEqual(len(standings), 25)
         self.assertEqual([int(rank) for rank in re.findall(r'<span class="fr-rank">(\d+)</span>', sections["standings"])],

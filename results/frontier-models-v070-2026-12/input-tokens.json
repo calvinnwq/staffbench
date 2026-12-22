@@ -1,0 +1,83 @@
+{
+  "input_snapshot_id": "frontier-models-v070-2026-12-all-settings",
+  "models": [
+    {
+      "mean_input_tokens": 1920.277778,
+      "model_id": "claude-fable-5-2[1m]",
+      "reasoning": "high",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1930.679245,
+      "model_id": "claude-fable-5-2[1m]",
+      "reasoning": "medium",
+      "runs": 53
+    },
+    {
+      "mean_input_tokens": 1920.277778,
+      "model_id": "claude-opus-5-5[1m]",
+      "reasoning": "high",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1920.277778,
+      "model_id": "claude-opus-5-5[1m]",
+      "reasoning": "xhigh",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1964.277778,
+      "model_id": "claude-opus-5-6[1m]",
+      "reasoning": "high",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1964.277778,
+      "model_id": "claude-opus-5-6[1m]",
+      "reasoning": "medium",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1964.277778,
+      "model_id": "claude-opus-5-6[1m]",
+      "reasoning": "xhigh",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1924.277778,
+      "model_id": "claude-sonnet-5-5[1m]",
+      "reasoning": "high",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1255.611111,
+      "model_id": "google/gemini-4-neon",
+      "reasoning": "high",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1013.888889,
+      "model_id": "gpt-6.2-sol",
+      "reasoning": "high",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1013.888889,
+      "model_id": "gpt-6.2-sol",
+      "reasoning": "xhigh",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1013.888889,
+      "model_id": "gpt-6.3-astra",
+      "reasoning": "high",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1013.888889,
+      "model_id": "gpt-6.3-astra",
+      "reasoning": "medium",
+      "runs": 54
+    }
+  ]
+}

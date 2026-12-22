@@ -50,9 +50,9 @@ def _cells(model: dict, task_ids: list[str]) -> list[tuple[str, int, int]]:
     return [(t, by_task[t]["comparable_full_contract_pass_runs"], by_task[t]["comparable_runs"]) for t in task_ids]
 
 
-def frontier(models: list[dict]) -> list[dict]:
-    """Models that no faster model beats on pass rate, fastest first."""
-    timed = sorted((m for m in models if m["latency_s"] is not None), key=lambda m: m["latency_s"])
+def frontier(models: list[dict], key: str = "latency_s") -> list[dict]:
+    """Models that nothing lower on `key` (by default, nothing faster) matches or beats on pass rate."""
+    timed = sorted((m for m in models if m[key] is not None), key=lambda m: (m[key], -m["rate"]))
     front, best = [], -1.0
     for m in timed:
         if m["rate"] > best:

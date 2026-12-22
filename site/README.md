@@ -8,7 +8,7 @@ python3 -S site/build.py --out dist [--ledger PATH] [--reports-dir reports] \
   [--results-override SLUG=PATH ...] [--base-url https://example.org/staffbench]
 ```
 
-- Inputs: `data/task-ledger.json`, every `reports/<slug>/report.json`, and `results/<slug>/leaderboard.json` when present.
+- Inputs: `data/task-ledger.json`, every `reports/<slug>/report.json`, and `results/<slug>/leaderboard.json` when present. The all-results page also reads `results/<slug>/input-tokens.json` and `results/list-prices.json`.
 - Output: `index.html`, `roles/index.html`, `reports/<slug>/index.html` and `404.html`.
 - A report without results renders a "Results pending" page.
 - When results carry `preview_notice`, every page shows it as a draft banner.

@@ -4,8 +4,9 @@ from __future__ import annotations
 import math
 from collections import Counter
 
-from charts import E, not_free_tag, pct, standings_chart, standings_row
-from stats import reasoning_label
+from charts import E, not_free_tag, pct, standings_chart, standings_row, tradeoff
+from efficiency import dollars, measure
+from stats import frontier, reasoning_label
 
 GROUPS = {
     "nous-portal-free-models-v060-2026-10": "Nous Portal",
@@ -13,7 +14,8 @@ GROUPS = {
 }
 
 
-def collect(reports: list[dict], roles: list[dict], catalog: dict) -> tuple[list[dict], list[str]]:
+def collect(reports: list[dict], roles: list[dict], catalog: dict,
+            prices: dict | None = None) -> tuple[list[dict], list[str]]:
     rows, excluded = [], []
     for report in reports:
         board = report.get("public_board")
@@ -52,7 +54,8 @@ def collect(reports: list[dict], roles: list[dict], catalog: dict) -> tuple[list
                              number=report["number"], source=source, evaluator=evaluator,
                              version=f'v{board["benchmark_version"]}',
                              rate=metrics.get("full_contract_pass_rate"), hard=metrics.get("hard_failure_rate"),
-                             status_tag=not_free_tag(name, report.get("not_free_as_of", {})), counts=counts))
+                             status_tag=not_free_tag(name, report.get("not_free_as_of", {})), counts=counts,
+                             **measure(model, report.get("input_tokens"), prices)))
     # Keep settings separate and order identical scores deterministically.
     rows.sort(key=lambda m: (-m["rate"] if m["rate"] is not None else math.inf,
                              m["hard"] if m["hard"] is not None else math.inf,
@@ -62,13 +65,70 @@ def collect(reports: list[dict], roles: list[dict], catalog: dict) -> tuple[list
     return rows, excluded
 
 
+def _seconds(m: dict) -> str:
+    return "&mdash;" if m["seconds"] is None else f'{m["seconds"]:.1f}s'
+
+
+def _whole(value: float | None) -> str:
+    return "&mdash;" if value is None else f"{value:,.0f}"
+
+
+def _cost(m: dict, key: str) -> str:
+    if m[key] is not None:
+        return dollars(m[key])
+    return "&mdash;" if m["priced"] else "no list price"
+
+
+def speed_and_cost(m: dict) -> str:
+    """The per-row summary; parts with no published data are left out."""
+    parts = []
+    if m["seconds"] is not None:
+        parts.append(f"{_seconds(m)} per task")
+    if m["tok_s"] is not None:
+        parts.append(f'{_whole(m["tok_s"])} tok/s')
+    if m["cost"] is not None:
+        parts.append(f'{dollars(m["cost"])} per task')
+    elif not m["priced"]:
+        parts.append("no list price")
+    # Wrap between the measures, never inside one.
+    return f'<span class="fr-eff">{" &middot; ".join(p.replace(" ", "&nbsp;") for p in parts)}</span>' if parts else ""
+
+
+def tradeoffs(rows: list[dict], checked_on: str) -> str:
+    """Score against time, then score against estimated cost, where the data exists."""
+    def keys(on: str, off: str) -> str:
+        return (f'<span class="key"><i class="k-on"></i>{on}</span>'
+                f'<span class="key"><i class="k-off"></i>{off}</span>\n    ')
+
+    figures = []
+    timed = [m for m in rows if m["rate"] is not None and m["seconds"] is not None]
+    if timed:
+        figures.append(tradeoff(timed, frontier(timed, "seconds"), "seconds", slug="time",
+            title="Score against time", axis="median time per task (log scale) \u2192 slower",
+            tick=lambda t: f"{t:g}s", detail=lambda m: f'{m["seconds"]:.1f}s median per task',
+            caption=keys("best score at that speed", "matched or beaten by a faster setting")
+            + "The score axis does not start at zero."))
+    priced = [m for m in rows if m["rate"] is not None and m["cost"] is not None]
+    if priced:
+        missing = sum(not m["priced"] for m in rows)
+        left_out = f" Settings with no list price are not shown: {missing}." if missing else ""
+        figures.append(tradeoff(priced, frontier(priced, "cost"), "cost", slug="cost",
+            title="Score against estimated cost",
+            axis="estimated US dollars per task (log scale) \u2192 more expensive",
+            tick=lambda t: f"${t:g}", detail=lambda m: f'{dollars(m["cost"])} per task at list price',
+            caption=keys("best score at that cost", "matched or beaten by a cheaper setting")
+            + f"List prices checked {E(checked_on)}, not what these runs were charged.{left_out}"))
+    return f'<div class="tradeoffs">{"".join(figures)}</div>' if figures else ""
+
+
 def standings(rows: list[dict]) -> str:
     chart_rows = []
     for m in rows:
         group_class = ' tag-portal' if m["group"] == "Nous Portal" else ''
         name = (f'<b>{E(m["name"])}</b>{m["status_tag"]}<span class="fr-meta">'
                 f'<span class="tag{group_class}">{E(m["group"])}</span> '
-                f'{E(m["effort"])} &middot; {E(m["run_date"])} &middot; {m["source"]}</span>')
+                f'{E(m["effort"])} &middot; {E(m["run_date"])} &middot; {m["source"]}</span>'
+                f'{speed_and_cost(m)}')
         mark = f'<span class="fr-bar" style="width:{pct(m["rate"], 2)}"></span>' if m["rate"] is not None else ""
         rate = pct(m["rate"]) if m["rate"] is not None else "&mdash;"
         hard = pct(m["hard"]) if m["hard"] is not None else "&mdash;"
@@ -90,8 +150,10 @@ def role_rows(rows: list[dict], roles: list[dict]) -> dict:
 
 
 def table_data(rows: list[dict], roles: list[dict]) -> tuple[str, str]:
-    headers = ("Model", "Rank", "Pass rate", "Hard failures", "Requested effort", "Run date", "Benchmark", "Source", "Scoring")
-    head = "".join(f'<th scope="col">{text}</th>' for text in headers)
+    headers = ("Model", "Rank", "Pass rate", "Hard failures")
+    measures = ("Median time", "Tok/s", "Input tokens", "Output tokens", "Est. cost per task", "Est. cost per pass")
+    context = ("Requested effort", "Run date", "Benchmark", "Source", "Scoring")
+    head = "".join(f'<th scope="col">{text}</th>' for text in headers + measures + context)
     head += "".join(f'<th scope="col" class="num" aria-label="{E(role["name"])}">'
                     f'<abbr title="{E(role["name"])}">{E(role["code"])}</abbr></th>' for role in roles)
     body = []
@@ -104,6 +166,9 @@ def table_data(rows: list[dict], roles: list[dict]) -> tuple[str, str]:
                     f'{m["status_tag"]}</th>'
                     + f'<td class="num">{m["rank"] or "&mdash;"}</td>'
                     + "".join(f'<td class="num">{score}</td>' for score in scores)
+                    + "".join(f'<td class="num">{value}</td>' for value in (
+                        _seconds(m), _whole(m["tok_s"]), _whole(m["input_tokens"]), _whole(m["output_tokens"]),
+                        _cost(m, "cost"), _cost(m, "pass_cost")))
                     + f'<td>{effort}</td><td>{E(m["run_date"])}</td><td>{E(m["version"])}</td>'
                     + f'<td>{m["source"]}</td><td>{E(m["evaluator"])}</td>'
                     + "".join(f'<td class="num">{count}</td>' for count in counts) + '</tr>')
