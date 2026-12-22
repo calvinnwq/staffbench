@@ -84,6 +84,13 @@ To attest another seal, verify the release's stored artifact digests and compare
 
 The page uses the report layout: standings, role cards, an Every number table, and method and notes. Standings and the table rank saved full-pass rate descending, then hard-failure rate ascending; identical scores sort by report number, model display name and requested setting. Each row shows the model, requested effort, run date and source report. The table also carries the benchmark version, scorer and per-role passes over **comparable** attempts. This is an observed ranking, not a statistical ranking band or a controlled comparison of reasoning settings.
 
+Speed and cost are shown but never ranked.
+Median time and output tokens come from the leaderboard, and effective tok/s is total output tokens over total time for comparable runs.
+Average input tokens come from `results/<slug>/input-tokens.json`, and prices from `results/list-prices.json`.
+
+- Regenerate `input-tokens.json` whenever a report gains or drops settings or runs: `python3 -S scripts/publish_input_tokens.py --slug <slug> --input <private leaderboard-input.json> --root <evidence root>`. It refuses saved records that are not exactly the published runs, and the site build refuses a file that does not cover exactly the published settings.
+- `list-prices.json` holds undiscounted US dollar prices per million tokens keyed by model ID, with one `source`, `url` and `checked_on` date. Add every ranked model. Use `null` only after checking that no paid listing exists; the page then says "no list price". Re-check all entries together when changing `checked_on`.
+
 ## Model input contract
 
 `prompt-plus-fixture-plus-schema-v2` concatenates the frozen prompt bytes, the

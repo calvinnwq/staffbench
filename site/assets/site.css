@@ -106,6 +106,7 @@ figcaption,.legend-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 1
 .forest-observed .fr-track:not(.axis){height:8px;background:var(--c0);border-radius:4px}
 .fr-bar{display:block;height:100%;background:var(--sig);border-radius:inherit}
 .fr-meta{flex-basis:100%;font:500 12px/1.5 var(--sans);color:var(--ink-2)}
+.fr-eff{flex-basis:100%;font:400 12px/1.5 var(--mono);color:var(--ink-2)}
 .fr-meta .tag{display:inline-block;color:var(--sig-ink);background:var(--sig-wash);margin-right:4px}
 .fr-meta .tag-portal{color:var(--cool);background:var(--cool-wash)}
 
@@ -167,6 +168,8 @@ figcaption,.legend-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 1
 .scatter .off circle{fill:var(--card);stroke:var(--ink-2);stroke-width:2}
 .scatter .lb{font:600 12.5px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
 .scatter .off .lb{font-weight:500;fill:var(--ink-2)}
+.tradeoffs{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.tradeoffs h3{margin-bottom:12px}
 .k-on{width:12px;height:12px;border-radius:50%;background:var(--sig)}
 .k-off{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink-2)}
 .k-wh{width:2px;height:14px;background:var(--ink-2);opacity:.35}
@@ -198,10 +201,11 @@ figcaption,.legend-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 1
 .tbl .num{font-family:var(--mono);font-size:13px;text-align:right}
 .tbl thead th:nth-child(1),.tbl thead th:nth-child(n+3):not(:nth-child(5)):not(:nth-child(6)){text-align:right}
 .tbl tbody tr:hover{background:var(--paper-2)}
-.comparison-table{min-width:1080px;font-size:13px}
+.comparison-table{min-width:1560px;font-size:13px}
 .comparison-table th,.comparison-table td{padding:9px 7px}
 .comparison-table thead th:nth-child(n){text-align:left}
-.comparison-table thead th:nth-child(-n+4):not(:first-child),.comparison-table thead th.num{text-align:right}
+.comparison-table thead th:nth-child(-n+10):not(:first-child),.comparison-table thead th.num{text-align:right}
+.tbl.comparison-table thead th:nth-child(n+11):not(.num):not(:first-child){text-align:left}
 .comparison-table th:first-child{position:sticky;left:0;z-index:1;background:var(--paper);min-width:130px;white-space:normal;border-right:1px solid var(--rule)}
 .comparison-table tr:hover th:first-child{background:var(--paper-2)}
 .comparison-setting{display:none}

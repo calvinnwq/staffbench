@@ -1,0 +1,78 @@
+{
+  "source": "Nous Portal model catalogue",
+  "url": "https://inference-api.nousresearch.com/v1/models",
+  "checked_on": "2026-12-22",
+  "models": {
+    "claude-fable-5-2[1m]": {
+      "listing": "anthropic/claude-fable-5.2",
+      "input_usd_per_million": 8.0,
+      "output_usd_per_million": 40.0
+    },
+    "claude-opus-5-5[1m]": {
+      "listing": "anthropic/claude-opus-5.5",
+      "input_usd_per_million": 4.0,
+      "output_usd_per_million": 20.0
+    },
+    "claude-opus-5-6[1m]": {
+      "listing": "anthropic/claude-opus-5.6",
+      "input_usd_per_million": 4.0,
+      "output_usd_per_million": 20.0
+    },
+    "claude-sonnet-5-5[1m]": {
+      "listing": "anthropic/claude-sonnet-5.5",
+      "input_usd_per_million": 2.0,
+      "output_usd_per_million": 10.0
+    },
+    "google/gemini-4-neon": {
+      "listing": "google/gemini-4-neon",
+      "input_usd_per_million": 3.0,
+      "output_usd_per_million": 15.0
+    },
+    "gpt-6.2-sol": {
+      "listing": "openai/gpt-6.2-sol",
+      "input_usd_per_million": 2.0,
+      "output_usd_per_million": 10.0
+    },
+    "gpt-6.3-astra": {
+      "listing": "openai/gpt-6.3-astra",
+      "input_usd_per_million": 8.0,
+      "output_usd_per_million": 40.0
+    },
+    "meituan/longcat-2.5-preview:free": null,
+    "meituan/longcat-2.5:free": null,
+    "ornith/ornith-1.5-122b:free": {
+      "listing": "ornith/ornith-1.5-122b",
+      "input_usd_per_million": 0.16,
+      "output_usd_per_million": 0.64
+    },
+    "poolside/laguna-s-2.1:free": null,
+    "poolside/laguna-xs-2.1:free": null,
+    "qwen/qwen4-max:free": {
+      "listing": "qwen/qwen4-max",
+      "input_usd_per_million": 1.5,
+      "output_usd_per_million": 4.5
+    },
+    "reflection/beam-1.0-501b-a23b:free": {
+      "listing": "reflection/beam-1.0-501b-a23b",
+      "input_usd_per_million": 0.125,
+      "output_usd_per_million": 0.4
+    },
+    "stealth/crouton-alpha": null,
+    "stepfun/step-3.7-flash:free": {
+      "listing": "stepfun/step-3.7-flash",
+      "input_usd_per_million": 0.2,
+      "output_usd_per_million": 1.15
+    },
+    "tencent/hy4-flash:free": {
+      "listing": "tencent/hy4-flash",
+      "input_usd_per_million": 0.07,
+      "output_usd_per_million": 0.281
+    },
+    "upstage/solar-mini-4-5:free": {
+      "listing": "upstage/solar-mini-4-5",
+      "input_usd_per_million": 0.1,
+      "output_usd_per_million": 0.4
+    },
+    "upstage/solar-mini4:free": null
+  }
+}

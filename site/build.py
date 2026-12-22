@@ -37,6 +37,7 @@ if str(HERE) not in sys.path:
 
 import all_results  # noqa: E402
 import charts  # noqa: E402
+import efficiency  # noqa: E402
 import stats  # noqa: E402
 from charts import E, join_and, not_free_tag, pct, span  # noqa: E402
 
@@ -260,6 +261,22 @@ def attach_results(reports: list[dict], ledger: dict, overrides: dict[str, Path]
         attach_revision(report, board, results_dir)
         if report["slug"] not in overrides:
             report["public_board"] = board
+            tokens = path.with_name("input-tokens.json")
+            if tokens.exists():
+                try:
+                    report["input_tokens"] = efficiency.check_input_tokens(
+                        read_json(tokens, f"input tokens for {report['slug']}"), board)
+                except efficiency.EfficiencyError as exc:
+                    raise BuildError(f"{report['slug']}/{tokens.name}: {exc}") from None
+
+
+def load_prices(path: Path) -> dict | None:
+    if not path.exists():
+        return None
+    try:
+        return efficiency.check_prices(read_json(path, "list prices"))
+    except efficiency.EfficiencyError as exc:
+        raise BuildError(f"{path.name}: {exc}") from None
 
 
 def load_question_catalog(results_dir: Path) -> dict:
@@ -286,7 +303,9 @@ def load_question_catalog(results_dir: Path) -> dict:
 # ---------- page shell ----------
 
 class Site:
-    def __init__(self, ledger: dict, reports: list[dict], css: str, base_url: str | None):
+    def __init__(self, ledger: dict, reports: list[dict], css: str, base_url: str | None,
+                 prices: dict | None = None):
+        self.prices = prices
         self.ledger = ledger
         self.roles = ledger["roles"]
         self.tasks = ledger["task_by_id"]
@@ -644,7 +663,14 @@ class Site:
 
     def all_results_page(self, catalog: dict) -> str:
         root = "../"
-        rows, excluded = all_results.collect(self.reports, self.roles, catalog)
+        rows, excluded = all_results.collect(self.reports, self.roles, catalog, self.prices)
+        checked = date.fromisoformat(self.prices["checked_on"]) if self.prices else None
+        checked_on = f"{checked.day} {MONTHS[checked.month - 1]} {checked.year}" if checked else ""
+        tradeoffs = all_results.tradeoffs(rows, checked_on)
+
+        def number(position: int) -> str:
+            return f"{position + bool(tradeoffs):02d}"
+
         sources = {m["number"]: m["source"] for m in rows}
         scoring = E(rows[0]["evaluator"]) if rows else "No matching published results"
         deck = ("<strong>One ranking for results on the same questions and scorer.</strong> The run conditions "
@@ -653,7 +679,8 @@ class Site:
         scope = (("Published settings", str(len(rows))),
                  ("Source reports", ", ".join(sources[n] for n in sorted(sources)) or "None yet"),
                  ("Scoring", scoring))
-        nav = (("standings", "Standings"), ("roles", "Roles"), ("table", "Every number")) if rows else ()
+        nav = (("standings", "Standings"), *((("speed-cost", "Speed &amp; cost"),) if tradeoffs else ()),
+               ("roles", "Roles"), ("table", "Every number")) if rows else ()
         nav += (("method", "Method &amp; notes"),)
         main = ""
         if rows:
@@ -661,23 +688,40 @@ class Site:
                 "A full pass means the answer passed every automatic check with no serious mistake. "
                 "Ranked by observed full-pass rate, then lower hard-failure rate. Identical scores sort by report, model and effort.",
                 all_results.standings(rows))
+            if tradeoffs:
+                main += self.report_section("speed-cost", "02", "Speed and cost",
+                    "Neither changes the ranking. In both charts, up and left is better, and the line joins the settings "
+                    "that nothing faster, or nothing cheaper, matches or beats on score. "
+                    "Tok/s shows how quickly a model writes, but one that writes less can still finish first.",
+                    tradeoffs)
             cards = self.role_cards(all_results.role_rows(rows, self.roles), root, {}, comparison=True)
-            main += self.report_section("roles", "02", "Role by role",
+            main += self.report_section("roles", number(2), "Role by role",
                 "Each bar shows full passes out of comparable attempts for that role, usually six. "
                 "These are observed results on a small set of tasks, not recommendations for a role.",
                 f'<div class="profs comparison-roles">{cards}</div>')
             head, body = all_results.table_data(rows, self.roles)
-            main += self.report_section("table", "03", "Every number",
+            main += self.report_section("table", number(3), "Every number",
                 "Hard failures are serious mistakes, such as an invented confirmation. Role columns show full "
-                "passes over comparable attempts. Scroll the table to see all columns.",
+                "passes over comparable attempts. Tokens and costs are averages per attempt. Scroll the table to see all columns.",
                 self.results_table(head, body, table_class="tbl comparison-table"))
         prov = [("Questions", "Matching prompts, packets, visible output schemas and tools, verified against the published input fingerprints."),
                 ("Pass rate", "Each task counts equally. Role counts use comparable attempts, excluding infrastructure failures."),
                 ("Requested effort", "The setting sent to the provider, not a measure of how much reasoning it used. See each source report for run conditions, exclusions and scoring revisions."),
                 ("Nous Portal status", "Labels show when an earlier report checked the free list, not removal dates or current availability.")]
+        if tradeoffs:
+            prov.append(("Speed", "Median time is the middle time to finish one task. Tok/s is all output tokens the provider "
+                         "reported divided by all time. Both include test-setup startup and network time, so tok/s is lower than "
+                         "a provider&rsquo;s own speed figure. Settings ran on different dates and routes, and providers count "
+                         "tokens differently."))
+        if any(m["cost"] is not None for m in rows):
+            prov.append(("Estimated cost", "Average input and output tokens at the undiscounted prices in the "
+                         f'<a href="{E(self.prices["url"])}">{E(self.prices["source"])}</a> on {checked_on}, with no cache '
+                         "discounts. It is not what the runs were charged: many used a subscription or a free listing. Cost per "
+                         "pass is cost per task divided by the pass rate. &ldquo;No list price&rdquo; means we found no paid "
+                         "listing, not that the model is free."))
         if excluded:
             prov.append(("Not included", f'<ul class="excluded">{"".join(excluded)}</ul>'))
-        main += self.method_section("04" if rows else "01", "Method and notes",
+        main += self.method_section(number(4) if rows else "01", "Method and notes",
                                    "The ranking uses the published scores without pooling attempts across settings or reports.", prov)
         return self.report_layout(title=f"All results &middot; {BRAND}",
                                   description="Combined ranking of published StaffBench results on the same questions and scorer.",
@@ -1045,8 +1089,9 @@ def leak_check(out: Path) -> list[str]:
 
 # ---------- build ----------
 
-def render(ledger: dict, reports: list[dict], base_url: str | None, catalog: dict) -> dict[str, str]:
-    site = Site(ledger, reports, (HERE / "assets" / "site.css").read_text(encoding="utf-8"), base_url)
+def render(ledger: dict, reports: list[dict], base_url: str | None, catalog: dict,
+           prices: dict | None = None) -> dict[str, str]:
+    site = Site(ledger, reports, (HERE / "assets" / "site.css").read_text(encoding="utf-8"), base_url, prices)
     files = {"index.html": site.home(), "roles/index.html": site.roles_page(), "404.html": site.not_found()}
     files["all-results/index.html"] = site.all_results_page(catalog)
     for r in reports:
@@ -1077,8 +1122,8 @@ def build(out: Path, ledger_path: Path, reports_dir: Path, overrides: dict[str, 
     attach_results(reports, ledger, overrides, results_dir)
     catalog = load_question_catalog(results_dir)
     try:
-        files = render(ledger, reports, base_url, catalog)
-    except charts.LayoutError as exc:
+        files = render(ledger, reports, base_url, catalog, load_prices(results_dir / "list-prices.json"))
+    except (charts.LayoutError, efficiency.EfficiencyError) as exc:
         raise BuildError(str(exc)) from None
     out.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=".site-build-", dir=out.parent))

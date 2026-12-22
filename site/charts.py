@@ -226,12 +226,14 @@ def _segment_hits_box(p, q, box, pad: float = 1.0) -> bool:
 
 
 def place_labels(points: list[dict], bounds: tuple[float, float, float, float],
-                 lines: list[tuple[tuple[float, float], tuple[float, float]]] = ()) -> list[dict]:
+                 lines: list[tuple[tuple[float, float], tuple[float, float]]] = (),
+                 unlabelled: list[dict] = ()) -> list[dict]:
     """Choose a label position for every point.
 
     points: dicts with x, y, label and optional whisker (y_top, y_bottom).
     bounds: (x0, y0, x1, y1) that every label box must stay inside.
     lines: segments a label should prefer not to cross (the frontier line).
+    unlabelled: further dots (x, y) that every label must also avoid.
     Hard rules: a label never overlaps another label or any dot and stays inside bounds.
     Soft costs: preferred side, crossing whiskers or lines, distance (far spots get a leader line).
     Several deterministic orders are tried; the cheapest complete layout wins.
@@ -247,7 +249,7 @@ def place_labels(points: list[dict], bounds: tuple[float, float, float, float],
         hard = 0
         if box[0] < bounds[0] or box[1] < bounds[1] or box[2] > bounds[2] or box[3] > bounds[3]:
             hard += 1
-        hard += sum(1 for q in points if _box_hits_circle(box, q["x"], q["y"], DOT_R + GAP))
+        hard += sum(1 for q in [*points, *unlabelled] if _box_hits_circle(box, q["x"], q["y"], DOT_R + GAP))
         hard += sum(1 for other in placed if _boxes_overlap(box, other))
         soft = pref
         for q in points:
@@ -344,14 +346,7 @@ def scatter(s: dict) -> str:
         raise LayoutError(f"scatter labels cannot be placed without overlap: {crowded}")
     for m, p, lb in zip(timed, points, labels):
         x, y = p["x"], p["y"]
-        leader = ""
-        if lb["leader"]:
-            box = lb["box"]
-            nx, ny = min(max(x, box[0]), box[2]), min(max(y, box[1]), box[3])
-            d = math.hypot(nx - x, ny - y)
-            ux, uy = (nx - x) / d, (ny - y) / d
-            leader = (f'<line class="ld" x1="{x + ux * DOT_R:.1f}" y1="{y + uy * DOT_R:.1f}" '
-                      f'x2="{nx - ux * 2:.1f}" y2="{ny - uy * 2:.1f}"/>')
+        leader = _leader(x, y, lb["box"]) if lb["leader"] else ""
         svg.append(f'<g class="pt-g {"on" if m["id"] in on else "off"}"><title>{E(m["name"])}: {pct(m["rate"])} pass rate, '
                    f'{m["latency_s"]:.1f}s median per task</title>'
                    f'<line class="wh" x1="{x:.1f}" x2="{x:.1f}" y1="{p["whisker"][0]:.1f}" y2="{p["whisker"][1]:.1f}"/>'
@@ -364,6 +359,77 @@ def scatter(s: dict) -> str:
     <figcaption id="sc-cap"><span class="key"><i class="k-on"></i>on the frontier</span><span class="key"><i class="k-off"></i>matched or beaten by a faster model</span>
     <span class="key"><i class="k-wh"></i>95% range</span>Time is each model's median per task.</figcaption>
   </figure>'''
+
+
+def tradeoff(rows: list[dict], front: list[dict], key: str, *, slug: str, title: str, axis: str,
+             tick, detail, caption: str) -> str:
+    """Score against one lower-is-better measure, naming only the settings on the frontier.
+
+    A combined page has too many settings to name every dot. Each dot still has a tooltip,
+    and the standings and table on the same page carry every value.
+    """
+    height, top = 416, 40  # room for a label above a 100% dot
+    shown = [m for m in rows if m[key] is not None and m["rate"] is not None]
+    ticks = _doubling_ticks(min(m[key] for m in shown), max(m[key] for m in shown))
+    xmin, xmax = math.log10(ticks[0]), math.log10(ticks[-1])
+    ymin = max(0, math.floor(round(min(m["rate"] for m in shown) * 10, 9)) - 1) / 10
+
+    def sx(value: float) -> float:
+        return PAD_L + (math.log10(value) - xmin) / (xmax - xmin) * (W - PAD_L - PAD_R)
+
+    def sy(rate: float) -> float:
+        return top + (1 - rate) / (1 - ymin) * (height - top - PAD_B)
+
+    def at(m: dict) -> dict:
+        return {"x": sx(m[key]), "y": sy(m["rate"]), "label": f'{m["name"]} · {m["effort"]}'}
+
+    named = [at(m) for m in front]
+    others = [(m, at(m)) for m in shown if not any(m is f for f in front)]
+    path = [(p["x"], p["y"]) for p in named]
+    labels = place_labels(named, (PAD_L + 4, 4, W - 4, height - PAD_B - 2), list(zip(path, path[1:])),
+                          [p for _, p in others])
+    if not all(lb["ok"] for lb in labels):
+        raise LayoutError(f"{slug} chart labels cannot be placed without overlap")
+    svg = [f'<svg viewBox="0 0 {W} {height}" role="img" aria-labelledby="{slug}-t {slug}-d" class="scatter">'
+           f'<title id="{slug}-t">{E(title)}</title><desc id="{slug}-d">Up is better, left is better. '
+           f'On the frontier: {E(join_and([p["label"] for p in named]))}.</desc>']
+    for v in range(round(ymin * 100), 101, 10):
+        y = sy(v / 100)
+        svg.append(f'<line class="g" x1="{PAD_L}" x2="{W - PAD_R}" y1="{y:.1f}" y2="{y:.1f}"/>'
+                   f'<text class="tk" x="{PAD_L - 10}" y="{y + 4:.1f}" text-anchor="end">{v}%</text>')
+    for t in ticks:
+        x = sx(t)
+        svg.append(f'<line class="g" x1="{x:.1f}" x2="{x:.1f}" y1="{top}" y2="{height - PAD_B}"/>'
+                   f'<text class="tk" x="{x:.1f}" y="{height - PAD_B + 22}" text-anchor="middle">{tick(t)}</text>')
+    svg.append(f'<text class="ax" x="{(PAD_L + W - PAD_R) / 2:g}" y="{height - 8}" text-anchor="middle">{E(axis)}</text>'
+               '<polyline class="fr-line" points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in path) + '"/>')
+
+    def dot(m: dict, p: dict, state: str, extra: str = "") -> str:
+        return (f'<g class="pt-g {state}"><title>{E(p["label"])}: {pct(m["rate"])} pass rate, {E(detail(m))}</title>'
+                f'<circle cx="{p["x"]:.1f}" cy="{p["y"]:.1f}" r="7"/>{extra}</g>')
+
+    svg += [dot(m, p, "off") for m, p in others]
+    for m, p, lb in zip(front, named, labels):
+        leader = _leader(p["x"], p["y"], lb["box"]) if lb["leader"] else ""
+        svg.append(dot(m, p, "on", f'{leader}<text class="lb" x="{lb["x"]:.1f}" y="{lb["y"]:.1f}" '
+                                   f'text-anchor="{lb["anchor"]}">{E(p["label"])}</text>'))
+    svg.append(f'<text class="ax" transform="translate(16 {(top + height - PAD_B) / 2:g}) rotate(-90)" '
+               'text-anchor="middle">full pass rate</text></svg>')
+    return f'''
+  <figure class="scatter-fig" aria-labelledby="{slug}-cap">
+    <h3>{E(title)}</h3>
+    <div class="scatter-wrap" role="region" aria-label="{E(title)} chart" tabindex="0">{"".join(svg)}</div>
+    <figcaption id="{slug}-cap">{caption}</figcaption>
+  </figure>'''
+
+
+def _leader(x: float, y: float, box: tuple[float, float, float, float]) -> str:
+    """Line from a dot's edge to the nearest point of its label box."""
+    nx, ny = min(max(x, box[0]), box[2]), min(max(y, box[1]), box[3])
+    d = math.hypot(nx - x, ny - y)
+    ux, uy = (nx - x) / d, (ny - y) / d
+    return (f'<line class="ld" x1="{x + ux * DOT_R:.1f}" y1="{y + uy * DOT_R:.1f}" '
+            f'x2="{nx - ux * 2:.1f}" y2="{ny - uy * 2:.1f}"/>')
 
 
 def join_and(items: list[str]) -> str:

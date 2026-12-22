@@ -1,0 +1,65 @@
+{
+  "input_snapshot_id": "nous-free-report02-v060-20261119",
+  "models": [
+    {
+      "mean_input_tokens": 1791.814815,
+      "model_id": "meituan/longcat-2.5-preview:free",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1786.333333,
+      "model_id": "meituan/longcat-2.5:free",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 2035.444444,
+      "model_id": "ornith/ornith-1.5-122b:free",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1917.0,
+      "model_id": "poolside/laguna-s-2.1:free",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1986.703704,
+      "model_id": "poolside/laguna-xs-2.1:free",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1957.528302,
+      "model_id": "qwen/qwen4-max:free",
+      "runs": 53
+    },
+    {
+      "mean_input_tokens": 1816.277778,
+      "model_id": "reflection/beam-1.0-501b-a23b:free",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1639.888889,
+      "model_id": "stealth/crouton-alpha",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1831.055556,
+      "model_id": "stepfun/step-3.7-flash:free",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1794.833333,
+      "model_id": "tencent/hy4-flash:free",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1809.777778,
+      "model_id": "upstage/solar-mini-4-5:free",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1814.777778,
+      "model_id": "upstage/solar-mini4:free",
+      "runs": 54
+    }
+  ]
+}
