@@ -39,14 +39,13 @@ def not_free_tag(name: str, not_free_as_of: dict[str, str]) -> str:
             f'<span class="tag-date">{E(not_free_as_of[name])}</span></span>')
 
 
-def standings_chart(rows: list[str], ax: float, caption: str, *, observed: bool = False) -> str:
-    steps = range(0, round(ax * 100) + 1, 20 if observed else 10)
+def standings_chart(rows: list[str], ax: float, caption: str) -> str:
+    steps = range(0, round(ax * 100) + 1, 10)
     ticks = "".join(f'<span class="tick" style="left:{t / ax:.2f}%">{t}%</span>' for t in steps)
-    value_head = 'Full pass' if observed else 'Pass<small>95% range</small>'
     return f'''
-  <figure class="forest{' forest-observed' if observed else ''}" aria-labelledby="forest-cap">
+  <figure class="forest" aria-labelledby="forest-cap">
     <div class="fr fr-head" aria-hidden="true"><span class="fr-rank">Rank</span><span class="fr-name">Model</span>
-      <span class="fr-track axis">{ticks}</span><span class="fr-val">{value_head}</span></div>
+      <span class="fr-track axis">{ticks}</span><span class="fr-val">Pass<small>95% range</small></span></div>
     <ol class="fr-list">{"".join(rows)}</ol>
     <figcaption id="forest-cap">{caption}</figcaption>
   </figure>'''
