@@ -1,4 +1,4 @@
-"""Speed and estimated list-price cost for published settings. Reporting only, never ranked."""
+"""Speed and estimated list-price cost for published settings. Neither affects a rank."""
 from __future__ import annotations
 
 import math

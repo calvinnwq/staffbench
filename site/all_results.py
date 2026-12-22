@@ -57,13 +57,21 @@ def collect(reports: list[dict], roles: list[dict], catalog: dict,
                              not_free=report.get("not_free_as_of", {}).get(name),
                              status_tag=not_free_tag(name, report.get("not_free_as_of", {})), counts=counts,
                              **measure(model, report.get("input_tokens"), prices)))
-    # Keep settings separate and order identical scores deterministically.
-    rows.sort(key=lambda m: (-m["rate"] if m["rate"] is not None else math.inf,
-                             m["hard"] if m["hard"] is not None else math.inf,
-                             m["number"], m["name"].casefold(), m["setting"]))
-    for rank, row in enumerate(rows, 1):
-        row["rank"] = rank if row["rate"] is not None else None
+    rank_rows(rows)
     return rows, excluded
+
+
+def rank_rows(rows: list[dict]) -> None:
+    """Order rows in place. Equal scores share a rank; cost only orders rows inside a tie."""
+    def score(m: dict) -> tuple[float, float]:
+        return (-m["rate"] if m["rate"] is not None else math.inf, m["hard"] if m["hard"] is not None else math.inf)
+
+    rows.sort(key=lambda m: (score(m), m["cost"] if m["cost"] is not None else math.inf,
+                             m["number"], m["name"].casefold(), m["setting"]))
+    for position, row in enumerate(rows, 1):
+        previous = rows[position - 2] if position > 1 else None
+        tied = previous is not None and score(previous) == score(row)
+        row["rank"] = None if row["rate"] is None else previous["rank"] if tied else position
 
 
 def _seconds(m: dict) -> str:
