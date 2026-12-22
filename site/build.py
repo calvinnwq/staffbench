@@ -716,11 +716,11 @@ class Site:
         if rows:
             main = self.report_section("standings", "01", "The standings",
                 "A full pass means the answer passed every automatic check with no serious mistake. "
-                "Ranked by observed full-pass rate, then lower hard-failure rate. Identical scores sort by report, model and effort.",
+                "Ranked by observed full-pass rate, then lower hard-failure rate. Settings with equal scores share a rank and are listed cheapest first.",
                 all_results.standings(rows))
             if tradeoffs:
                 main += self.report_section("speed-cost", "02", "Speed and cost",
-                    "Neither changes the ranking. In both charts, up and left is better, and the line joins the settings "
+                    "Neither changes a rank; cost only sets the order within a tie. In both charts, up and left is better, and the line joins the settings "
                     "that nothing faster, or nothing cheaper, matches or beats on score. "
                     "Tok/s shows how quickly a model writes, but one that writes less can still finish first.",
                     tradeoffs)

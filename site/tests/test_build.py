@@ -193,10 +193,10 @@ class AllResults(BuildCase):
         standings = re.findall(r'<tr>(<td.*?)</tr>', sections["standings"], re.S)
         self.assertEqual(len(standings), 30)
         self.assertEqual([int(rank) for rank in re.findall(r'<td class="num bd-rank">(\d+)</td>', sections["standings"])],
-                         list(range(1, 31)))
+                         [1] * 14 + [15, 16, 17, 18, 18, 18, 21, 22, 22, 24, 25, 25, 27, 27, 29, 30])
         names = [name for row in standings for name in re.findall(r'<b>([^<]+)</b>', row)[:1]]
-        self.assertEqual(names[:8], ["Claude Fable 5.2"] + ["Claude Opus 5.6"] * 3 + ["Claude Sonnet 5.5"]
-                         + ["Claude Sonnet 5.6"] * 3)
+        self.assertEqual(names[:5], ["GPT-6.2 Sol"] * 3 + ["Claude Sonnet 5.6", "Claude Sonnet 5.5"])
+        self.assertEqual(names[13], "Claude Fable 5.2")
         gemini = standings[names.index("Gemini 4 Neon")]
         solar = standings[names.index("Solar Mini 4.5")]
         beam = standings[names.index("Beam 1.0 501B")]

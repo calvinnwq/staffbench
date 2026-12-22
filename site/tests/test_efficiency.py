@@ -8,6 +8,7 @@ import unittest
 
 from helpers import SITE, BuildCase, build
 
+import all_results
 import efficiency
 
 ROOT = SITE.parent
@@ -52,6 +53,16 @@ class Measures(unittest.TestCase):
         with self.assertRaises(efficiency.EfficiencyError):
             efficiency.check_prices({"source": "s", "url": "https://example.org", "checked_on": "2026-12-22",
                                      "models": {"m": dict(PRICE, input_usd_per_million=0)}})
+
+
+class Ties(unittest.TestCase):
+    def test_equal_scores_share_a_rank_and_list_cheapest_first(self):
+        rows = [dict(name=name, rate=rate, hard=hard, cost=cost, number=3, setting="high") for name, rate, hard, cost in (
+            ("unscored", None, None, 0.001), ("cheap but worse", 0.9, 0.0, 0.001), ("unpriced", 1.0, 0.0, None),
+            ("dear", 1.0, 0.0, 0.07), ("cheap", 1.0, 0.0, 0.006), ("more hard failures", 0.9, 0.1, 0.0001))]
+        all_results.rank_rows(rows)
+        self.assertEqual([(m["name"], m["rank"]) for m in rows], [
+            ("cheap", 1), ("dear", 1), ("unpriced", 1), ("cheap but worse", 4), ("more hard failures", 5), ("unscored", None)])
 
 
 class PublishedPage(BuildCase):
