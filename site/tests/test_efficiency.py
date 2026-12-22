@@ -62,10 +62,12 @@ class PublishedPage(BuildCase):
     def test_rows_charts_and_table_show_speed_and_cost(self):
         page = self.read(self.build_public(), PAGE)
         sections = dict(re.findall(r'<section id="([^"]+)" class="sec">(.*?)</section>', page, re.S))
-        summaries = re.findall(r'<span class="fr-eff">(.*?)</span>', sections["standings"])
-        self.assertEqual(len(summaries), 25)
-        self.assertEqual(summaries[0], "9.2s&nbsp;per&nbsp;task &middot; 120&nbsp;tok/s &middot; $0.035&nbsp;per&nbsp;task")
-        self.assertEqual(sum("no&nbsp;list&nbsp;price" in text for text in summaries), 6)
+        rows = [re.findall(r'<td class="num[^"]*">(.*?)</td>', row)
+                for row in re.findall(r'<tr>(<td.*?)</tr>', sections["standings"], re.S)]
+        self.assertEqual(len(rows), 25)
+        self.assertEqual(rows[0], ["1", "100.0%", "0.0%", "9.2s", "120", "$0.0347"])
+        self.assertEqual(sum(row[-1] == "&mdash;" for row in rows), 6)
+        self.assertIn("no paid listing was found, not that the model is free", sections["standings"])
         self.assertEqual(sections["speed-cost"].count("<circle"), 25 + 19)
         self.assertIn("Settings with no list price are not shown: 6.", sections["speed-cost"])
         fable = re.search(r'<tr><th scope="row">Claude Fable 5\.2<small[^>]*>high</small>.*?</tr>', sections["table"], re.S)

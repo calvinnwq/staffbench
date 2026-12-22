@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 
-from charts import E, not_free_tag, pct, standings_chart, standings_row, tradeoff
+from charts import E, join_and, not_free_tag, pct, tradeoff
 from efficiency import dollars, measure
 from stats import frontier, reasoning_label
 
@@ -54,6 +54,7 @@ def collect(reports: list[dict], roles: list[dict], catalog: dict,
                              number=report["number"], source=source, evaluator=evaluator,
                              version=f'v{board["benchmark_version"]}',
                              rate=metrics.get("full_contract_pass_rate"), hard=metrics.get("hard_failure_rate"),
+                             not_free=report.get("not_free_as_of", {}).get(name),
                              status_tag=not_free_tag(name, report.get("not_free_as_of", {})), counts=counts,
                              **measure(model, report.get("input_tokens"), prices)))
     # Keep settings separate and order identical scores deterministically.
@@ -77,21 +78,6 @@ def _cost(m: dict, key: str) -> str:
     if m[key] is not None:
         return dollars(m[key])
     return "&mdash;" if m["priced"] else "no list price"
-
-
-def speed_and_cost(m: dict) -> str:
-    """The per-row summary; parts with no published data are left out."""
-    parts = []
-    if m["seconds"] is not None:
-        parts.append(f"{_seconds(m)} per task")
-    if m["tok_s"] is not None:
-        parts.append(f'{_whole(m["tok_s"])} tok/s')
-    if m["cost"] is not None:
-        parts.append(f'{dollars(m["cost"])} per task')
-    elif not m["priced"]:
-        parts.append("no list price")
-    # Wrap between the measures, never inside one.
-    return f'<span class="fr-eff">{" &middot; ".join(p.replace(" ", "&nbsp;") for p in parts)}</span>' if parts else ""
 
 
 def tradeoffs(rows: list[dict], checked_on: str) -> str:
@@ -122,20 +108,40 @@ def tradeoffs(rows: list[dict], checked_on: str) -> str:
 
 
 def standings(rows: list[dict]) -> str:
-    chart_rows = []
+    """One line per setting. Units live in the headings so the numbers line up for comparison."""
+    head = ('<th scope="col" class="num">Rank</th><th scope="col">Model</th>'
+            '<th scope="col" class="num">Full pass</th><td class="bd-bar"></td>'
+            '<th scope="col" class="num bd-x">Hard failures</th><th scope="col" class="num">Median time</th>'
+            '<th scope="col" class="num bd-x">Tok/s</th><th scope="col" class="num">Est. cost per task</th>'
+            '<th scope="col" class="bd-x">Source</th>')
+    body = []
     for m in rows:
-        group_class = ' tag-portal' if m["group"] == "Nous Portal" else ''
-        name = (f'<b>{E(m["name"])}</b>{m["status_tag"]}<span class="fr-meta">'
-                f'<span class="tag{group_class}">{E(m["group"])}</span> '
-                f'{E(m["effort"])} &middot; {E(m["run_date"])} &middot; {m["source"]}</span>'
-                f'{speed_and_cost(m)}')
-        mark = f'<span class="fr-bar" style="width:{pct(m["rate"], 2)}"></span>' if m["rate"] is not None else ""
-        rate = pct(m["rate"]) if m["rate"] is not None else "&mdash;"
-        hard = pct(m["hard"]) if m["hard"] is not None else "&mdash;"
-        chart_rows.append(standings_row(name, mark, f'<b>{rate}</b><small>{hard} hard failures</small>', rank=m["rank"]))
-    return standings_chart(chart_rows, 1.0,
-        "Each row is one model and requested effort setting. Follow its report link for pricing, run conditions and exclusions.",
-        observed=True)
+        rate, hard = (pct(m[key]) if m[key] is not None else "&mdash;" for key in ("rate", "hard"))
+        bar = f'<i style="width:{pct(m["rate"], 2)}"></i>' if m["rate"] is not None else ""
+        cost = f'${m["cost"]:.4f}' if m["cost"] is not None else "&mdash;"
+        mark = "&nbsp;&dagger;" if m["not_free"] else ""
+        body.append(f'<tr><td class="num bd-rank">{m["rank"] or "&mdash;"}</td>'
+                    f'<th scope="row"><b>{E(m["name"])}</b>{mark} <span class="bd-effort">{E(m["effort"])}</span></th>'
+                    f'<td class="num bd-rate">{rate}</td><td class="bd-bar" aria-hidden="true"><span>{bar}</span></td>'
+                    f'<td class="num bd-x">{hard}</td><td class="num">{_seconds(m)}</td>'
+                    f'<td class="num bd-x">{_whole(m["tok_s"])}</td><td class="num">{cost}</td>'
+                    f'<td class="bd-x">{m["source"]}</td></tr>')
+    notes = ["Each row is one model and requested effort setting."]
+    notes += [f"Report {number:02d}: {E(group)}." for number, group in sorted({(m["number"], m["group"]) for m in rows})]
+    if any(not m["priced"] for m in rows):
+        notes.append("A dash under cost means no paid listing was found, not that the model is free.")
+    days: dict[str, list[str]] = {}
+    for m in rows:
+        if m["not_free"] and m["name"] not in days.setdefault(m["not_free"], []):
+            days[m["not_free"]].append(m["name"])
+    if days:
+        notes.append("&dagger; No longer free when checked: "
+                     + "; ".join(f"{E(join_and(names))} ({E(day)})" for day, names in days.items()) + ".")
+    return f'''
+  <figure class="board" aria-labelledby="board-cap">
+    <table><thead><tr>{head}</tr></thead><tbody>{"".join(body)}</tbody></table>
+    <figcaption id="board-cap">{" ".join(notes)}</figcaption>
+  </figure>'''
 
 
 def role_rows(rows: list[dict], roles: list[dict]) -> dict:
