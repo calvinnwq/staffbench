@@ -21,10 +21,10 @@
       "questions": "sha256:b23028058c31561e0ad674fcc9d32dfaa9cc74cbd205501b1d232466e698ebcb",
       "evaluator": "task-oracle-v9"
     },
-    "sha256:2b3dc18d337abff1d7e5178ec6d6743678f7cd0f562c6444d1db853d7b6a1d9f": {
+    "sha256:cfd223e9af2ff23dec03b44949b1c64e27eac09052c96c34b9d5cbd32fa62be1": {
       "questions": "sha256:b23028058c31561e0ad674fcc9d32dfaa9cc74cbd205501b1d232466e698ebcb",
       "evaluator": "task-oracle-v10"
     }
   },
-  "ranking_scorer": "sha256:2b3dc18d337abff1d7e5178ec6d6743678f7cd0f562c6444d1db853d7b6a1d9f"
+  "ranking_scorer": "sha256:cfd223e9af2ff23dec03b44949b1c64e27eac09052c96c34b9d5cbd32fa62be1"
 }

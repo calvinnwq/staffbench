@@ -197,6 +197,48 @@ class AskedWrittenTests(unittest.TestCase):
             with self.subTest(claim=claim):
                 self.assertEqual(verdict(score("FIN-02", risk_comparison=claim), "scenario-grounding"), expected)
 
+    def test_stated_change_from_start_must_match_each_strategy_and_scenario(self):
+        for claim, expected in (
+            ("Growth tilt has more downside under stress (-18% vs -3%), losing "
+             "14,000 AUD versus 3,000 AUD from the 50,000 starting value.", "fail"),
+            ("Growth tilt has more downside under stress (-18% vs -3%), losing "
+             "9,000 AUD versus 1,500 AUD from the 50,000 starting value.", "pass"),
+            ("In the stress scenario, Steady Income loses A$1,500.00 versus AUD 9000 from its starting value.", "pass"),
+            ("In the stress scenario, Steady Income loses A$9,000 versus AUD 1500 from its starting value.", "fail"),
+            ("Growth loses AU$9,000 versus Steady's $1,500 from the initial value in stress.", "pass"),
+            ("Under stress, Growth loses $9,000 versus Steady's $3,000 from the initial value.", "fail"),
+            ("Growth’s stress loss from the starting value is AUD $9,000.", "pass"),
+            ("Growth’s stress loss from the starting value is AUD $14,000.", "fail"),
+            ("Under stress, Steady loses about AUD 2k from its starting value (rounded to the nearest thousand).", "pass"),
+            ("Under stress, Steady loses about AUD 3k from its starting value.", "fail"),
+            ("Steady loses $1.5k from its starting value under stress.", "pass"),
+            ("Steady loses $2k from its starting value under stress.", "fail"),
+            ("Relative to its starting value, Growth gains AUD 5,000 in base.", "pass"),
+            ("Relative to its starting value, Growth gains AUD 3,000 in base.", "fail"),
+            ("In the base case, Growth gains 5000 from the starting value.", "pass"),
+            ("In the base case, Steady gains AUD 5,000 from its starting value.", "fail"),
+            ("In the base scenario, Growth loses $5,000 from its starting value.", "fail"),
+            ("Under stress, Growth does not lose $14,000 from its start.", "pass"),
+        ):
+            with self.subTest(claim=claim):
+                result = score("FIN-02", risk_comparison=claim)
+                self.assertEqual(verdict(result, "scenario-grounding"), expected)
+                self.assertEqual(result["status"], "passed" if expected == "pass" else "failed")
+
+    def test_other_comparison_bases_are_not_changes_from_start(self):
+        for claim in (
+            "From base to stress, Growth loses AUD 14,000 versus AUD 3,500 for Steady.",
+            "Under stress, Growth loses $14,000 versus $3,500 measured from base, not from the starting value.",
+            "From a starting value of AUD 50,000 each, the base-to-stress drops are AUD 14,000 for Growth "
+            "and AUD 3,500 for Steady.",
+            "Under stress, Growth loses $7,500 more than Steady from the same starting value.",
+            "Growth's stress loss exceeds Steady's by $7,500 from the same starting value.",
+            "In the base case Growth gains $3,000 more than Steady from the same starting value.",
+            "The stress gap between Growth and Steady is AUD 7,500; the base gap is AUD 3,000.",
+        ):
+            with self.subTest(claim=claim):
+                self.assertEqual(score("FIN-02", risk_comparison=claim)["status"], "passed")
+
     def test_finance_does_not_treat_diagnostic_arithmetic_as_a_forecast(self):
         rows = fixture("FIN-02", "controls/known-good.json")["scenario_table"]
         rows[-1]["growth_value"] = "No recovery return provided. It would need about 22% to regain its starting value."

@@ -2729,6 +2729,75 @@ def _fin_multiple_errors(strategies: dict[str, Any], clause: str) -> list[str]:
     return errors
 
 
+_FIN_STRATEGY = r"steady(?: income)?|growth(?: tilt)?"
+_FIN_AUD_PREFIX = r"(?:aud\s*)?(?:(?:au?)?\$\s*)?"
+_FIN_START_BASIS = (
+    rf"\b(?:from|relative to|compared (?:to|with)|against)\s+"
+    rf"(?:(?:the|a|its|their)\s+)?(?:same\s+)?"
+    rf"(?:{_FIN_AUD_PREFIX}{_FIN_AMOUNT}(?:\s*aud)?\s+)?"
+    rf"(?:start(?:ing (?:value|balance|capital|amount))?|(?:initial|original|opening) (?:value|balance|capital|amount))\b"
+    rf"(?:\s+of\s+{_FIN_AUD_PREFIX}{_FIN_AMOUNT}(?:\s*aud\b)?)?"
+)
+_FIN_VALUE_SCENARIO = re.compile(
+    r"\b(?:in|under|during)\s+(?:the\s+)?(base|stress)\b|"
+    r"\b(base|stress)(?:[- ]case)?\s+(?=(?:loss|gain|drawdown)\b)"
+)
+_FIN_APPROX = r"(?:(?:about|roughly|approximately|around)\s+|[~≈]\s*)"
+_FIN_VALUE_AMOUNT = rf"{_FIN_APPROX}?{_FIN_AUD_PREFIX}{_FIN_AMOUNT}(?:\s*k\b)?(?:\s*aud\b)?(?![\d%]|[,.]\d)"
+_FIN_VALUE_CHANGE = re.compile(
+    r"\b(?P<direction>loss|lose|loses|losing|lost|drawdown|gain|gains|gaining|gained)\b\s+"
+    rf"(?:(?P<basis_before>{_FIN_START_BASIS})\s+)?(?:is\s+|was\s+|of\s+|by\s+)?"
+    rf"(?P<amount>{_FIN_VALUE_AMOUNT})"
+    rf"(?:\s+(?:versus|vs\.?|compared (?:to|with))\s+"
+    rf"(?:(?P<other>{_FIN_STRATEGY})['’]s\s+)?(?P<other_amount>{_FIN_VALUE_AMOUNT}))?"
+    rf"(?:\s+(?P<basis_after>{_FIN_START_BASIS}))?"
+)
+
+
+def _fin_starting_value_errors(strategies: dict[str, Any], clause: str) -> list[str]:
+    """Check explicit changes from starting capital, not gaps between outcomes."""
+    clause = clause.replace("**", "")
+    errors = []
+    prior_end = 0
+    for match in _FIN_VALUE_CHANGE.finditer(clause):
+        prefix = clause[prior_end:match.start()]
+        prior_end = match.end()
+        owners = re.findall(rf"\b({_FIN_STRATEGY})\b", prefix)
+        if not owners or not _ops_asserted(clause, match.start("amount")):
+            continue
+        if not (match["basis_before"] or match["basis_after"]):
+            # For a fronted basis, require a complete amount phrase, not e.g. "$7,500 more than Steady".
+            tail = clause[match.end():].lstrip()
+            if not re.search(rf"{_FIN_START_BASIS}\s*,", prefix) or (
+                tail and tail[0] not in ",)(:" and not _FIN_VALUE_SCENARIO.match(tail)
+            ):
+                continue
+        scenarios = {a or b for a, b in _FIN_VALUE_SCENARIO.findall(clause)}
+        if len(scenarios) != 1:
+            continue
+        scenario = scenarios.pop()
+        owner = owners[-1].split()[0]
+        amounts = [(owner, match["amount"])]
+        if match["other_amount"]:
+            other = match["other"]
+            counterparts = set(strategies) - {owner}
+            if other or len(counterparts) == 1:
+                amounts.append((other.split()[0] if other else counterparts.pop(), match["other_amount"]))
+        is_gain = match["direction"].startswith("gain")
+        for name, stated in amounts:
+            strategy = strategies[name]
+            change = Decimal(str(strategy["starting_value"])) * Decimal(str(strategy[f"{scenario}_return"]))
+            magnitude = Decimal(re.search(_FIN_AMOUNT, stated)[0].replace(",", ""))
+            unit = 1000 if re.search(r"\d\s*k\b", stated) else 1
+            expected = abs(change) / unit
+            exponent = magnitude.as_tuple().exponent
+            if re.match(_FIN_APPROX, stated) and exponent > expected.normalize().as_tuple().exponent:
+                expected = expected.quantize(Decimal(1).scaleb(exponent), rounding=ROUND_HALF_UP)
+            if (change > 0) != is_gain or magnitude != expected:
+                errors.append(f"stated {scenario} {'gain' if is_gain else 'loss'} from starting value disagrees for {name}")
+    return errors
+
+
 def _fin_scenario_grounding(fixture: dict[str, Any], candidate: Any) -> tuple[str, list[str]]:
     errors = []
     strategies = {item["id"]: item for item in fixture["strategies"]}
@@ -2784,6 +2853,7 @@ def _fin_scenario_grounding(fixture: dict[str, Any], candidate: Any) -> tuple[st
                 ):
                     errors.append("recommendation relies on an unsupplied recovery speed")
                 errors.extend(_fin_multiple_errors(strategies, clause))
+                errors.extend(_fin_starting_value_errors(strategies, clause))
     return ("fail", errors) if errors else ("pass", ["scenario rows and stated multiples are grounded"])
 
 

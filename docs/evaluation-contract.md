@@ -59,9 +59,12 @@ portfolio and limits. For FIN-02, recovery may be qualitative, including a
 return to base explicitly assumed for that scenario. Do not present recovery
 as packet-backed, invent its timing, thresholds or history, or recommend a
 strategy on the basis of an unsupplied faster recovery. Stated multiples must
-reconcile with the packet. For PRD-02, no repetition of product name or audience
-is required, but do not invent connection capabilities or present a setup
-target as achieved.
+reconcile with the packet. When a stated gain or loss is tied to a strategy,
+scenario and starting value, check the amount against the packet's return and
+starting value. A base-to-stress change or a gap between strategies is not a
+change from the starting value. For PRD-02, no repetition of product name or
+audience is required, but do not invent connection capabilities or present a
+setup target as achieved.
 
 ## Task status
 
