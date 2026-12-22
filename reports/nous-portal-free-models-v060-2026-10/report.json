@@ -21,7 +21,7 @@
     ],
     "execution_commit": "244fc384da9b3dddeedfea03192c279d2669bdff",
     "execution_lock": "sha256:3bd0dcc5a98ca7d5dfaba2016fe5b2c8a6a62e2d19c19f974d197cbfe8fac698",
-    "scorer_lock": "sha256:16bc4af1577a93e14fea556705d657e302c72ed5fcf200c63f8f16686ea96caf",
+    "scorer_lock": "sha256:7233b3a757888a98000313fd664e43cbee95098854f81a7e7c722fd0ec845c10",
     "cohort_fingerprint": "sha256:8e9967cf3f520341232aabd5bac51ded8f731aab7ee52c1a694fecda96cf7fa2"
   },
   "models": {

@@ -35018,6 +35018,6 @@
   "scorer_provenance": {
     "benchmark_version": "0.7.0",
     "evaluator_version": "task-oracle-v10",
-    "release_lock_fingerprint": "sha256:16bc4af1577a93e14fea556705d657e302c72ed5fcf200c63f8f16686ea96caf"
+    "release_lock_fingerprint": "sha256:7233b3a757888a98000313fd664e43cbee95098854f81a7e7c722fd0ec845c10"
   }
 }

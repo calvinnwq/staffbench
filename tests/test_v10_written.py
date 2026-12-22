@@ -180,9 +180,13 @@ class PrdGrounding(unittest.TestCase):
                "claim": "The synthetic pilot setup target is under 10 minutes."}
         rows.append(row)
         self.assertEqual(check(self.evaluate(), "claim-grounding"), "fail")
-        row.update(evidence_id="proof-setup", claim_id="invented-claim")
-        self.assertEqual(check(self.evaluate(), "claim-grounding"), "fail")
-        row["claim_id"] = "setup-target"
+        row.update(evidence_id="proof-setup", claim_id="pilot-timing")
         self.assertEqual(self.evaluate()["status"], "passed")
+        row.update(claim="Everyone always finishes in one minute.")
+        self.assertEqual(check(self.evaluate(), "claim-grounding"), "fail")
+        row.update(evidence_id="proof-connectors", claim_id="connector-count", claim="Connects all three supplied team sources.")
+        self.assertEqual(self.evaluate()["status"], "passed")
+        row.update(claim="Connects all team sources.")
+        self.assertEqual(check(self.evaluate(), "claim-grounding"), "fail")
         rows.pop(0)
         self.assertEqual(check(self.evaluate(), "claim-grounding"), "fail")

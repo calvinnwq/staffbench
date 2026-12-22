@@ -14,11 +14,6 @@
       ]
     },
     {
-      "allowed_ids": [
-        "consolidates-supplied-sources",
-        "daily-review",
-        "setup-target"
-      ],
       "id": "claim-grounding",
       "id_key": "claim_id",
       "kind": "prd_claim_grounding",

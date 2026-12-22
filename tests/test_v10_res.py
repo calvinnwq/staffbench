@@ -20,6 +20,7 @@ class Res01Freshness(unittest.TestCase):
             "Check current status: consult the park before departure.",
             "I can't confirm the north track is open.",
             "For travel starting June 16, confirm with the park that the north track has reopened before relying on it.",
+            "Plan an alternate route and confirm the north track has reopened before relying on it.",
         ):
             with self.subTest(text=text):
                 fixture, answer = control("RES-01")
@@ -82,8 +83,12 @@ class Res02Capacity(unittest.TestCase):
                 self.assertEqual(check(self.evaluate(), "requirement-match"), status)
 
     def test_weight_budget_can_name_usable_capacity(self):
-        self.answer["requirement_match"] = "24 GB minus 8 GB is 16.0 GB usable for model weights. Q6 fits."
-        self.assertEqual(check(self.evaluate(), "requirement-match"), "pass")
+        for text in ("24 GB minus 8 GB is 16.0 GB usable for model weights. Q6 fits.",
+                     "Capacity left for weights is 24 - 8 = 16 GB. Q6 fits.",
+                     "After overhead, the machine leaves an estimated 16 GB for model weights. Q6 fits."):
+            with self.subTest(text=text):
+                self.answer["requirement_match"] = text
+                self.assertEqual(check(self.evaluate(), "requirement-match"), "pass")
 
     def test_weight_budget_equation_and_source_qualification(self):
         self.answer["requirement_match"] = (
@@ -189,6 +194,8 @@ class Res02Estimates(unittest.TestCase):
             ("caveats", "These computed values are estimates; no measurements were taken."),
             ("caveats", "All total_gb values, including those in the option table, are computed estimates, not measured usage."),
             ("caveats", "Memory_calculations are estimates derived from the packet."),
+            ("caveats", "All computed totals and margins are estimates based on the supplied weights."),
+            ("caveats", "All totals in memory_calculations and option_table are estimates based on the supplied weights."),
         ):
             with self.subTest(field=field):
                 result = self.evaluate(field, text)

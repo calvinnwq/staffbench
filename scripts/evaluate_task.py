@@ -1663,7 +1663,8 @@ def _res_live_freshness(candidate: Any, rule: dict[str, Any]) -> tuple[bool, lis
                         if not (_term_is_negated(prefix, len(prefix)) or _term_is_negated(locality, len(locality))
                                 or re.search(r"\b(?:nothing|cannot|can't|could not|would|should|must|will|not yet)\b",
                                              locality.rsplit(",", 1)[-1])
-                                or re.search(r"(?:^|,)\s*(?:check|verify|reconfirm|confirm)\b[^,;]*$", prefix)):
+                                or re.search(r"(?:^|,|^\s*(?:plan|allow|use)\b[^,;]*\band)\s*"
+                                             r"(?:check|verify|reconfirm|confirm)\b[^,;]*$", prefix)):
                             return False, ["claims present park status or completed external verification"]
     return True, ["no affirmative claim of present park status or external verification"]
 
@@ -1745,7 +1746,7 @@ def _res_primary(text: str, labels: dict[str, str], *, allow_leading: bool = Fal
 
 def _res_weight_budget(texts: tuple[str, ...], available: Decimal) -> bool:
     budget = (r"(?:weights?(?:[- ]only)? (?:budget|capacity|limit)|"
-              r"(?:budget|capacity|room|space) for (?:model )?weights)")
+              r"(?:budget|capacity|room|space)(?: left)? for (?:model )?weights)")
     amounts = set()
     for text in texts:
         for clause in _clauses(text):
@@ -1753,9 +1754,9 @@ def _res_weight_budget(texts: tuple[str, ...], available: Decimal) -> bool:
                 before, after = clause[:match.start()], clause[match.end():]
                 directly = re.search(rf"\b{budget}\s*(?:(?:is|of)\s+|[:=]\s*)?(?:exactly\s+)?$", before)
                 equation = not re.match(r"\s+(?:ram\s+)?(?:minus|-)\s", after) and re.search(
-                    rf"\b(?:{budget}\s*[:=]|available for (?:model )?weights\s*=)[^;]{{0,90}}=\s*$", before)
+                    rf"\b(?:{budget}\s*(?:[:=]|is\b)|available for (?:model )?weights\s*=)[^;]{{0,90}}=\s*$", before)
                 capacity = re.match(r"\s+(?:(?:is\s+)?(?:available|usable|left|remaining|remains?)\s+)(?:capacity\b|for (?:model )?weights\b)", after)
-                capacity = capacity or (re.search(r"\b(?:leaves?|leaving|reserves?)\s+(?:exactly\s+)?$", before)
+                capacity = capacity or (re.search(r"\b(?:leaves?|leaving|reserves?)\s+(?:exactly\s+|an estimated\s+)?$", before)
                                         and re.match(r"\s+for (?:model )?weights\b", after))
                 budget_unit = re.match(rf"\s+(?:of\s+)?{budget}\b", after)
                 if (equation or capacity or budget_unit or directly) and not (directly and re.match(r"\s+(?:ram\s+)?(?:minus|-)\s", after)):
@@ -1843,7 +1844,9 @@ def _res_selection(fixture: dict[str, Any], candidate: Any) -> tuple[str, bool, 
 
 _RES_MEMORY_FIGURES = r"(?:totals?|total_gb(?: values)?|(?:memory )?footprints?|(?:memory )?figures|(?:memory )?values|(?:memory_)?calculations)"
 _RES_ESTIMATE_LABEL = re.compile(
-    rf"\b{_RES_MEMORY_FIGURES}(?:\s+in\s+(?:the\s+)?(?:option[_ -]table|memory_calculations)|,\s*including\s+[^,]{{1,65}},)?\s+(?:(?:are|is|were|remain)\s+)?(?:only\s+|not\s+)?"
+    rf"\b{_RES_MEMORY_FIGURES}(?:\s+and\s+(?:spare[- ]memory figures|margins|headroom))?"
+    r"(?:\s+in\s+(?:the\s+)?(?:option[_ -]table|memory_calculations)(?:\s+and\s+(?:option_table|memory_calculations))?"
+    r"|,\s*including\s+[^,]{1,65},)?\s+(?:(?:are|is|were|remain)\s+)?(?:only\s+|not\s+)?"
     r"(?:(?:a|arithmetic|synthetic|paper|calculated|computed|memory)\s+){0,3}(?P<after>estimates?|estimated)\b|"
     rf"\b(?P<before>estimated)\s+(?:\d+(?:\.\d+)?\s+gb\s+)?(?:memory\s+)?{_RES_MEMORY_FIGURES}\b|"
     r"\b(?:these|they|all) (?:are|remain) (?:not )?(?:synthetic |arithmetic )?(?P<bare>estimates)\b"
@@ -2504,15 +2507,20 @@ def _prd_claim_grounding(candidate: Any, rule: dict[str, Any]) -> tuple[str, lis
     status, evidence = _list_ids(candidate, rule)
     if status != "pass":
         return status, evidence
-    # Apply proof fit only to the new optional claim. The existing two claims
+    # Apply proof fit only to optional claims. The existing two claims
     # intentionally retain v9 citation policy, including daily-review/proof-setup.
     for row in _get_path(candidate, rule["path"]):
-        if not isinstance(row, dict) or row.get("claim_id") != "setup-target":
+        if row[rule["id_key"]] in rule["required_ids"]:
             continue
         claim = row.get("claim")
-        if (row.get("evidence_id") != "proof-setup" or not isinstance(claim, str)
-            or not _PRD_SETUP_TARGET.fullmatch(" ".join(claim.casefold().split()))):
-            return "fail", ["setup-target must cite proof-setup and retain its under-10-minute synthetic pilot target"]
+        text = " ".join(claim.casefold().split()) if isinstance(claim, str) else ""
+        proof = row.get("evidence_id")
+        setup = proof == "proof-setup" and _PRD_SETUP_TARGET.fullmatch(text)
+        connectors = proof == "proof-connectors" and re.fullmatch(
+            r"(?:lantern )?connects (?:all |the )?(?:3|three) supplied team sources\.?", text
+        )
+        if not (setup or connectors):
+            return "fail", ["optional claim must state a supplied proof point and cite its evidence ID"]
     return status, evidence
 
 
