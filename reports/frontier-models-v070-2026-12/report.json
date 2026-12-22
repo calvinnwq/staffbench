@@ -3,10 +3,10 @@
   "number": 3,
   "title": "Frontier models on Claude, ChatGPT and Nous Portal, benchmark v0.7.0",
   "label": "Hermes Agent × frontier models · v0.7.0",
-  "kicker": "Benchmark v0.7.0 · Seven frontier models, thirteen reasoning settings",
+  "kicker": "Benchmark v0.7.0 · Eight frontier models, eighteen reasoning settings",
   "headline": "Which *frontier* model runs your personal staff best?",
   "published": "16 Dec 2026",
-  "pool": "Seven frontier models: Claude Fable 5.2, Claude Opus 5.5, Claude Opus 5.6 and Claude Sonnet 5.5 through a Claude subscription; GPT-6.3 Astra and GPT-6.2 Sol through a ChatGPT subscription; and Gemini 4 Neon through Nous Portal on pay-per-token pricing",
+  "pool": "Eight frontier models: Claude Fable 5.2, Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.5 and Claude Sonnet 5.6 through a Claude subscription; GPT-6.3 Astra and GPT-6.2 Sol through a ChatGPT subscription; and Gemini 4 Neon through Nous Portal on pay-per-token pricing",
   "harness": "Hermes Agent, with tools, memory and automatic switching to another model turned off",
   "run_dates": "15, 16 and 22 Dec 2026",
   "reasoning": [
@@ -21,17 +21,18 @@
     "gpt-6.3-astra": "GPT-6.3 Astra",
     "gpt-6.2-sol": "GPT-6.2 Sol",
     "google/gemini-4-neon": "Gemini 4 Neon",
-    "claude-opus-5-6[1m]": "Claude Opus 5.6"
+    "claude-opus-5-6[1m]": "Claude Opus 5.6",
+    "claude-sonnet-5-6[1m]": "Claude Sonnet 5.6"
   },
   "catches": {},
   "notes": [
     [
-      "Thirteen settings from saved attempts.",
-      "All seven models ran at high. Claude Fable 5.2, GPT-6.3 Astra and Claude Opus 5.6 also ran at medium; Claude Opus 5.5, GPT-6.2 Sol and Claude Opus 5.6 also ran at extra-high. Claude Opus 5.6 ran on 22 Dec 2026; Gemini 4 Neon ran on 16 Dec 2026; the other nine settings ran on 15 Dec 2026."
+      "Eighteen settings from saved attempts.",
+      "All eight models ran at high. All except Gemini 4 Neon and Claude Sonnet 5.5 also ran at medium. Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6 and GPT-6.2 Sol also ran at extra-high. All Claude Opus 5.6 and Claude Sonnet 5.6 settings and the two added medium settings ran on 22 Dec 2026. Gemini 4 Neon ran on 16 Dec 2026; the other nine settings ran on 15 Dec 2026."
     ],
     [
       "Scoring revision, 22 Dec 2026",
-      "We rescored all 702 saved attempts with task-oracle-v10. The scorer grades only what the task or packet asks for and checks stated claims against supplied facts. No models were called again."
+      "We scored all 702 previously published attempts and 270 saved attempts across five added settings with task-oracle-v10. No models were called again."
     ],
     [
       "One attempt was excluded.",
@@ -64,7 +65,7 @@
   ],
   "revision": {
     "date": "2026-12-22",
-    "summary": "We rescored all 702 saved attempts with task-oracle-v10. The scorer grades only what the task or packet asks for and checks stated claims against supplied facts. No models were called again.",
+    "summary": "We scored all 702 previously published attempts and 270 saved attempts across five added settings with task-oracle-v10. No models were called again.",
     "archives": [
       "sha256:f4d9aa292c29a78252041ea5b9bccd86500141876e37df1727f178390c7a6b22",
       "sha256:499d189821a60fcc45a6bee0d388f27eeef76141f7c777532c8d8bc1a39acec4",
@@ -73,7 +74,7 @@
     "execution_commit": "223c337bb535903b09fc5c21dabd3520504d96a1",
     "execution_lock": "sha256:353e04d541ca813c9dff0bae4c9006a9a223459dd4acb9a4b34de2adb7805f9c",
     "scorer_lock": "sha256:cfd223e9af2ff23dec03b44949b1c64e27eac09052c96c34b9d5cbd32fa62be1",
-    "cohort_fingerprint": "sha256:3db20bab810c2244ade3460906f7f2662d0f46b1b4386b11d769a7c846ed0cbd"
+    "cohort_fingerprint": "sha256:7f984345554d0dcf747b32b1b0dcfb53b45b11e70d2385c8752b487f552e73a7"
   },
   "model_run_dates": {
     "claude-fable-5-2[1m]": "15 Dec 2026",
@@ -82,6 +83,15 @@
     "gpt-6.3-astra": "15 Dec 2026",
     "gpt-6.2-sol": "15 Dec 2026",
     "google/gemini-4-neon": "16 Dec 2026",
-    "claude-opus-5-6[1m]": "22 Dec 2026"
+    "claude-opus-5-6[1m]": "22 Dec 2026",
+    "claude-sonnet-5-6[1m]": "22 Dec 2026"
+  },
+  "setting_run_dates": {
+    "claude-opus-5-5[1m]": {
+      "medium": "22 Dec 2026"
+    },
+    "gpt-6.2-sol": {
+      "medium": "22 Dec 2026"
+    }
   }
 }

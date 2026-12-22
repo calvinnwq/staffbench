@@ -107,6 +107,17 @@ def read_json(path: Path, what: str):
         raise BuildError(f"{what} is not valid JSON: {path}: {exc}") from None
 
 
+def require_calendar_date(value: object, label: str) -> None:
+    match = re.fullmatch(r"([1-9]|[12][0-9]|3[01]) ([A-Z][a-z]{2}) ([0-9]{4})", value) if isinstance(value, str) else None
+    try:
+        if match is None:
+            raise ValueError
+        day, month, year = match.groups()
+        date(int(year), MONTHS.index(month) + 1, int(day))
+    except ValueError:
+        raise BuildError(f"{label} must be a real date like '21 Oct 2026', got {value!r}") from None
+
+
 def load_ledger(path: Path) -> dict:
     ledger = read_json(path, "task ledger")
     roles, tasks = ledger.get("roles"), ledger.get("tasks")
@@ -161,14 +172,7 @@ def load_reports(reports_dir: Path) -> list[dict]:
         for name, value in not_free.items():
             if name not in report["models"].values():
                 raise BuildError(f"{path}: not_free_as_of has unknown model display name {name!r}")
-            match = re.fullmatch(r"([1-9]|[12][0-9]|3[01]) ([A-Z][a-z]{2}) ([0-9]{4})", value) if isinstance(value, str) else None
-            try:
-                if match is None:
-                    raise ValueError
-                day, month, year = match.groups()
-                date(int(year), MONTHS.index(month) + 1, int(day))
-            except ValueError:
-                raise BuildError(f"{path}: not_free_as_of[{name!r}] must be a real date like '21 Oct 2026', got {value!r}") from None
+            require_calendar_date(value, f"{path}: not_free_as_of[{name!r}]")
         reports.append(report)
     numbers = [r["number"] for r in reports]
     if len(set(numbers)) != len(numbers):
@@ -241,6 +245,29 @@ def attach_revision(report: dict, board: dict, results_dir: Path) -> None:
     report["revised_on"] = revised_on
 
 
+def resolve_run_dates(report: dict, models: list[dict]) -> dict[tuple[str, str], str]:
+    model_dates = report.get("model_run_dates", {})
+    dates = {}
+    for row in models:
+        model_id = row["model_id"]
+        dates[model_id, row.get("reasoning", "")] = model_dates.get(model_id, report["run_dates"])
+    if "setting_run_dates" not in report:
+        return dates
+    settings = report["setting_run_dates"]
+    label = f"report {report['slug']}: setting_run_dates"
+    if not isinstance(settings, dict) or not settings:
+        raise BuildError(f"{label} must be a non-empty object keyed by model ID")
+    for model_id, efforts in settings.items():
+        if not isinstance(efforts, dict) or not efforts:
+            raise BuildError(f"{label}[{model_id!r}] must be a non-empty object keyed by reasoning setting")
+        for effort, day in efforts.items():
+            if not effort or (model_id, effort) not in dates:
+                raise BuildError(f"{label}[{model_id!r}][{effort!r}] has no result for that model and setting")
+            require_calendar_date(day, f"{label}[{model_id!r}][{effort!r}]")
+            dates[model_id, effort] = day
+    return dates
+
+
 def attach_results(reports: list[dict], ledger: dict, overrides: dict[str, Path], results_dir: Path) -> None:
     unknown = sorted(set(overrides) - {r["slug"] for r in reports})
     if unknown:
@@ -251,6 +278,8 @@ def attach_results(reports: list[dict], ledger: dict, overrides: dict[str, Path]
         if report["slug"] not in overrides and not path.exists():
             if "revision" in report:
                 raise BuildError(f"report {report['slug']} has a revision but no current leaderboard")
+            if "setting_run_dates" in report:
+                raise BuildError(f"report {report['slug']}: setting_run_dates requires a current leaderboard")
             continue
         board = read_json(path, f"results for {report['slug']}")
         try:
@@ -258,6 +287,7 @@ def attach_results(reports: list[dict], ledger: dict, overrides: dict[str, Path]
                                                 report["models"], report["reasoning"])
         except stats.DataError as exc:
             raise BuildError(f"results for {report['slug']}: {exc}") from None
+        report["resolved_run_dates"] = resolve_run_dates(report, board["models"])
         attach_revision(report, board, results_dir)
         if report["slug"] not in overrides:
             report["public_board"] = board
@@ -860,17 +890,19 @@ class Site:
             return "&ndash;" if v is None else pct(v)
 
         total = len(s["task_ids"]) * s["runs"]
+        show_dates = "setting_run_dates" in r
         rows = []
         for m in s["models"]:
             lat = "&ndash;" if m["latency_s"] is None else f'{m["latency_s"]:.1f}s'
             tok = "&ndash;" if m["tokens"] is None else f'{m["tokens"]:,.0f}'
+            day = f'<td class="num">{E(r["resolved_run_dates"][m["id"]])}</td>' if show_dates else ""
             rows.append(f'<tr><td class="num">{m["rank"]}</td><th scope="row">{E(m["name"])}'
                         f'{not_free_tag(m["name"], r.get("not_free_as_of", {}))}</th>'
                         f'<td class="num"><b>{pct(m["rate"])}</b></td><td class="num">{span(*m["ci"])}%</td>'
                         f'<td>{"tied for first" if m["band"] == 1 else "behind"}</td><td>{E(m["status"])}</td>'
                         f'<td class="num">{m["scored"]}/{total}</td><td class="num">{rate(m["auto"])}</td>'
                         f'<td class="num">{rate(m["hard"])}</td><td class="num">{rate(m["json"])}</td>'
-                        f'<td class="num">{lat}</td><td class="num">{tok}</td></tr>')
+                        f'<td class="num">{lat}</td><td class="num">{tok}</td>{day}</tr>')
         notes = "".join(f"<li><b>{E(n)}</b> {E(t)}</li>" for n, t in r["notes"])
         left = "".join(f"<li><b>{E(n)}</b> - {E(reason)}</li>" for n, reason in s["left_out"])
         side = []
@@ -880,6 +912,8 @@ class Site:
             side.append(f"<div><h3>Left out</h3><ul>{left}</ul></div>")
         headers = ("Rank", "Model", "Pass rate", "95% range", "Vs leader", "Status", "Scored runs", "Checks passed",
                    "Hard failures", "Valid JSON", "Median time", "Output tokens")
+        if show_dates:
+            headers += ("Run date",)
         head = "".join(f'<th scope="col">{label}</th>' for label in headers)
         return f'''{Site.results_table(head, "".join(rows))}
     <div class="notes">{"".join(side)}</div>'''

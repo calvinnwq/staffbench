@@ -20,6 +20,12 @@
       "runs": 54
     },
     {
+      "mean_input_tokens": 1964.277778,
+      "model_id": "claude-opus-5-5[1m]",
+      "reasoning": "medium",
+      "runs": 54
+    },
+    {
       "mean_input_tokens": 1920.277778,
       "model_id": "claude-opus-5-5[1m]",
       "reasoning": "xhigh",
@@ -50,6 +56,24 @@
       "runs": 54
     },
     {
+      "mean_input_tokens": 1968.277778,
+      "model_id": "claude-sonnet-5-6[1m]",
+      "reasoning": "high",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1968.277778,
+      "model_id": "claude-sonnet-5-6[1m]",
+      "reasoning": "medium",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1968.277778,
+      "model_id": "claude-sonnet-5-6[1m]",
+      "reasoning": "xhigh",
+      "runs": 54
+    },
+    {
       "mean_input_tokens": 1255.611111,
       "model_id": "google/gemini-4-neon",
       "reasoning": "high",
@@ -59,6 +83,12 @@
       "mean_input_tokens": 1013.888889,
       "model_id": "gpt-6.2-sol",
       "reasoning": "high",
+      "runs": 54
+    },
+    {
+      "mean_input_tokens": 1013.888889,
+      "model_id": "gpt-6.2-sol",
+      "reasoning": "medium",
       "runs": 54
     },
     {

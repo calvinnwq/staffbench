@@ -49,7 +49,7 @@ def collect(reports: list[dict], roles: list[dict], catalog: dict,
                                       sum(c["comparable_runs"] for c in cells))
             metrics = model.get("metrics", {})
             rows.append(dict(name=name, setting=setting, effort=reasoning_label(setting),
-                             run_date=report.get("model_run_dates", {}).get(model["model_id"], report["run_dates"]),
+                             run_date=report["resolved_run_dates"][model["model_id"], model.get("reasoning", "")],
                              group=GROUPS.get(report["slug"], report["label"]),
                              number=report["number"], source=source, evaluator=evaluator,
                              version=f'v{board["benchmark_version"]}',
